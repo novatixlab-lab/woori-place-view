@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>W플레이스 · W PLACE</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
   :root{--bg:#0B0D1E;--card:#14172E;--line:#262A4A;--lime:#D4F53C;--text:#E9EBF5;--dim:#8D92B5}
   *{box-sizing:border-box}
@@ -32,16 +31,26 @@
   #main{position:relative;min-width:0}
   #bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
   #bar .sp{flex:1}
+  #histbar{position:absolute;left:12px;bottom:50px;z-index:2;display:flex;gap:6px}#histbar button:disabled{opacity:.35;cursor:default}body.viewer #histbar{display:none!important}
   #view{position:absolute;inset:0}
   canvas{display:block}
-  #palette{display:none;position:absolute;right:12px;top:56px;z-index:3;width:216px;background:rgba(20,23,46,.96);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:calc(100% - 80px);overflow:auto}
+  #palette{display:none;position:absolute;right:12px;top:calc(var(--barh,32px) + 24px);z-index:3;width:216px;background:rgba(20,23,46,.96);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:calc(100% - var(--barh,32px) - 48px);overflow:auto}
   #palette.open{display:block}#palette summary{font-size:12.5px;color:var(--lime);margin:6px 0;cursor:pointer;font-weight:700}#palette details{border-top:1px solid var(--line)}#palette details:first-of-type{border-top:0}
   .pi.lk{cursor:pointer;border-style:dashed;color:var(--dim)}.pi.lk span{color:var(--lime);width:12px;flex:none}
   .pi{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px;font-size:13px;cursor:grab;user-select:none;touch-action:none}.pi:hover,.pi.armed{border-color:var(--lime)}
   .pi i{width:12px;height:12px;border-radius:50%;background:#fff;flex:none}.pi i.sq{border-radius:2px;background:#9aa0a8}
   #ghost{position:fixed;z-index:50;pointer-events:none;background:var(--lime);color:#0B0D1E;font-weight:700;font-size:12.5px;padding:5px 10px;border-radius:999px;transform:translate(-50%,-150%)}
   #warnchip{display:none;position:absolute;left:12px;bottom:12px;z-index:2;color:#0B0D1E;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}body.viewer #warnchip{display:none!important}body.viewer #selchip{display:none!important}
-  #selchip{display:none;position:absolute;left:12px;top:56px;z-index:2;background:var(--lime);color:#0B0D1E;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+  #selchip{display:none;position:absolute;left:12px;top:calc(var(--barh,32px) + 24px);z-index:2;background:var(--lime);color:#0B0D1E;font-weight:700;font-size:13px;padding:5px 12px;border-radius:16px}
+  #selchip button{margin-left:4px;padding:2px 9px;border:0;border-radius:999px;background:#0B0D1E;color:var(--lime);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+  /* 손가락으로 누르는 「복제」「지우기」(t273) — 태블릿·휴대폰 폭이거나 손가락 화면이면 단추를 44px 이상으로 키우고 키보드 안내는 숨긴다 */
+  #selchip .selalign{margin:5px 0 2px;font-size:12px;line-height:26px}#selchip .selalign div{white-space:nowrap}#selchip .selalign b{display:inline-block;min-width:30px}#selchip .selalign input{width:56px;margin-left:4px;padding:2px 6px;border:0;border-radius:8px;background:#0B0D1E;color:#fff;font:inherit;font-size:12px;text-align:right}#selchip .selalign i{font-style:normal;margin-left:3px}#selchip .selalign .selwall{white-space:normal}#selchip .walltog{display:none}@media(max-width:600px){#selchip .walltog{display:inline-block}#selchip .selalign.wfold .selwall{display:none}#selchip .selalign.wopen>div:not(.selwall):not(:first-child){display:none}}   /* 휴대폰 폭(t348): 「벽에서 ○cm」 줄은 「벽에서 띄우기 ▾」 접는 칸 — 접힌 채 시작, 펼치면 가로·깊이·간격 줄 자리에 벽 줄이 나온다(PC·태블릿 폭은 예전 그대로 맨 아래 줄) */@media(max-width:800px) and (max-height:900px){#selchip .selalign{max-height:186px;overflow-y:auto;-webkit-overflow-scrolling:touch}}#selchip .selhelp{display:block;font-size:11px;line-height:15px;opacity:.75;margin:1px 0 2px;white-space:normal}#selchip .selalign button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#selchip .selnote{position:absolute;left:0;top:100%;margin-top:5px;max-width:100%;box-sizing:border-box;padding:4px 12px;border-radius:12px;background:#0B0D1E;color:var(--lime);box-shadow:0 0 0 1.5px var(--lime);font-size:12px;line-height:18px;white-space:normal;pointer-events:none}#selchip .selnote:empty{display:none}   /* 미리 보기 숫자 한 줄(t330) — 선택 표시 바로 아래에 띄운다(자리를 안 밀고, 눌러도 뒤의 것이 눌림) */   /* 줄 맞추기 메뉴(t285) */
+  #selchip .selacts{white-space:nowrap}#selchip button.on{background:#fff;color:#0B0D1E;box-shadow:inset 0 0 0 2px #0B0D1E}
+  @media(max-width:1100px),(pointer:coarse){#selchip{max-width:calc(100% - 24px);padding:6px 8px 6px 14px;border-radius:16px}#selchip .selkeys{display:none}
+    #selchip .selacts{display:inline-block;margin-left:6px}#selchip .selalign{font-size:13px;max-width:100%;overflow-x:auto}#selchip .selalign button{min-width:44px;padding:0 10px;margin-left:4px}#selchip .selalign input{width:72px;min-height:44px;font-size:16px;vertical-align:middle;box-sizing:border-box}#selchip .selacts{white-space:normal}#selchip button{min-width:64px;min-height:44px;padding:0 16px;margin:2px 0 2px 6px;font-size:14px;vertical-align:middle;touch-action:manipulation}}
+  #selbox{display:none;position:fixed;z-index:5;border:2px dashed var(--lime);background:rgba(212,245,60,.1);border-radius:2px;pointer-events:none}   /* 빈 곳을 끌어 네모로 여러 개 고르기(t298) */
+  @media(min-width:1101px){#selchip{max-width:calc(100% - 264px)}}   /* PC 폭: 안내 글이 길어져도 오른쪽 항목 목록(#palette) 밑으로 단추가 숨지 않게 줄을 바꾼다(t304) */
+  #selbox.sub{border-color:#FF6FB5;background:rgba(255,111,181,.12)}   /* ⌥+끌기 · 「네모로 빼기」 — 빼는 네모는 자홍(t304) */
   .pick{outline:2px solid var(--lime);outline-offset:3px;border-radius:8px;transition:outline-color .2s}
   body:not(.viewer) #frame{cursor:grab}
   #brand{display:none}
@@ -54,6 +63,7 @@
   .sws{display:flex;gap:7px;margin:0 0 8px}.sws i{width:18px;height:18px;border-radius:50%;cursor:pointer;opacity:.55;border:2px solid transparent;box-sizing:border-box}.sws i:hover{opacity:.9}.sws i.on{opacity:1;border-color:#fff;box-shadow:0 0 8px currentColor}
   #frame{position:absolute;display:none;pointer-events:none;border:2px solid var(--lime);box-shadow:0 0 0 9999px rgba(5,6,15,.6);z-index:1;box-sizing:border-box}
   #framecap{position:absolute;left:10px;bottom:10px;background:rgba(11,13,30,.8);color:var(--lime);padding:5px 10px;border-radius:8px;font-size:13px}
+  #alignmv{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#alignmv i{position:absolute;transform:translate(-50%,-170%);font-style:normal;white-space:nowrap;background:#0B0D1E;color:#D4F53C;border:1px solid #D4F53C;font-size:11.5px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:999px}body.viewer #alignmv{display:none!important}   /* 줄 맞추기 미리 보기 — 물체마다 움직일 거리(t336) */
   #main{overflow:hidden}
   input[type=range]{padding:0;accent-color:var(--lime)}
   #catbox,#vbox,#sharebox{position:fixed;inset:0;background:rgba(5,6,15,.8);z-index:9;padding:20px;overflow:auto}
@@ -72,19 +82,22 @@
   #sheetbox td img{width:190px;border-radius:4px;display:block}#sheetbox button{background:#16181f;color:#fff;border:0}
   @media print{body>*:not(#sheetbox){display:none!important}#sheetbox{position:static;background:#fff;padding:0;overflow:visible}#sheetbox .paper{max-width:none;padding:0}.noprint{display:none!important}html,body{height:auto;background:#fff}}
   @media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:55% 45%}#main{order:-1}#panel{border-right:0;border-top:1px solid var(--line)}}
+  /* 태블릿·휴대폰 폭(t200): 위쪽 단추를 조금 작게(줄 수 줄이기), 「행사장 찾기」 줄은 좁으면 지역·홀 수를 아랫줄로 — PC 폭은 그대로. 시험 tests/test_tablet.py */
+  @media(max-width:800px){#bar{gap:5px}#bar button{padding:6px 9px;font-size:12.5px}#selchip{max-width:calc(100% - 24px);z-index:4;padding-top:4px;padding-bottom:4px}#selchip button{margin-top:1px;margin-bottom:1px}#histbar{z-index:5}#palette{max-width:calc(100% - 24px)}   /* t330: 휴대폰 폭에서 줄 맞추기 메뉴가 되돌리기 단추를 덮지 않게(메뉴를 조금 낮추고, 겹쳐도 되돌리기 단추가 위) */
+    #catbox,#vbox,#sharebox,#sheetbox{padding:10px}#vbox .cam .top{flex-wrap:wrap;gap:2px 8px}#vbox .cam .top>b{min-width:0}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="panel"></div>
-  <div id="main"><div id="bar"></div><div id="view"></div><div id="frame"><span id="framecap"></span></div><div id="vtitle"></div><div id="palette"></div><div id="warnchip" title="눌러서 점검 내용 보기"></div><div id="selchip"></div></div>
+  <div id="main"><div id="bar"></div><div id="view"></div><div id="frame"><span id="framecap"></span></div><div id="vtitle"></div><div id="palette"></div><div id="warnchip" title="눌러서 점검 내용 보기"></div><div id="selchip"></div><div id="histbar"><button id="undo" title="되돌리기 (⌘Z · Ctrl+Z)" disabled>↶ 되돌리기</button><button id="redo" title="다시 하기 (⇧⌘Z · Ctrl+Y)" disabled>↷ 다시 하기</button></div></div>
 </div>
 <meta name="robots" content="noindex,nofollow">
 <script>window.PLACE_PUBLIC=1</script>
 <script src="catalog.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="vendor/three-0.128.0/three.min.js"></script>
+<script src="vendor/three-0.128.0/OrbitControls.js"></script>
+<script src="vendor/three-0.128.0/RoomEnvironment.js"></script>
 <script>
 // ───────── 설정값 (단위: m, 무대 높이만 cm) ─────────
 const S = {
@@ -95,7 +108,7 @@ const S = {
   presenter:{mode:'stand',dist:2},
   people:[{role:'발표자',mode:'stand',x:0,tw:1800}],
   when:{date:'',note:''},
-  rigs:[],lights:[],boards:[],lines:[],consoles:[],
+  rigs:[],lights:[],boards:[],lines:[],consoles:[],beams:[],
   seats:{rows:4,cols:12,chair:-1,layout:'theater',angle:15,tableD:1.8,perTable:10,rise:30,back:3},
   items:[],
   cams:[{name:'CAM 1',x:0,dist:5.5,h:1.7,lens:'xa20',f:30,ext:0,shot:''},{name:'CAM 2',x:-6,dist:3,h:1.7,lens:'xa20',f:15,ext:0,shot:''},{name:'CAM 3',x:6,dist:3,h:1.7,lens:'xa20',f:15,ext:0,shot:''}]
@@ -135,7 +148,8 @@ const FR={layher:{n:'레이어(레이허)',bay:[0.73,1.09,1.57,2.07,2.57,3.07],d
   asiba:{n:'아시바(강관 비계)',bay:[1.219,1.524,1.829],dep:[0.914,1.219],lift:[1.7],d:[1.829,1.219,1.7]}};
 const frDim=r=>{const W=r2((+r.bays||1)*(+r.bay||2.07)),Hh=r2((+r.lifts||1)*(+r.lift||2)),nd=Math.max(1,Math.min(4,Math.round(+r.deps||1))),D=r2(nd*(+r.dep||1.09));return {W,Hh,D,nd}};
 function newFrame(sys,x,z){const f=FR[sys]||FR.layher,L=G.led||{sw:6,top:3};return {kind:'frame',sys:FR[sys]?sys:'layher',x,z,rot:0,bay:f.d[0],dep:f.d[1],lift:f.d[2],bays:Math.max(1,Math.ceil((L.sw||6)/f.d[0])),lifts:Math.max(1,Math.ceil((L.top||3)/f.d[2]))}}
-const LINES={power:{n:'전원 간선',c:'#ff7a3d'},signal:{n:'신호·영상 라인',c:'#4fc3ff'},path:{n:'입장 동선',c:'#5ff0c0'}};
+const LINES={power:{n:'전원 간선',c:'#ff7a3d'},signal:{n:'신호·영상 라인',c:'#4fc3ff'},path:{n:'입·퇴장 동선',c:'#5ff0c0'},staff:{n:'스탭 동선',c:'#ffd23c'}};
+const RT=k=>k==='path'||k==='staff';   // 사람이 다니는 동선(케이블 아님) — 2026-11-28 스탭 동선 추가
 const COVERS=[['none','마감 없음'],['mat','고무판'],['jacket','옐로우 자켓']];
 // 점검용 통상값 (기종마다 다름 — 실제 사양으로 바꿔 확인)
 const LW={mspot:22,mwash:12,par:4,profile:8,fresnel:6,blinder:5,bar:6},LP={mspot:450,mwash:350,par:150,profile:300,fresnel:300,blinder:650,bar:150};
@@ -173,53 +187,273 @@ const camTurn=c=>{const pan=+c.pan||0,tilt=+c.tilt||0;return (pan?`${pan>0?'오�
 const camBase=c=>(G.tierY?G.tierY(c.x,(G.frontZ||0)+c.dist):0)+(+c.riser||0)/1000;   // 객석 단 + 카메라 단 높이
 const camPos=c=>new THREE.Vector3(c.x,c.h+camBase(c),(G.frontZ||0)+c.dist);
 const r1=v=>Math.round(v*10)/10;
+// 둥근 테이블(t336): 그릴 때(drawItem)도 끝선을 잴 때(tagBox)도 같은 판정 — 분류가 테이블이고 이름·메모에 「원형」
+const isRound=c=>!!c&&c.cat==='테이블'&&/원형/.test((c.note||'')+c.name);
 const CAT=(window.CATALOG||[]).map((c,i)=>Object.assign({},c,{id:i,ok:!!(c.w&&c.d&&c.h),sure:c.status==='확인'||c.status==='검색'}));
 const CATS=[...new Set(CAT.map(c=>c.cat))];let pickCat=CATS[0];
 const CHAIRS=CAT.filter(c=>c.cat==='의자'&&c.ok);
 const dims=c=>c.ok?`${c.w}×${c.d}×${c.h}mm`:'치수 안 나옴';
 const badge=c=>!c.ok?'치수 안 나옴':c.status==='확인'?'치수 확인':c.status==='검색'?'검색 결과로 확인':c.status==='없음'?'치수 안 나옴 · 추정값':'통상값(미확인)';
 const esc=t=>String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+// 밖에서 들어온 내용(공유 링크·저장 파일)의 글자는 화면에 넣기 전에 걸러 낸다 — 링크에 심은 코드가 실행되지 않게
+const cleanIn=(v,dep=0)=>{if(typeof v==='string'){if(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]*$/.test(v))return v;
+    return /^\s*(javascript|vbscript|data)\s*:/i.test(v.replace(/[\x00-\x20]/g,''))?'':v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/['`]/g,'’')}
+  if(!v||typeof v!=='object')return v;if(dep>12)return null;if(Array.isArray(v))return v.map(x=>cleanIn(x,dep+1));
+  const o={};for(const k of Object.keys(v))if(k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=cleanIn(v[k],dep+1);return o};
+// 공유 링크의 보는 기한 (x = 끝나는 시각). 지났으면 열지 않는다
+const DAYOPT='<label style="margin-top:8px">보는 기한<select id="sharedays"><option value="0">기한 없음</option><option value="7">7일</option><option value="30">30일</option><option value="90">90일</option></select></label>';
+const shareDays=()=>{const e=document.getElementById('sharedays');return e?+e.value||0:0},shareX=()=>shareDays()?Date.now()+shareDays()*864e5:0;
+const checkX=o=>{if(o&&o.x&&Date.now()>+o.x)throw 'old';return o};
+const openFail=e=>e==='old'?'이 링크는 보는 기한이 지났습니다. 보낸 분에게 새 링크를 받아 주세요.':e===404?'방금 만든 링크라면 1분쯤 뒤에 다시 열어 주세요. 기한이 지나 지워진 링크일 수도 있습니다.':'주소가 중간에 잘렸을 수 있습니다. 보낸 분에게 링크를 다시 받아 주세요.';
 let VENUES=[],vOpen=-1;
-async function loadVenues(){try{const r=await fetch('api/venues');VENUES=r.ok?await r.json():[]}catch(e){VENUES=[]}}
+async function loadVenues(){try{const r=await fetch('api/venues');VENUES=r.ok?await r.json():[]}catch(e){VENUES=[]}if(typeof VAL==='object'&&(VAL.auto||!VAL.en&&!VAL.alias)){VAL.for=null;if(typeof valShow==='function')valShow()}else if(typeof valClashShow==='function')valClashShow()}
 const hdim=h=>(h.w&&h.d?`${h.w} × ${h.d}m`:'가로·세로 안 나옴')+(h.h?` · 높이 ${h.h}m`:' · 높이 안 나옴')+(h.area?` · ${h.area}㎡`:'');
 const hstat=h=>h.w&&h.d?(h.status==='확인'?['공식 자료 확인','#D4F53C']:h.status==='추정'?['사진으로 어림한 값 · 실측 필요','#ffb347']:['검색값 · 재확인 필요','#9fd0ff']):['치수 안 나옴','#ff6b6b'];
 function showVenues(){
   document.body.insertAdjacentHTML('beforeend',`<div id="vbox"><div class="in"><div class="top"><h1>행사장 찾기</h1><button id="closev">닫기</button></div>
-  <input id="vq" placeholder="행사장 이름 · 홀 이름 · 주소 · 지역 (예: 벡스코, 해운대, 그랜드볼룸)" style="margin:10px 0 6px"><div class="sub" id="vsum"></div><div id="vres"></div></div></div>`);
-  renderVenues();$('#vq').focus();
+  <input id="vq" placeholder="행사장 이름 · 영문 이름 · 홀 이름 · 주소 · 지역 (예: 벡스코, bexco, 해운대, 그랜드볼룸)" style="margin:10px 0 6px"><div class="sub" id="vsum"></div><div class="sub" id="vtrashgo" data-vtgo="1" style="display:none;cursor:pointer;color:var(--lime)"></div><div class="note" id="vmsg" style="display:none;margin:6px 0"></div><div id="vres"></div><div id="vtrash" style="display:none;margin-top:10px"></div></div></div>`);
+  if(!V_UNDO)V_MSG='';renderVenues();vMsgShow();$('#vq').focus();loadTrash().then(vTrashShow);
 }
+// 영문 이름·별칭(venues/*.json 의 aliases 칸, t133) — 칸이 없거나 형식이 달라도 빈 목록
+const vAlias=v=>[].concat(v&&v.aliases||[]).filter(a=>typeof a==='string'&&a.trim()).slice(0,12);
 function renderVenues(){
   const q=($('#vq').value||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const hit=VENUES.map((v,i)=>({v,i})).filter(({v})=>{const t=[v.venue,v.region,v.address,v.type,...(v.halls||[]).map(h=>h.name)].join(' ').toLowerCase();return q.every(k=>t.includes(k))});
+  const hit=VENUES.map((v,i)=>({v,i})).filter(({v})=>{const t=[v.venue,v.region,v.address,v.type,...vAlias(v),...(v.halls||[]).map(h=>h.name)].join(' ').toLowerCase();return q.every(k=>t.includes(k))});
   const all=VENUES.flatMap(v=>v.halls||[]);
   $('#vsum').textContent=`행사장 ${VENUES.length}곳 · 홀 ${all.length}개 (가로·세로 있는 홀 ${all.filter(h=>h.w&&h.d).length}개, 도면 있는 홀 ${all.filter(h=>h.plan||h.planFile).length}개) · 지금 ${hit.length}곳 표시`;
   $('#vres').innerHTML=hit.slice(0,100).map(({v,i})=>{const open=vOpen===i||(q.length&&hit.length<=2);
-    return `<div class="cam"><div class="top" data-vi="${i}" style="cursor:pointer"><b data-vi="${i}">${esc(v.venue)}</b><span class="sub" style="margin:0" data-vi="${i}">${esc(v.region||'')} · ${esc(v.type||'')} · 홀 ${(v.halls||[]).length}개 ${open?'▲':'▼'}</span></div>
+    return `<div class="cam"><div class="top" data-vi="${i}" style="cursor:pointer"><b data-vi="${i}">${esc(v.venue)}${vAlias(v).length?` <span class="valias" style="font-weight:500;font-size:11px;color:var(--dim);margin-left:6px" data-vi="${i}">${esc(vAlias(v).join(' · '))}</span>`:''}${vMine(v)?` <span class="vmine" style="font-weight:500;font-size:11px;color:var(--lime);margin-left:6px" data-vi="${i}">직접 쌓음</span>`:''}</b>${vMine(v)?`<span style="margin-left:auto;margin-right:8px;white-space:nowrap"><button class="vedit" data-vedit="${i}" title="이 행사장을 불러와 이름·영문 이름·별칭 칸이 채워진 상태로 — 고친 뒤 「자료로 쌓기」를 다시 누르면 바뀝니다" style="padding:3px 9px;font-size:12px">고치기</button> <button class="vdel" data-vdel="${i}" title="직접 쌓은 이 행사장 자료를 지웁니다 — 저장된 행사는 그대로 남습니다" style="padding:3px 9px;font-size:12px">지우기</button></span>`:''}<span class="sub" style="margin:0" data-vi="${i}">${esc(v.region||'')} · ${esc(v.type||'')} · 홀 ${(v.halls||[]).length}개 ${open?'▲':'▼'}</span></div>
     <div class="sub" style="margin:0">${esc(v.address||'')}${v.site?` · <a href="${esc(v.site)}" target="_blank" rel="noopener">홈페이지</a>`:''}</div>
     ${open?`<table style="margin-top:6px">${(v.halls||[]).map((h,j)=>{const st=hstat(h),c=h.cap||{},cap=[c.theater&&`극장식 ${c.theater}`,c.banquet&&`연회 ${c.banquet}`,c.class&&`강의 ${c.class}`].filter(Boolean).join(' · ');
       return `<tr><td><b>${esc(h.name)}</b> <span style="color:var(--dim)">${esc(h.floor||'')}</span>${h.note?`<div class="sub" style="margin:2px 0 0">${esc(h.note)}</div>`:''}</td><td>${hdim(h)}${cap?`<div class="sub" style="margin:2px 0 0">${cap}명</div>`:''}</td><td style="color:${st[1]}">${st[0]}</td>
       <td>${h.planFile||h.plan?`<a href="${esc(h.planFile||h.plan)}" target="_blank" rel="noopener">도면</a> `:''}${h.src?`<a href="${esc(h.src)}" target="_blank" rel="noopener">출처</a>`:''}</td>
-      <td>${h.w&&h.d?`<button data-hall="${i},${j}">이 홀로 만들기</button>`:''}</td></tr>`}).join('')}</table>`:''}</div>`}).join('')||'<div class="note">찾는 행사장이 없습니다. 이름을 줄여서 다시 찾아 보세요.</div>';
+      <td style="white-space:nowrap">${h.w&&h.d?`<button data-hall="${i},${j}">이 홀로 만들기</button>`:''}${vMine(v)&&(v.halls||[]).length>1?` <button class="hedit" data-hedit="${i},${j}" title="이 홀을 불러와 고친 뒤 「자료로 쌓기」를 다시 누르면 바뀝니다" style="padding:3px 9px;font-size:12px">고치기</button> <button class="hdel" data-hdel="${i},${j}" title="이 홀 하나만 지웁니다 — 마지막 홀을 지우면 행사장 자료도 같이 지워집니다" style="padding:3px 9px;font-size:12px">지우기</button>`:''}</td></tr>`}).join('')}</table>`:''}</div>`}).join('')||'<div class="note">찾는 행사장이 없습니다. 이름을 줄여서 다시 찾아 보세요.</div>';
 }
+// 직접 쌓은 행사장(서버가 venues_user.json 것에만 mine 표시, t141)에만 「고치기」·「지우기」 — 기본 행사장(venues/*.json)·다른 팀 등록분·사용 키 팀에는 없다
+const vMine=v=>!VIEW&&!ME.tenant&&!!(v&&v.mine===true);
+// 홀이 2개 이상이면 홀 줄마다 「고치기」·「지우기」(.hedit·.hdel, t165) — vEdit(i,j)·vDel(i,j)에 홀 번호를 준다. 홀 번호가 없으면 고치기는 마지막에 쌓은 홀, 지우기는 행사장 통째로
+function vEdit(i,j){const v=VENUES[i];if(!vMine(v))return false;const hs=(v.halls||[]).filter(h=>h&&h.w&&h.d),h=j===undefined?hs[hs.length-1]:(v.halls||[])[j];
+  if(h&&h.w&&h.d){S.venue={w:h.w,d:h.d,h:h.h||4,style:'hall',name:h.name&&h.name!=='기본'?`${v.venue} · ${h.name}`:v.venue,status:h.status,noH:!h.h,plan:'',src:'',measured:h.status==='확인'?1:0};if(h.look)S.venue.look=JSON.parse(JSON.stringify(h.look))}
+  else S.venue.name=v.venue;
+  const al=vAlias(v),en=al.length&&/^[\x20-\x7e]+$/.test(al[0])?al[0]:'';Object.assign(VAL,{for:v.venue,en,alias:al.slice(en?1:0).join(', '),auto:true});
+  const b=$('#vbox');if(b)b.remove();view='3d';smsg=`「${esc(S.venue.name)}」을 불러왔습니다. 이름·영문 이름·별칭을 고친 뒤 「이 행사장을 자료로 쌓기」를 누르면 바뀝니다.`;panel();build();
+  const e=$('#venen');if(e){e.scrollIntoView({block:'center'});e.focus()}return true}
+// 지운 직후 되돌리기(t165): 서버가 지운 것을 보관함에 두고 번호(undo)를 준다 → 안내 줄(#vmsg)에 8초(V_UNDO_MS) 동안 「되돌리기」(#vback, vBack) — 누르면 영문 이름·별칭·홀 치수 그대로 돌아온다
+let V_MSG='',V_UNDO=null,V_UT=0;const V_UNDO_MS=8000;
+function vMsgShow(){const e=$('#vmsg');if(!e)return;e.innerHTML=esc(V_MSG)+(V_UNDO?` <button id="vback" title="방금 지운 자료를 그대로 되살립니다" style="padding:3px 9px;font-size:12px;margin-left:6px">되돌리기</button>`:'');e.style.display=V_MSG?'':'none'}
+function vUndoSet(u){clearTimeout(V_UT);V_UNDO=u;if(u)V_UT=setTimeout(()=>{V_UNDO=null;vMsgShow()},V_UNDO_MS)}
+// 최근 지운 행사장(t170): 보관함(서버 GET api/venues/trash — 최근 20건·7일)에 1건 이상 있을 때만 「행사장 찾기」 목록 아래 접힌 줄(#vtrashtog, 누르는 곳은 data-vtt)과 목록 위 바로 가기(#vtrashgo — 목록이 길어서) — 펼치면 이름·홀·지운 때·「N일 뒤 사라짐」과 「되살리기」(.vrevive, vRevive — 지운 직후 「되돌리기」와 같은 api/venues/restore). 보기 전용 화면·사용 키 팀에는 없다
+let V_TRASH=[],V_TRASH_OPEN=false;
+async function loadTrash(){if(VIEW||ME.tenant){V_TRASH=[];return}try{const r=await fetch('api/venues/trash'),j=r.ok?await r.json():[];V_TRASH=(Array.isArray(j)?j:[]).filter(x=>x&&typeof x.id==='string'&&typeof x.venue==='string')}catch(e){V_TRASH=[]}}
+const vTrashWhen=t=>{const d=new Date(t*1000),p=n=>String(n).padStart(2,'0');return isNaN(d)?'':`${d.getMonth()+1}.${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function vTrashShow(){const e=$('#vtrash');if(!e)return;const n=V_TRASH.length;e.style.display=n?'':'none';const g=$('#vtrashgo');if(g){g.style.display=n?'':'none';g.textContent=n?`최근 지운 행사장 ${n} — 목록 맨 아래에서 되살릴 수 있어요 ↓`:''}if(!n){e.innerHTML='';return}
+  e.innerHTML=`<div class="cam"><div class="top" id="vtrashtog" data-vtt="1" style="cursor:pointer" title="직접 쌓았다가 지운 행사장·홀 — 7일 동안(최근 20건) 보관합니다"><b data-vtt="1">최근 지운 행사장 ${n}</b><span class="sub" data-vtt="1" style="margin:0">7일 안에는 되살릴 수 있어요 ${V_TRASH_OPEN?'▲':'▼'}</span></div>
+  ${V_TRASH_OPEN?`<table style="margin-top:6px">${V_TRASH.map(x=>{const hs=[].concat(x.halls||[]).filter(h=>typeof h==='string'),left=Math.max(1,+x.left||1);
+    return `<tr class="vtrow"><td><b>${esc(x.venue)}</b>${x.hall?` <span style="color:var(--dim)">홀 「${esc(x.hall)}」만</span>`:hs.length?`<div class="sub" style="margin:2px 0 0">홀 ${hs.length}개 · ${esc(hs.slice(0,6).join(' · '))}${hs.length>6?' …':''}</div>`:''}</td><td class="sub" style="white-space:nowrap">${esc(vTrashWhen(+x.t))} 지움</td><td class="vtleft" style="white-space:nowrap;color:${left<=1?'#ffb347':'var(--dim)'}">${x.by&&typeof x.by==='string'?`<span class="vtby" title="지운 사람">${esc(x.by)}</span> · `:''}${left<=1?'하루 안에 사라짐':esc(String(left))+'일 뒤 사라짐'}</td>
+    <td style="white-space:nowrap;text-align:right"><button class="vrevive" data-vrevive="${esc(x.id)}" title="영문 이름·별칭·홀 치수 그대로 되살립니다" style="padding:3px 9px;font-size:12px">되살리기</button> <button class="vpurge" data-vpurge="${esc(x.id)}" title="보관함에서 바로 없앱니다 — 되살릴 수 없어요" style="padding:3px 9px;font-size:12px;color:#ff8a8a">지금 완전히 지우기</button></td></tr>`}).join('')}</table>`:''}</div>`}
+async function vRevive(id){const x=V_TRASH.find(r=>r.id===id);if(!x||VIEW||ME.tenant)return false;if(V_UNDO&&V_UNDO.id===id)vUndoSet(null);let m;
+  try{const r=await fetch('api/venues/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||0;
+    m=`「${j.back||j.venue||x.venue}」 자료를 되살렸습니다. 영문 이름·별칭·홀 치수 그대로예요.`}catch(err){m=typeof err==='string'?err:'되살리지 못했습니다.'}
+  await vAfter(m);return true}
+// 지금 완전히 지우기(t175): 한 번 묻고 보관함에서 그 한 건만 뺀다(POST api/venues/purge) — 되살릴 수 없다. 쌓여 있는 행사장·저장된 행사는 안 건드린다
+async function vPurge(id){const x=V_TRASH.find(r=>r.id===id);if(!x||VIEW||ME.tenant)return false;
+  if(!confirm(`「${x.venue}」${x.hall?` 홀 「${x.hall}」`:''} — 보관해 둔 자료를 지금 완전히 지울까요?\n되살릴 수 없어요.\n저장된 행사는 지워지지 않습니다.`))return false;
+  if(V_UNDO&&V_UNDO.id===id)vUndoSet(null);let m;
+  try{const r=await fetch('api/venues/purge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||0;
+    m=`「${x.venue}」${x.hall?` 홀 「${x.hall}」`:''} 보관 자료를 완전히 지웠습니다.`}catch(err){m=typeof err==='string'?err:'지우지 못했습니다.'}
+  await vAfter(m);return true}
+async function vAfter(m){await loadVenues();await loadTrash();vTrashShow();vOpen=-1;V_MSG=m;if($('#vbox')){renderVenues();vMsgShow()}say(m);smsg=esc(m);valClashShow();refreshScenes()}
+async function vDel(i,j){const v=VENUES[i];if(!vMine(v))return false;const one=j!==undefined,h=one?(v.halls||[])[j]:null;if(one&&!h)return false;let n=0;
+  const last=one&&(v.halls||[]).length<2,what=one?`「${v.venue}」의 홀 「${h.name}」`:`「${v.venue}」`;
+  if(!one||last)try{const r=await fetch('api/history?venue='+encodeURIComponent(v.venue));if(r.ok)n=(await r.json()).length}catch(e){}
+  if(!confirm(one?`${what} — 이 홀 자료만 지울까요?`+(last?'\n마지막 홀이라 행사장 자료도 같이 지워져요.':`\n다른 홀 ${(v.halls||[]).length-1}개와 행사장 자료는 그대로 남아요.`)+'\n저장된 행사는 지워지지 않습니다.'
+    :`「${v.venue}」 — 이 행사장 자료를 지울까요?`+((v.halls||[]).length>1?`\n홀 ${(v.halls||[]).length}개가 모두 지워져요. 홀 하나만 지우려면 줄을 펼쳐 그 홀의 「지우기」를 누르세요.`:'')+(n?`\n이 행사장에서 한 행사 ${n}개는 그대로 남아요.`:'\n저장된 행사는 지워지지 않습니다.')))return false;
+  let m,u=null;try{const r=await fetch('api/venues/'+encodeURIComponent(v.venue)+(one?'?hall='+encodeURIComponent(h.name):''),{method:'DELETE'}),jn=await r.json().catch(()=>({}));if(!r.ok)throw jn.error||0;n=+jn.scenes||0;
+    if(typeof jn.undo==='string'&&jn.undo)u={id:jn.undo};const keep=n?` ${one&&!jn.gone?'이 홀':'이 행사장'}에서 한 행사 ${n}개는 그대로 남아요.`:'';
+    m=!one?`「${v.venue}」 행사장 자료를 지웠습니다.`+keep:jn.gone?`${what}을 지웠습니다. 마지막 홀이라 행사장 자료도 같이 지웠습니다.`+keep
+      :`${what}을 지웠습니다. 남은 홀 ${+jn.halls||0}개`+(+jn.halls===1?' — 마지막 홀을 지우면 행사장 자료도 같이 지워집니다.':'.')+keep}catch(err){m=typeof err==='string'?err:'행사장 자료를 지우지 못했습니다.'}
+  vUndoSet(u);await vAfter(m);return true}
+async function vBack(){const u=V_UNDO;if(!u||VIEW||ME.tenant)return false;vUndoSet(null);let m;
+  try{const r=await fetch('api/venues/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:u.id})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||0;
+    m=`「${j.back||j.venue||''}」 자료를 되돌렸습니다. 영문 이름·별칭·홀 치수 그대로예요.`}catch(err){m=typeof err==='string'?err:'되돌리지 못했습니다.'}
+  await vAfter(m);return true}
 function useHall(i,j){const v=VENUES[i],h=v.halls[j];
   S.venue={w:h.w,d:h.d,h:h.h||4,style:'hall',name:`${v.venue} · ${h.name}`,status:h.status,noH:!h.h,plan:h.planFile||h.plan||'',src:h.src||''};if(h.look)S.venue.look=JSON.parse(JSON.stringify(h.look));
   $('#vbox').remove();view='3d';panel();build();
 }
-const DEFAULT=JSON.stringify(S);let sceneName='',scenes=[],smsg='';
+const DEFAULT=JSON.stringify(S);let sceneName='',sceneId='',scenes=[],smsg='';   // sceneId = 지금 배치가 속한 「저장된 행사」(불러오거나 저장한 이름). 이름 칸에 적기만 한 것은 아직 아니다
+function keepCur(){if(!VIEW)try{localStorage.setItem('stage3d-current',JSON.stringify({name:sceneName,id:sceneId,s:serialize()}))}catch(e){}}
 function serialize(){const o=JSON.parse(JSON.stringify(S));o.items.forEach(it=>{it.name=CAT[it.id]?CAT[it.id].name:''});o.seats.chairName=CAT[S.seats.chair]?CAT[S.seats.chair].name:'';return o}
 function restore(o){const miss=[];o=JSON.parse(JSON.stringify(o));
   o.items=(o.items||[]).map(it=>{const c=CAT.find(c=>c.name===it.name&&c.ok);if(!c){miss.push(it.name);return null}it.id=c.id;return it}).filter(Boolean);
-  const d=JSON.parse(DEFAULT);o.seats=Object.assign(d.seats,o.seats);o.screen=Object.assign(d.screen,o.screen);o.presenter=Object.assign(d.presenter,o.presenter);if(!Array.isArray(o.people))o.people=o.presenter.mode==='none'?[]:[{role:'발표자',mode:o.presenter.mode==='table'?'table':'stand',x:0,tw:1800}];o.when=Object.assign(d.when,o.when);o.rigs=o.rigs||[];o.boards=o.boards||[];o.consoles=o.consoles||[];o.lines=(o.lines||[]).filter(l=>LINES[l.kind]&&Array.isArray(l.pts)&&l.pts.length>1);o.lights=(o.lights||[]).filter(l=>LIGHTS[l.type]);(o.cams||[]).forEach(c=>{if(!c.lens){c.lens='xa20';c.f=c.fov?SW/(2*Math.tan(c.fov*Math.PI/360)):20;c.ext=0;c.shot=''}});const ch=CAT.find(c=>c.name===o.seats.chairName&&c.ok);o.seats.chair=ch?ch.id:-1;
-  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d,o);return miss}
+  const d=JSON.parse(DEFAULT);if(!Array.isArray(o.beams))o.beams=[];o.seats=Object.assign(d.seats,o.seats);o.screen=Object.assign(d.screen,o.screen);o.presenter=Object.assign(d.presenter,o.presenter);if(!Array.isArray(o.people))o.people=o.presenter.mode==='none'?[]:[{role:'발표자',mode:o.presenter.mode==='table'?'table':'stand',x:0,tw:1800}];o.when=Object.assign(d.when,o.when);o.rigs=o.rigs||[];o.boards=o.boards||[];o.consoles=o.consoles||[];o.lines=(o.lines||[]).filter(l=>LINES[l.kind]&&Array.isArray(l.pts)&&l.pts.length>1);o.lights=(o.lights||[]).filter(l=>LIGHTS[l.type]);(o.cams||[]).forEach(c=>{if(!c.lens){c.lens='xa20';c.f=c.fov?SW/(2*Math.tan(c.fov*Math.PI/360)):20;c.ext=0;c.shot=''}});const ch=CAT.find(c=>c.name===o.seats.chairName&&c.ok);o.seats.chair=ch?ch.id:-1;
+  o=cleanIn(o);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d,o);return miss}
+// 되돌리기·다시 하기: build()가 끝날 때마다 배치(S)를 글자로 떠 두었다가, 달라졌으면 바로 앞 모습을 기록에 쌓는다 (최근 50단계)
+const HIST_MAX=50;let UNDO=[],REDO=[],hNow=null,hHold=false,hKey='',hAt=0;
+function histBtns(){const u=$('#undo'),r=$('#redo');if(u)u.disabled=!UNDO.length;if(r)r.disabled=!REDO.length}
+function histClear(){histFlush();UNDO=[];REDO=[];hNow=null;hKey='';histBtns()}   // 다른 행사를 불러오면 기록을 비운다 (그 행사 기록이 남아 있으면 첫 build()에서 되살린다)
+// 새로 고침 뒤에도 남기기: 저장된 행사(sceneId)별로 이 창(sessionStorage)에 최근 30단계와 마지막 모습(cur)을 적어 둔다. 아직 저장 안 한 새 행사는 빈 이름 한 칸을 쓴다
+// 되살리기: 배치가 적어 둔 때와 같으면 그대로. 저장된 행사를 다시 불러와 모습이 달라도(저장 안 한 변경이 있었던 때) 그 행사의 기록을 되살리고, 적어 둔 마지막 모습을 되돌리기 맨 위에 얹는다
+const HIST_KEEP=30,HIST_SS='wplace-hist:';let hSaveT=0,hPend=null;
+const canon=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'):JSON.stringify(v??null);
+function histSig(){const t=canon(serialize())+'#'+CAT.length;let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h}
+function histSoon(){if(VIEW)return;if(hPend&&hPend.name!==sceneId)histFlush();try{hPend={name:sceneId,sig:histSig(),c:CAT.length,cur:hNow,u:UNDO.slice(-HIST_KEEP),r:REDO.slice(-HIST_KEEP)}}catch(e){hPend=null}clearTimeout(hSaveT);hSaveT=setTimeout(histFlush,250)}
+function histFlush(){clearTimeout(hSaveT);hSaveT=0;const p=hPend;hPend=null;if(VIEW||!p)return;
+  try{const k=HIST_SS+p.name,{sig,c,cur,u,r}=p;if(!u.length&&!r.length)return sessionStorage.removeItem(k);
+    for(let n=0;n<200;n++){try{sessionStorage.setItem(k,JSON.stringify({sig,c,cur,u,r}));return}catch(e){   // 용량이 넘치면: 다른 행사 기록 → 이 행사의 오래된 단계 순으로 버린다
+        const other=Object.keys(sessionStorage).find(x=>x.startsWith(HIST_SS)&&x!==k);if(other)sessionStorage.removeItem(other);else if(u.length)u.shift();else if(r.length)r.shift();else break}}
+    sessionStorage.removeItem(k)}catch(e){}}   // 저장이 막힌 브라우저에서는 조용히 넘어간다
+function histLoad(){if(VIEW)return;try{const d=JSON.parse(sessionStorage.getItem(HIST_SS+sceneId)||'null'),ok=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x[0]==='{');
+    if(!d||!ok(d.u)||!ok(d.r))return;
+    if(d.sig===histSig()){UNDO=d.u.slice(-HIST_MAX);REDO=d.r.slice(-HIST_MAX)}
+    else if(sceneId&&d.c===CAT.length&&ok([d.cur])){UNDO=d.u.concat(d.cur===hNow?[]:[d.cur]).slice(-HIST_MAX);REDO=[]}}catch(e){}}   // 비품 목록이 바뀌었으면(번호가 어긋남) 되살리지 않는다
+// 저장·지우기로 「저장된 행사」가 바뀔 때: 기록을 새 이름 칸으로 옮긴다 (저장 안 한 새 행사 칸은 비운다)
+function histMove(id){if(VIEW||id===sceneId)return;histFlush();try{if(!sceneId)sessionStorage.removeItem(HIST_SS)}catch(e){}sceneId=id;if(hNow!==null)histSoon();keepCur()}
+function histDrop(id){try{sessionStorage.removeItem(HIST_SS+id)}catch(e){}if(id&&id===sceneId){histFlush();try{sessionStorage.removeItem(HIST_SS+id)}catch(e){}sceneId='';if(hNow!==null)histSoon();keepCur()}}
+addEventListener('pagehide',histFlush);
+function histNote(){if(VIEW||hHold)return;const s=JSON.stringify(S);if(hNow===null){hNow=s;histLoad();return histBtns()}if(s===hNow)return;
+  const ae=document.activeElement,key=ae&&/INPUT|TEXTAREA/.test(ae.tagName)?(ae.dataset.p||ae.dataset.zoom||ae.id||'칸'):'',now=Date.now();
+  if(!(key&&key===hKey&&now-hAt<800&&UNDO.length)){UNDO.push(hNow);if(UNDO.length>HIST_MAX)UNDO.shift()}   // 같은 칸에 이어서 치는 글자는 한 단계로
+  hKey=key;hAt=now;REDO=[];hNow=s;histBtns();histSoon()}
+function histGo(back){if(VIEW)return;const from=back?UNDO:REDO,to=back?REDO:UNDO;if(!from.length||hNow===null)return;to.push(hNow);hNow=from.pop();hKey='';
+  const o=JSON.parse(hNow);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o);if(view.startsWith('cam')&&!S.cams[+view.slice(3)])view='3d';
+  hHold=true;try{selectTag('');panel();build()}finally{hHold=false}hNow=JSON.stringify(S);say(back?'되돌렸습니다.':'다시 했습니다.');histBtns();histSoon()}
+addEventListener('keydown',e=>{if(VIEW||!(e.metaKey||e.ctrlKey)||e.altKey)return;const k=(e.key||'').toLowerCase();if(k!=='z'&&k!=='y')return;
+  const tg=e.target;if(tg&&(tg.isContentEditable||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&!/^(checkbox|radio|range|button|color)$/.test(tg.type))))return;   // 글 칸에서는 브라우저 기본 되돌리기 그대로
+  if(document.querySelector('#sharebox,#sheetbox,#vbox'))return;e.preventDefault();histGo(k==='z'&&!e.shiftKey)});
+// 비품 수량표: 줄 묶기·소계·합계·CSV·엑셀(.xlsx) 만들기는 bom.js (미디어월 미리보기와 같이 쓴다). 여기서는 받기 단추만
+// 머리말(행사 이름·행사장·날짜)은 엑셀·CSV 맨 위와 화면 「필요 수량 확인」 맨 위(#bomhead)에 같이 적는다. 미디어월 화면에서 이 행사를 골라 둔 미디어월, 또는 (고르지 않은 예전 자료는) 이름이 맞는 미디어월이 있으면(mediaFor) 그 LED 수량을 같은 파일 아래 구역에 싣는다
+let MEDIA_LIST=[],MEDIA_OK=false;let SCENE_LIST=[],SCENE_OK=false;
+const bomEv=()=>[...new Set([sceneId,sceneName.trim()].filter(Boolean))],bomMediaNames=()=>mediaFor(MEDIA_LIST,bomEv()).slice(0,8);
+async function mediaNames(){try{const r=await fetch('api/scenes?kind=media&detail=1');if(!r.ok)throw 0;MEDIA_LIST=(await r.json()).map(x=>({name:String(x.name||''),event:String(x.event||''),faces:+x.faces||0,area:+x.area||0,evoff:x.evoff===true,evwas:String(x.evwas||''),evoffat:+x.evoffat||0})).filter(x=>x.name);MEDIA_OK=true}catch(e){MEDIA_LIST=[];MEDIA_OK=false}
+  try{const r=MEDIA_OK?await fetch('api/scenes?detail=1'):null;if(!r||!r.ok)throw 0;SCENE_LIST=(await r.json()).map(x=>String(x&&x.name||'')).filter(Boolean);SCENE_OK=true}catch(e){SCENE_LIST=[];SCENE_OK=false}   // 저장된 행사 이름들 — 「어느 행사에도 안 붙은 미디어월」을 가리는 데 쓴다
+  bomHeadShow()}
+// 「이 행사의 미디어월」: 이 행사에 딸린 미디어월(mediaFor — 수량표에 잇는 것과 같은 규칙) 이름·LED 면 수. 누르면 미디어월 화면이 새 창으로 그 미디어월을 연다(media.html#open=이름)
+// 없으면 「아직 없음 · 미디어월 만들기」(media.html#ev=행사 이름 — 그 행사를 골라 둔 새 미디어월). 저장 서버가 없거나 보기 전용 화면이면 아무것도 안 보인다. 공유 링크에는 싣지 않는다
+// 줄마다 LED 총 면적(㎡, 서버 목록의 area)과 「떼기」 단추, 맨 아래 합계(면 수·면적). 「떼기」는 한 번 묻고 그 미디어월의 행사 연결만 지운다(미디어월은 그대로 — 저장 자료에 event='' + evoff 표시).
+// 뗀 뒤 8초 동안 목록 아래 「되돌리기」(#mediaback)로 다시 붙일 수 있다
+// 최근에 뗀 미디어월(t115): 뗄 때 그 미디어월 저장 자료에 어느 행사에서(evwas)·언제(evoffat) 뗐는지 같이 적어 두고, 이 행사에서 뗀 것 최근 5개를 목록 아래에 「다시 붙이기」 단추와 함께 보여 준다(새로 고침·다른 PC 에서도 남는다. 행사 저장 자료는 건드리지 않는다)
+// 「옮기기」(.mediamove): 저장된 행사 목록에서 골라 그 행사로 옮긴다(이 행사에서는 빠짐). 옮긴 뒤에도 8초 「되돌리기」
+// 옮기기 칸의 검색(t121): 옮길 행사가 8개 이상이면(evSearchOn) 검색 칸(#mediamoveq)이 같이 뜬다 — 이름 일부·날짜를 치면 고르는 칸이 줄고(evFind, bom.js), ↑↓ 로 고르고 Enter 로 옮기고 Esc 로 닫는다
+// 어느 행사에도 안 붙은 미디어월(t121): 행사를 고르지 않았고 저장된 어느 행사와도 이름이 안 맞는(또는 뗀) 미디어월을 목록 아래에 접힌 줄(#mediafreetog)로 두고, 펼치면 「이 행사에 붙이기」(.mediaattach) —
+// 다시 붙이기·옮기기와 같은 저장 길(mediaLink)이라 8초 「되돌리기」가 같고, 열어 둔 미디어월 창도 그대로 따라온다(evSync). 「최근에 뗀」 줄에 이미 나온 것은 여기서 뺀다
+// 안 붙은 미디어월 줄의 검색 · 더 보기(t125): 8개 이상이면(evSearchOn) 펼친 줄 맨 위에 검색 칸(#mediafreeq, 이름 일부 — evFind), 30개(MEDIA_FREE_MAX)가 넘으면 「N개 중 30개 보는 중 — 검색하거나 더 보기」와 「더 보기」(#mediafreemore, 30개씩 더).
+// 치는 동안에는 줄(#mediafreerows)만 다시 그려 치던 자리를 지킨다. Esc 는 검색어 지우기
+let MEDIA_FREE_OPEN=false,MEDIA_FREE_Q='',MEDIA_FREE_N=30;const MEDIA_FREE_MAX=30;
+let MEDIA_UNDO=null,MEDIA_UT=0,MEDIA_MOVE=null;const MEDIA_BTN='font:inherit;font-size:11px;padding:1px 7px;margin-left:4px;border-radius:6px;border:1px solid var(--line,#3a3f5c);background:transparent;color:inherit;cursor:pointer',MEDIA_UNDO_MS=8000,MEDIA_RECENT=5,m2=v=>(Math.round((+v||0)*10)/10).toFixed(1);
+const mediaRecent=()=>{const ev=bomEv();return MEDIA_LIST.filter(x=>x.evoff&&!x.event&&x.evwas&&ev.includes(x.evwas)&&!(MEDIA_UNDO&&!MEDIA_UNDO.to&&MEDIA_UNDO.name===x.name)).sort((a,b)=>b.evoffat-a.evoffat).slice(0,MEDIA_RECENT)};
+const mediaFree=()=>{const ev=bomEv();if(!SCENE_OK||!ev.length)return [];const tied=new Set(mediaFor(MEDIA_LIST,SCENE_LIST.concat(ev))),rc=new Set(mediaRecent().map(x=>x.name));
+  return MEDIA_LIST.filter(x=>!x.event&&!tied.has(x.name)&&!rc.has(x.name)&&!(MEDIA_UNDO&&MEDIA_UNDO.name===x.name))};
+function mediaFreeHtml(){const fr=mediaFree();if(!fr.length)return '';
+  return `<br><span id="mediafree"><button type="button" id="mediafreetog" aria-expanded="${MEDIA_FREE_OPEN}" title="${MEDIA_FREE_OPEN?'접기':'펼쳐서 이 행사에 붙이기'}" style="${MEDIA_BTN};margin-left:0">${MEDIA_FREE_OPEN?'▾':'▸'} 어느 행사에도 안 붙은 미디어월 ${fr.length}개</button>`
+    +(MEDIA_FREE_OPEN?(evSearchOn(fr)?`<br><input id="mediafreeq" type="search" value="${esc(MEDIA_FREE_Q)}" placeholder="미디어월 이름으로 찾기" title="이름 일부를 치면 줄어듭니다 · Esc 지우기" autocomplete="off" maxlength="60" style="font:inherit;font-size:11px;width:150px;margin:3px 4px 3px 0;padding:2px 6px;border-radius:6px;border:1px solid var(--line,#3a3f5c);background:transparent;color:inherit">`:'')+`<span id="mediafreerows">${mediaFreeRows(fr)}</span>`:'')+'</span>'}
+function mediaFreeRows(fr){const q=evSearchOn(fr)?MEDIA_FREE_Q.trim():'',h=q?evFind(fr,q):fr,n=Math.max(MEDIA_FREE_MAX,MEDIA_FREE_N);
+  return h.slice(0,n).map(x=>`<br><span style="color:var(--dim)">${esc(x.name)} · LED 면 ${x.faces||0}개 · ${m2(x.area)}㎡</span> <button type="button" class="mediaattach" data-n="${esc(x.name)}" title="이 행사 수량표·엑셀에 이 미디어월 LED 수량이 함께 들어갑니다" style="${MEDIA_BTN}">이 행사에 붙이기</button>`).join('')
+    +(h.length>n?`<br><span id="mediafreemsg" style="color:var(--dim)">${q?'맞는 ':''}${h.length}개 중 ${n}개 보는 중 — 검색하거나 더 보기</span> <button type="button" id="mediafreemore" title="${Math.min(MEDIA_FREE_MAX,h.length-n)}개 더 보기" style="${MEDIA_BTN}">더 보기</button>`
+      :q?`<br><span id="mediafreemsg" style="color:var(--dim)">${h.length?`${fr.length}개 중 ${h.length}개 맞음`:'맞는 미디어월이 없습니다 — 검색어를 지우면 전체가 보입니다'}</span>`:'')}
+function mediaFreeFind(q){MEDIA_FREE_Q=String(q||'').slice(0,60);MEDIA_FREE_N=MEDIA_FREE_MAX;const e=$('#mediafreerows');if(e)e.innerHTML=mediaFreeRows(mediaFree())}
+function mediaFreeMore(){MEDIA_FREE_N=Math.max(MEDIA_FREE_MAX,MEDIA_FREE_N)+MEDIA_FREE_MAX;const e=$('#mediafreerows');if(e)e.innerHTML=mediaFreeRows(mediaFree())}
+const mvHits=mv=>evSort(evFind(mv.list.map(n=>({name:n,date:mv.dates&&mv.dates[n]||'',venue:mv.venues&&mv.venues[n]||''})),mv.q),LOADSORT);   // 순서는 불러오기 칸과 같은 값(LOADSORT, t133)
+const mvOpts=mv=>{const h=mvHits(mv);return `<option value="">${mv.q?(h.length?`행사 고르기 (${h.length}개 맞음)`:'맞는 행사 없음'):'행사 고르기'}</option>`+h.map(x=>`<option value="${esc(x.name)}"${x.name===mv.to?' selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}${x.venue?' · '+esc(String(x.venue).split(' · ')[0]):''}</option>`).join('')};
+function mediaMoveHtml(){const mv=MEDIA_MOVE;if(!mv)return '';
+  return `<br><span id="mediamovebox">↳ 「${esc(mv.name)}」을 다른 행사로 옮기기: `+(mv.list.length?(evSearchOn(mv.list)?`<br><input id="mediamoveq" type="search" value="${esc(mv.q||'')}" placeholder="행사 이름·날짜·행사장" title="행사 이름 일부나 날짜, 행사장 이름을 치면 줄어듭니다 · ↑↓ 고르기 · Enter 옮기기 · Esc 닫기" autocomplete="off" maxlength="60" style="font:inherit;font-size:11px;width:150px;margin:3px 4px 3px 0;padding:2px 6px;border-radius:6px;border:1px solid var(--line,#3a3f5c);background:transparent;color:inherit">`:'')+`<select id="mediamoveto" style="font:inherit;font-size:11px;max-width:150px">${mvOpts(mv)}</select>${mv.list.length>=2?`<select id="mediamovesort" title="행사 목록의 순서 — 「저장된 행사」 칸과 같이 바뀌고 이 브라우저에 기억됩니다" style="font:inherit;font-size:11px;width:auto;max-width:110px;margin:3px 0">${EV_SORTS.map(([k,n])=>`<option value="${k}" ${k===LOADSORT?'selected':''}>${n}</option>`).join('')}</select>`:''}<button type="button" id="mediamovego" style="${MEDIA_BTN}">옮기기</button>`:'옮길 다른 행사가 없습니다(저장된 행사가 더 있어야 합니다).')+`<button type="button" id="mediamovex" style="${MEDIA_BTN}">취소</button></span>`}
+// 검색 칸에 글자를 칠 때: 목록 전체를 다시 그리지 않고(글자 치던 자리가 날아가지 않게) 고르는 칸만 줄인다. 맞는 것 중 첫 행사를 미리 골라 둔다(Enter 로 바로 옮기기)
+function mediaMoveFind(q){const mv=MEDIA_MOVE;if(!mv)return [];mv.q=String(q||'').slice(0,60);const h=mvHits(mv);if(!h.some(x=>x.name===mv.to))mv.to=mv.q&&h.length?h[0].name:'';const s=$('#mediamoveto');if(s){s.innerHTML=mvOpts(mv);s.value=mv.to}return h.map(x=>x.name)}
+function mediaMoveStep(d){const mv=MEDIA_MOVE;if(!mv)return '';const h=mvHits(mv);if(!h.length)return '';const i=h.findIndex(x=>x.name===mv.to);mv.to=h[d>0?Math.min(h.length-1,i+1):Math.max(0,i-1)].name;const s=$('#mediamoveto');if(s)s.value=mv.to;return mv.to}
+function mediaListHtml(){if(VIEW||!MEDIA_OK)return '';const ev=bomEv(),ns=mediaFor(MEDIA_LIST,ev),mk=`<a id="medianew" href="media.html${ev.length?'#ev='+encodeURIComponent(ev[0]):''}" target="_blank" rel="noopener" style="color:var(--lime)">미디어월 만들기</a>`;
+  const u=MEDIA_UNDO,un=u?`<br><span id="mediaundo">「${esc(u.name)}」을 ${u.to?`「${esc(u.to)}」 행사로 옮겼습니다.`:u.att?'이 행사에 붙였습니다.':'이 행사에서 뗐습니다.'} <button type="button" id="mediaback" style="${MEDIA_BTN}">되돌리기</button></span>`:'';
+  const rc=mediaRecent(),rec=rc.length?`<br><span id="mediarecent"><b>최근에 뗀 미디어월</b> <span style="color:var(--dim)">(이 행사에서 뗀 것, 최근 ${MEDIA_RECENT}개까지)</span>`+rc.map(x=>`<br><span style="color:var(--dim)">${esc(x.name)} · LED 면 ${x.faces||0}개 · ${m2(x.area)}㎡</span> <button type="button" class="mediaagain" data-n="${esc(x.name)}" title="이 행사에 다시 붙입니다" style="${MEDIA_BTN}">다시 붙이기</button>`).join('')+'</span>':'';
+  if(!ns.length)return `<b>이 행사의 미디어월</b><br>아직 없음 · ${mk}${ev.length?'':'<br><span style="color:var(--dim)">행사를 저장하면(이름이 생기면) 미디어월을 이 행사에 이을 수 있습니다.</span>'}${un}${rec}${mediaFreeHtml()}`;
+  let tf=0,ta=0;
+  return `<b>이 행사의 미디어월</b> (${ns.length}건${ns.length>8?', 수량표에는 앞 8건':''})`+ns.map(n=>{const x=MEDIA_LIST.find(x=>x.name===n)||{},f=x.faces||0,a=+m2(x.area);tf+=f;ta+=a;return `<br><a class="medialink" href="media.html#open=${encodeURIComponent(n)}" target="_blank" rel="noopener" style="color:var(--lime)" title="미디어월 화면에서 열기">${esc(n)}</a> · LED 면 ${f}개 · ${m2(a)}㎡ <button type="button" class="mediaoff" data-n="${esc(n)}" title="이 행사에서만 뗍니다 (미디어월은 지워지지 않음)" style="${MEDIA_BTN}">떼기</button><button type="button" class="mediamove" data-n="${esc(n)}" title="다른 행사로 옮기기" style="${MEDIA_BTN}">옮기기</button>${MEDIA_MOVE&&MEDIA_MOVE.name===n?mediaMoveHtml():''}`}).join('')
+    +`<br><b id="mediasum">합계 · LED 면 ${tf}개 · ${m2(ta)}㎡</b>${un}${rec}${mediaFreeHtml()}<br><span style="color:var(--dim)">이름을 누르면 미디어월 화면이 열립니다 · </span>${mk}`}
+// 미디어월 저장 자료의 행사 연결만 바꾼다(읽어서 event·evoff·evwas·evoffat 만 고쳐 다시 저장 — 면·그림은 그대로). 앞 값을 돌려준다
+const mediaLinkOf=m=>({event:typeof m.event==='string'?m.event:'',evoff:m.evoff===true,evwas:typeof m.evwas==='string'?m.evwas:'',evoffat:+m.evoffat||0});
+async function mediaLink(n,to){const u='api/scenes/'+encodeURIComponent(n)+'?kind=media',r=await fetch(u);if(!r.ok)throw 0;const m=await r.json();if(!m||typeof m!=='object'||Array.isArray(m))throw 0;
+  const was=mediaLinkOf(m);to=to||{};m.event=to.event||'';delete m.evoff;delete m.evwas;delete m.evoffat;if(to.evoff&&!to.event){m.evoff=true;if(to.evwas){m.evwas=String(to.evwas).slice(0,120);m.evoffat=+to.evoffat||Date.now()}}
+  const w=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)});if(!w.ok)throw ((await w.json().catch(()=>({}))).error||0);return was}
+function mediaUndoSet(u){clearTimeout(MEDIA_UT);MEDIA_UNDO=u;if(u)MEDIA_UT=setTimeout(()=>{MEDIA_UNDO=null;bomHeadShow()},MEDIA_UNDO_MS)}
+async function mediaOff(n){if(VIEW||!n)return false;if(!confirm(`「${n}」을 이 행사에서 뗄까요?\n미디어월 자체는 지워지지 않고, 이 행사 수량표에서만 빠집니다.`))return false;
+  try{const was=await mediaLink(n,{event:'',evoff:true,evwas:bomEv()[0]||'',evoffat:Date.now()});if(MEDIA_MOVE&&MEDIA_MOVE.name===n)MEDIA_MOVE=null;mediaUndoSet({name:n,was});await mediaNames();say(`「${n}」을 이 행사에서 뗐습니다. 목록 아래 「되돌리기」나 「최근에 뗀 미디어월」에서 다시 붙일 수 있습니다.`);return true}
+  catch(err){say((typeof err==='string'?err+' ':'')+'떼지 못했습니다. 다시 해 보세요.');return false}}
+async function mediaBack(){const u=MEDIA_UNDO;if(VIEW||!u)return false;mediaUndoSet(null);
+  try{await mediaLink(u.name,u.was);await mediaNames();say(u.to?`「${u.name}」을 옮기기 전으로 되돌렸습니다.`:u.att?`「${u.name}」을 붙이기 전으로 되돌렸습니다.`:`「${u.name}」을 다시 이 행사에 붙였습니다.`);return true}
+  catch(err){say((typeof err==='string'?err+' ':'')+'되돌리지 못했습니다. 미디어월 화면에서 행사를 다시 골라 주세요.');await mediaNames();return false}}
+// 「최근에 뗀 미디어월」의 「다시 붙이기」: 뗀 그 행사(evwas)를 고른 것으로 다시 저장한다
+async function mediaAgain(n){const x=mediaRecent().find(x=>x.name===n)||(MEDIA_LIST.find(x=>x.name===n&&x.evoff&&bomEv().includes(x.evwas)));if(VIEW||!x)return false;
+  try{await mediaLink(n,{event:x.evwas});if(MEDIA_UNDO&&MEDIA_UNDO.name===n)mediaUndoSet(null);await mediaNames();say(`「${n}」을 다시 이 행사에 붙였습니다.`);return true}
+  catch(err){say((typeof err==='string'?err+' ':'')+'다시 붙이지 못했습니다. 다시 해 보세요.');await mediaNames();return false}}
+// 「이 행사에 붙이기」(어느 행사에도 안 붙은 미디어월): 이 행사를 고른 것으로 저장한다 → 8초 「되돌리기」
+async function mediaAttach(n){const ev=bomEv()[0],x=mediaFree().find(x=>x.name===n);if(VIEW||!ev||!x)return false;
+  try{const was=await mediaLink(n,{event:ev});mediaUndoSet({name:n,was,att:true});await mediaNames();say(`「${n}」을 이 행사에 붙였습니다 · 저장됨 ✓ (목록 아래 「되돌리기」로 되돌릴 수 있습니다)`);return true}
+  catch(err){say((typeof err==='string'?err+' ':'')+'붙이지 못했습니다. 다시 해 보세요.');await mediaNames();return false}}
+// 「옮기기」: 저장된 행사 목록(지금 행사 빼고)을 읽어 고르는 칸을 그 줄 아래에 편다 → 고르고 「옮기기」
+async function mediaMoveOpen(n){if(VIEW||!n)return false;if(MEDIA_MOVE&&MEDIA_MOVE.name===n){MEDIA_MOVE=null;bomHeadShow();return false}
+  try{const r=await fetch('api/scenes?detail=1');if(!r.ok)throw 0;const ev=bomEv(),rows=(await r.json()).map(x=>({name:String(x&&x.name||''),date:String(x&&x.date||''),venue:String(x&&x.venue||'')+(x&&x.vfind?' · '+String(x.vfind):'')})).filter(x=>x.name&&!ev.includes(x.name));MEDIA_MOVE={name:n,to:'',q:'',list:rows.map(x=>x.name),dates:Object.fromEntries(rows.map(x=>[x.name,x.date])),venues:Object.fromEntries(rows.map(x=>[x.name,x.venue]))};bomHeadShow();const q=$('#mediamoveq');if(q)q.focus();return true}
+  catch(err){say('저장된 행사 목록을 읽지 못했습니다. 다시 해 보세요.');return false}}
+async function mediaMoveGo(to){const mv=MEDIA_MOVE;if(VIEW||!mv)return false;to=to===undefined?mv.to:to;if(!to||!mv.list.includes(to)){say('옮길 행사를 먼저 골라 주세요.');return false}
+  try{const was=await mediaLink(mv.name,{event:to});MEDIA_MOVE=null;mediaUndoSet({name:mv.name,was,to});await mediaNames();say(`「${mv.name}」을 「${to}」 행사로 옮겼습니다. 목록 아래 「되돌리기」로 되돌릴 수 있습니다.`);return true}
+  catch(err){say((typeof err==='string'?err+' ':'')+'옮기지 못했습니다. 다시 해 보세요.');return false}}
+addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#medialist button'):null;if(!t)return;e.preventDefault();
+  if(t.id==='mediaback')mediaBack();else if(t.id==='mediamovego')mediaMoveGo();else if(t.id==='mediamovex'){MEDIA_MOVE=null;bomHeadShow()}else if(t.id==='mediafreetog'){MEDIA_FREE_OPEN=!MEDIA_FREE_OPEN;MEDIA_FREE_N=MEDIA_FREE_MAX;bomHeadShow()}else if(t.id==='mediafreemore')mediaFreeMore()
+  else if(t.classList.contains('mediaattach'))mediaAttach(t.dataset.n)
+  else if(t.classList.contains('mediaagain'))mediaAgain(t.dataset.n);else if(t.classList.contains('mediamove'))mediaMoveOpen(t.dataset.n);else if(t.classList.contains('mediaoff'))mediaOff(t.dataset.n)});
+addEventListener('change',e=>{const t=e.target;if(t&&t.id==='mediamoveto'&&MEDIA_MOVE)MEDIA_MOVE.to=t.value;else if(t&&t.id==='mediamovesort')loadSortSet(t.value)});
+addEventListener('input',e=>{const t=e.target;if(t&&t.id==='mediamoveq')mediaMoveFind(t.value);else if(t&&t.id==='mediafreeq')mediaFreeFind(t.value);else if(t&&t.id==='loadq')loadFind(t.value)});
+addEventListener('keydown',e=>{const t=e.target;if(VIEW||!t||(t.id!=='mediafreeq'&&t.id!=='loadq')||e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){e.preventDefault();t.value='';t.id==='loadq'?loadFind(''):mediaFreeFind('')}
+  else if(e.key==='Enter'){e.preventDefault();if(t.id==='loadq')loadFindGo()}});
+addEventListener('keydown',e=>{const t=e.target;if(VIEW||!MEDIA_MOVE||!t||(t.id!=='mediamoveq'&&t.id!=='mediamoveto'))return;
+  if(e.key==='Escape'){e.preventDefault();MEDIA_MOVE=null;bomHeadShow()}
+  else if(e.key==='Enter'){if(e.isComposing||e.keyCode===229)return;e.preventDefault();mediaMoveGo()}   // 한글을 치는 중의 Enter 는 글자 마무리
+  else if(t.id==='mediamoveq'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();mediaMoveStep(e.key==='ArrowDown'?1:-1)}});
+addEventListener('focus',()=>{if(!VIEW&&MEDIA_OK)mediaNames()});   // 미디어월 창에서 행사를 고르고(자동 저장) 돌아오면 목록·수량표가 바로 맞춰진다
+async function bomMedia(){if(!bomEv().length)return [];await mediaNames();const out=[];
+  for(const n of bomMediaNames()){try{const r=await fetch('api/scenes/'+encodeURIComponent(n)+'?kind=media');if(!r.ok)continue;const m=await r.json(),L=mediaLedRows(m&&m.surfaces);if(L.length)out.push({title:'미디어월 LED · '+n,table:bomTable(L)})}catch(e){}}
+  return out}
+function bomHeadHtml(){const m=bomMediaNames();return bomInfo(sceneName,S.venue.name,whenTxt()).map(r=>`${esc(r[0])} <b>${esc(r[1])}</b>`).join(' · ')+(m.length?`<br>미디어월 LED 함께 넣음: ${m.map(n=>'「'+esc(n)+'」').join(', ')}`:'')}
+function bomHeadShow(){const e=$('#bomhead');if(e)e.innerHTML=bomHeadHtml();const l=$('#medialist');if(l){const a=document.activeElement,kid=a&&(a.id==='mediamoveq'||a.id==='mediafreeq')?a.id:'',keep=kid?[a.selectionStart,a.selectionEnd]:null,h=mediaListHtml();l.innerHTML=h;l.style.display=h?'':'none';
+    if(keep){const q=$('#'+kid);if(q){q.focus();try{q.setSelectionRange(keep[0],keep[1])}catch(e){}}}}}   // 목록을 다시 그려도 검색 칸에 치던 자리는 그대로
+async function bomSave(kind){const list=(G.bom||[]).slice(),rows=bomRows(list);if(!rows.length)return say('놓인 비품이 없습니다.');const nm=sceneName.trim(),info=bomInfo(nm,S.venue.name,whenTxt()),extras=await bomMedia(),opt={info,extras};
+  if(kind==='xlsx')bomDown(bomFile(nm,'비품수량표','xlsx'),bomXlsx(bomTable(list),'비품 수량표',opt),XLSX_TYPE);else bomDown(bomFile(nm,'비품수량표','csv'),bomCsv(list,opt),'text/csv;charset=utf-8');
+  say(`비품 수량표를 받았습니다 (${rows.length}줄${extras.length?', 미디어월 LED '+extras.length+'건 포함':''}${kind==='xlsx'?', 엑셀 파일':''}).`)}
 function say(m){smsg=m;const e=$('#smsg');if(e)e.textContent=m}
 let ME={tenant:'',team:'',admin:false,agreed:true},SD=[],HIST=[],histFor=null;
-async function refreshScenes(){try{const r=await fetch('api/scenes?detail=1');if(!r.ok)throw 0;SD=await r.json();scenes=SD.map(x=>x.name)}catch(e){scenes=null;SD=[]}histFor=null;panel()}
-async function loadScene(name,from){try{const r=await fetch(from||('api/scenes/'+encodeURIComponent(name)));if(!r.ok)throw 0;const miss=restore(await r.json());sceneName=name;view='3d';
+// 「저장된 행사」 불러오기 칸의 검색(t125): 저장된 행사가 8개 이상일 때만(evSearchOn) 검색 칸(#loadq)이 뜬다 — 옮기기 칸과 같은 evFind(bom.js, 이름 일부·날짜). 치면 고르는 칸(#loadscene)만 줄이고(칸 전체를 다시 그리지 않아 치던 자리가 남는다),
+// 비우면 전체. Enter 는 맞는 행사가 하나뿐일 때 바로 불러오고 여럿이면 고르는 칸으로 옮겨 간다, Esc 는 검색어 지우기. 보기 전용 화면에는 없다(bom.js 를 싣지 않음)
+let LOADQ='',LOADSORT='recent';try{const v=localStorage.getItem('wplace-loadsort');if(['recent','date','name'].includes(v))LOADSORT=v}catch(e){}
+// 순서 바꾸기(t129, #loadsort): 최근 저장순(서버 순서)·행사 날짜순·이름순 — 고른 순서는 이 브라우저에 기억(localStorage wplace-loadsort). 행사가 2개 이상일 때만 보인다
+const loadSortOn=()=>!VIEW&&typeof evSort==='function'&&SD.length>=2,loadSorted=l=>loadSortOn()?evSort(l,LOADSORT):l;
+function loadSortSet(v){if(!['recent','date','name'].includes(v))return;LOADSORT=v;try{localStorage.setItem('wplace-loadsort',v)}catch(e){}loadFind(LOADQ);const s=$('#loadsort'),m=$('#mediamovesort'),mt=$('#mediamoveto');if(s)s.value=v;if(m)m.value=v;if($('#histsort'))renderHist();if(mt&&MEDIA_MOVE){mt.innerHTML=mvOpts(MEDIA_MOVE);mt.value=MEDIA_MOVE.to}}
+// 다른 창(미디어월 화면)에서 순서를 바꾸면 이 창도 따라간다
+addEventListener('storage',e=>{if(e.key==='wplace-loadsort'&&['recent','date','name'].includes(e.newValue)&&e.newValue!==LOADSORT)loadSortSet(e.newValue)});
+const loadVenueNote=()=>{const h=loadHits();return loadOn()&&LOADQ.trim()&&h.length?h.slice(0,4).map(x=>`${esc(x.name)}${x.venue?` <span style="opacity:.75">— ${esc(x.venue)}</span>`:''}`).join('<br>')+(h.length>4?`<br>… 외 ${h.length-4}건`:''):''};
+const loadOn=()=>!VIEW&&typeof evFind==='function'&&evSearchOn(SD),loadHits=()=>loadSorted(loadOn()&&LOADQ.trim()?evFind(SD,LOADQ):SD),loadCount=()=>{const h=loadHits();return h.length<SD.length?`${SD.length}건 중 ${h.length}건`:`${SD.length}건`};
+const loadOpts=()=>{const h=loadHits(),q=h.length<SD.length||(loadOn()&&LOADQ.trim());return `<option value="">${q?(h.length?`불러올 행사 고르기 (${h.length}건 맞음)`:'맞는 행사 없음'):'불러올 행사 고르기'}</option>`+h.map(x=>`<option value="${esc(x.name)}" ${x.name===sceneName?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}${x.venue?' · '+esc(x.venue):''}</option>`).join('')};
+function loadFind(q){LOADQ=String(q||'').slice(0,60);const s=$('#loadscene'),c=$('#loadcount'),v=$('#loadvenues');if(s)s.innerHTML=loadOpts();if(c)c.textContent=loadCount();if(v){v.innerHTML=loadVenueNote();v.style.display=v.innerHTML?'':'none'}return loadHits().map(x=>x.name)}
+function loadFindGo(){const h=loadHits(),s=$('#loadscene');if(!LOADQ.trim()||!h.length)return false;if(h.length===1){LOADQ='';loadScene(h[0].name);return true}if(s)s.focus();say(`맞는 행사가 ${h.length}건입니다. 아래 칸에서 골라 주세요.`);return false}
+async function refreshScenes(){try{const r=await fetch('api/scenes?detail=1');if(!r.ok)throw 0;SD=await r.json();scenes=SD.map(x=>x.name)}catch(e){scenes=null;SD=[]}histFor=null;panel();if(!VIEW)mediaNames()}
+async function loadScene(name,from){try{const r=await fetch(from||('api/scenes/'+encodeURIComponent(name)));if(!r.ok)throw 0;const miss=restore(await r.json());histClear();sceneName=name;sceneId=from?'':name;view='3d';
     smsg=`「${name}」을 불러왔습니다.`+(miss.length?` 목록에서 사라진 비품 ${miss.length}개는 빠졌습니다.`:'');histFor=null;panel();build()}catch(err){say('불러오지 못했습니다.')}}
 const vKey=n=>(n||'').split(' · ')[0].trim();
+// 「이 행사장을 자료로 쌓기」의 영문 이름·별칭 칸(t137, #venen·#venalias): 배치(S)에는 넣지 않는다(공유 링크·되돌리기와 무관). 행사장 이름이 바뀌어 이미 있는 행사장과 맞으면
+// 그 행사장의 aliases 로 칸을 채우고(고쳐서 다시 쌓으면 바뀜), 사람이 친 값은 지우지 않는다. 저장할 때 aliases=[영문 이름, 별칭…] 으로 보낸다(비우면 지움)
+const VAL={for:null,en:'',alias:'',auto:false};
+const valList=()=>[VAL.en,...String(VAL.alias||'').split(/[,，、;]/)].map(a=>String(a||'').trim()).filter(Boolean).slice(0,12);
+function valSync(){const k=vKey(S.venue.name);if(k===VAL.for)return false;VAL.for=k;const al=[];VENUES.forEach(v=>{if(k&&v.venue===k&&!/ 등록$/.test(v.type||''))vAlias(v).forEach(a=>{if(!al.includes(a))al.push(a)})});
+  if(al.length){const en=/^[\x20-\x7e]+$/.test(al[0])?al[0]:'';VAL.en=en;VAL.alias=al.slice(en?1:0).join(', ');VAL.auto=true}else if(VAL.auto){VAL.en=VAL.alias='';VAL.auto=false}else return false;return true}
+function valShow(){if(valSync()){const a=$('#venen'),b=$('#venalias');if(a)a.value=VAL.en;if(b)b.value=VAL.alias}valClashShow()}
+// 별칭 겹침 알림(t141, #valclash): 적은 영문 이름·별칭이 다른 행사장의 이름·영문 이름·별칭과 같으면(대소문자·띄어쓰기 무시) 칸 아래에 알려 준다 — 막지는 않는다(서버 alias_clash 와 같은 셈)
+const valNorm=a=>String(a||'').replace(/\s+/g,'').toLowerCase();
+function valClash(){const own=valNorm(vKey(S.venue.name)),known=new Map();VENUES.forEach(v=>{if(!v||typeof v.venue!=='string'||valNorm(v.venue)===own)return;[v.venue,...vAlias(v)].forEach(a=>{const k=valNorm(a);if(k&&!known.has(k))known.set(k,v.venue)})});
+  const out=[],seen=new Set();valList().forEach(a=>{const k=valNorm(a);if(k&&known.has(k)&&!seen.has(k)){seen.add(k);out.push({alias:a,venue:known.get(k)})}});return out}
+const valClashHtml=()=>{const c=VIEW?[]:valClash();return c.length?'<b style="color:#ffb347">'+c.map(x=>`「${esc(x.alias)}」 — 「${esc(x.venue)}」와 겹쳐요`).join('<br>')+'</b><br>그대로 쌓을 수 있지만, 검색하면 그 행사장도 같이 나옵니다.':''};
+function valClashShow(){const e=$('#valclash');if(!e)return;const h=valClashHtml();e.innerHTML=h;e.style.display=h?'':'none'}
 async function fetchHist(){const v=vKey(S.venue.name);histFor=S.venue.name||'';HIST=[];if(v){try{const r=await fetch('api/history?venue='+encodeURIComponent(v));if(r.ok)HIST=await r.json()}catch(e){}}
   renderHist()}
-function renderHist(){const v=vKey(S.venue.name),e=$('#vhist');if(e)e.innerHTML=HIST.length?`<b style="color:var(--lime)">이 행사장에서 한 지난 행사 ${HIST.length}건</b>`+HIST.slice(0,8).map(x=>`<div style="display:flex;gap:6px;align-items:center;margin-top:5px"><span style="flex:1">${esc(x.name)}<span style="color:var(--dim)"> · ${esc(x.date||x.saved_at.slice(0,10)||'날짜 없음')}${x.by?' · '+esc(x.by):''}</span></span><button data-loadsc="${esc(x.name)}" style="padding:3px 9px;font-size:12px">불러오기</button></div>`).join(''):(v?'<span style="color:var(--dim)">이 행사장으로 저장한 지난 행사가 아직 없습니다.</span>':'');if(e)e.style.display=v?'block':'none'}
+// 지난 행사 목록의 「순서」(t137, #histsort): 불러오기 칸·미디어월 화면과 같은 값(localStorage wplace-loadsort) — 순서를 먼저 바꾼 뒤 위 8건을 보여 준다
+const histSorted=()=>typeof evSort==='function'?evSort(HIST,LOADSORT):HIST;
+function renderHist(){const v=vKey(S.venue.name),e=$('#vhist');if(e)e.innerHTML=HIST.length?`<b style="color:var(--lime)">이 행사장에서 한 지난 행사 ${HIST.length}건</b>`+(HIST.length>=2&&typeof evSort==='function'?` <select id="histsort" title="지난 행사를 보여 주는 순서 — 「저장된 행사」 칸·미디어월 화면과 같은 값으로 기억합니다" style="width:auto;display:inline-block;margin-left:6px;padding:2px 6px;font-size:12px">${EV_SORTS.map(([k,n])=>`<option value="${k}" ${LOADSORT===k?'selected':''}>${n}</option>`).join('')}</select>`:'')+histSorted().slice(0,8).map(x=>`<div style="display:flex;gap:6px;align-items:center;margin-top:5px"><span style="flex:1">${esc(x.name)}<span style="color:var(--dim)"> · ${esc(x.date||x.saved_at.slice(0,10)||'날짜 없음')}${x.by?' · '+esc(x.by):''}</span></span><button data-loadsc="${esc(x.name)}" style="padding:3px 9px;font-size:12px">불러오기</button></div>`).join(''):(v?'<span style="color:var(--dim)">이 행사장으로 저장한 지난 행사가 아직 없습니다.</span>':'');if(e)e.style.display=v?'block':'none'}
 async function loadMe(){try{const r=await fetch('api/me');if(r.ok)ME=await r.json()}catch(e){}
   if(ME.tenant&&!ME.agreed)document.body.insertAdjacentHTML('beforeend',`<div id="agreebox" style="position:fixed;inset:0;background:rgba(5,6,15,.9);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px"><div style="max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px"><h1>이용 안내</h1>
   <div class="sub" style="font-size:14px;line-height:1.7;color:var(--text)">W플레이스는 우리미디어가 만들어 제공하는 프로그램입니다 (${esc(ME.team)} 사용 키).<br><br>· 이 프로그램에서 <b>저장하는 행사 배치와 행사장 자료는 우리미디어 서버에 보관</b>됩니다.<br>· 우리미디어는 이 자료를 <b>열람하고, 행사장 자료(크기·도면)를 쌓는 데 활용</b>할 수 있습니다.<br>· 우리미디어가 저장한 행사 자료는 이 키로 볼 수 없습니다.</div>
@@ -232,14 +466,14 @@ const num=(path,label,step=0.5)=>`<label>${label}<input type="number" step="${st
 function get(p){return p.split('.').reduce((o,k)=>o[k],S)}
 function set(p,v){const k=p.split('.');const last=k.pop();k.reduce((o,x)=>o[x],S)[last]=v}
 function panel(){
-  $('#panel').innerHTML=`
+  valSync();$('#panel').innerHTML=`
   <h1><span style="font-family:Unbounded,sans-serif;letter-spacing:.02em"><span style="color:var(--lime)">W</span> PLACE</span> <span style="font-size:13px;color:var(--dim)">W플레이스</span></h1>
   <div class="sub">행사장 3D 시안 · 숫자를 바꾸면 그림이 바로 바뀝니다.</div>
   <h2>행사 저장</h2>
   <label>행사 이름<input id="sname" placeholder="예: 11월 OO 행사" value="${sceneName.replace(/"/g,'&quot;')}"></label>
   <div class="row two" style="margin-top:6px"><label>행사 날짜<input type="date" data-p="when.date" data-str value="${esc((S.when||{}).date||'')}"></label><label>시간 · 메모<input data-p="when.note" data-str placeholder="예: 14:00 리허설 11:00" value="${esc((S.when||{}).note||'')}"></label></div>
   <div class="row two" style="margin-top:6px"><button id="savescene">저장</button><button id="newscene">새로 시작</button></div>
-  ${scenes===null?'<div class="note">저장 서버가 꺼져 있어 저장·불러오기를 쓸 수 없습니다.</div>':`<label>저장된 행사 (${scenes.length}건)<select id="loadscene"><option value="">불러올 행사 고르기</option>${SD.map(x=>`<option value="${esc(x.name)}" ${x.name===sceneName?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}${x.venue?' · '+esc(vKey(x.venue)):''}</option>`).join('')}</select></label>
+  ${scenes===null?'<div class="note">저장 서버가 꺼져 있어 저장·불러오기를 쓸 수 없습니다.</div>':`<label>저장된 행사 (<span id="loadcount">${loadCount()}</span>)${loadOn()?`<input id="loadq" type="search" value="${esc(LOADQ)}" placeholder="행사 이름·날짜·행사장으로 찾기" title="행사 이름 일부나 날짜, 행사장 이름(예: 벡스코)을 치면 아래 목록이 줄어듭니다 · Enter 하나뿐이면 바로 불러오기 · Esc 지우기" autocomplete="off" maxlength="60">`:''}<select id="loadscene">${loadOpts()}</select></label>${loadSortOn()?`<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--dim)">순서<select id="loadsort" title="저장된 행사 목록의 순서 — 고른 순서는 이 브라우저에 기억됩니다" style="flex:1;font-size:11px;padding:3px 6px">${EV_SORTS.map(([k,n])=>`<option value="${k}" ${k===LOADSORT?'selected':''}>${n}</option>`).join('')}</select></label>`:''}${loadOn()?`<div class="note" id="loadvenues" style="font-size:11px${loadVenueNote()?'':';display:none'}">${loadVenueNote()}</div>`:''}
   <button class="wide" id="delscene" style="margin-top:6px;color:var(--dim)">고른 행사 지우기</button>`}
   ${ME.admin?'<button class="wide" id="adminbtn" style="margin-top:6px">사용 키 · 다른 팀이 저장한 자료</button>':''}${ME.tenant?`<div class="sub" style="margin:6px 0 0">${esc(ME.team)} 사용 키로 쓰는 중 · 저장 자료는 우리미디어 서버에 보관됩니다.</div>`:''}
   <div class="sub" id="smsg" style="margin:6px 0 0;color:var(--lime)">${smsg}</div>
@@ -249,6 +483,8 @@ function panel(){
   <div class="note" id="vhist" style="display:none"></div>
   <div class="row">${num('venue.w','가로 m')}${num('venue.d','세로 m')}${num('venue.h','높이 m')}</div>
   <div class="row two"><label>행사장 이름 (홀은 「 · 」 뒤에)<input data-p="venue.name" data-str placeholder="예: OO문화회관 · 대강당" value="${esc(S.venue.name||'')}"></label><label>이 크기는<select data-p="venue.measured"><option value="0" ${+S.venue.measured?'':'selected'}>어림값</option><option value="1" ${+S.venue.measured?'selected':''}>현장에서 잰 값</option></select></label></div>
+  <div class="row two"><label>영문 이름 (없으면 비워 둠)<input id="venen" maxlength="60" placeholder="예: OO Culture Center" title="「행사장 찾기」와 「저장된 행사」 검색에서 이 영문 이름으로도 찾아집니다" value="${esc(VAL.en)}"></label><label>별칭 (쉼표로 여러 개)<input id="venalias" maxlength="300" placeholder="예: OO회관, OCC" title="흔히 부르는 다른 이름·줄임말 — 쉼표로 나눠 적습니다" value="${esc(VAL.alias)}"></label></div>
+  <div class="note" id="valclash" style="margin:0 0 8px${valClashHtml()?'':';display:none'}">${valClashHtml()}</div>
   <button class="wide" id="savevenue" style="margin-bottom:6px">이 행사장을 자료로 쌓기 (다음에 「행사장 찾기」에 나옴)</button>
   <button class="wide" id="swapwd">무대 놓는 벽 바꾸기 (가로 ↔ 세로)</button>
   <button class="wide" id="lookbtn" style="margin-top:6px">현장 사진으로 공간 맞추기 (여러 장 가능)</button><input type="file" id="lookfile" multiple accept="image/jpeg,image/png,image/webp" hidden>
@@ -282,7 +518,7 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <h2 data-sec="seats">객석</h2>
   <label>놓는 방식<select data-p="seats.layout" data-str>${[['theater','일자로 (극장식)'],['curve','둥글게 (부채꼴)'],['chevron','비스듬히 (V자)'],['round','원탁 (연회식)'],['class','책상과 함께 (강의식)'],['tier','계단식 (수납 객석)']].map(o=>`<option value="${o[0]}" ${S.seats.layout===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
   ${(t=>t?`<div class="row two" style="margin-top:6px">${num('seats.rows','테이블 줄 수',1)}${num('seats.cols','한 줄 테이블 수',1)}</div>
-  <div class="row two">${S.seats.layout==='round'?`<label>원탁 지름<select data-p="seats.tableD">${[1.2,1.5,1.8].map(v=>`<option value="${v}" ${S.seats.tableD==v?'selected':''}>${v*1000}mm</option>`).join('')}</select></label>`:'<label>책상<input value="1800 × 450mm" disabled></label>'}${num('seats.perTable','테이블당 의자',1)}</div>`
+  <div class="row two">${S.seats.layout==='round'?`<label>원탁 지름<select data-p="seats.tableD">${[1.2,1.5,1.8].map(v=>`<option value="${v}" ${S.seats.tableD==v?'selected':''}>${v*1000}mm</option>`).join('')}</select></label>`:'<label>책상<input value="1800 × 450mm" disabled></label>'}${num('seats.perTable','테이블당 의자',1)}</div>${S.seats.layout==='round'?`<div class="row" style="margin-top:6px">${num('seats.pitch','원탁 간격 m (0=자동)',0.1)}</div>`:''}`
   :S.seats.layout==='tier'?`<div class="row two" style="margin-top:6px">${num('seats.rows','단 수',1)}${num('seats.cols','한 단 좌석 수',1)}</div><div class="row two">${num('seats.rise','한 단 높이 cm',5)}${num('seats.back','뒤 벽에서 m')}</div>`
   :`<div class="row ${S.seats.layout==='chevron'?'':'two'}" style="margin-top:6px">${num('seats.rows','줄 수',1)}${num('seats.cols','한 줄 의자 수',1)}${S.seats.layout==='chevron'?num('seats.angle','꺾는 각도 °',5):''}</div>`)(S.seats.layout==='round'||S.seats.layout==='class')}
   <label>의자 종류<select data-p="seats.chair"><option value="-1">기본 의자 (440×440)</option>${CHAIRS.map(c=>`<option value="${c.id}" ${S.seats.chair==c.id?'selected':''}>${c.name} · ${c.w}×${c.d}</option>`).join('')}</select></label>
@@ -296,6 +532,9 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <div class="row">${num(`items.${i}.x`,'좌우 m')}${num(`items.${i}.z`,'무대 앞에서 m')}${num(`items.${i}.rot`,'회전 °',15)}</div>
   <div class="row">${num(`items.${i}.nx`,'가로 개수',1)}${num(`items.${i}.nz`,'세로 개수',1)}${num(`items.${i}.gap`,'간격 m',0.1)}</div></div>`}).join('')}
   <h2>필요 수량 확인</h2>
+  ${VIEW?'':`<div class="note" id="bomhead" style="margin:0 0 6px">${bomHeadHtml()}</div>`}
+  ${VIEW?'':'<div class="row two" style="margin-bottom:8px"><button id="bomx" title="지금 놓인 것을 구분·분류·이름·규격(가로·세로·높이)·수량 표로 받기 — 분류별 소계·합계·LED 면적 포함. 엑셀 파일(.xlsx): 칸 너비·굵은 머리줄·숫자 칸">비품 수량표 받기 (엑셀 .xlsx)</button><button id="bom" title="같은 표를 CSV로 받기 (엑셀·구글 시트·한셀에서 열림)">CSV로 받기</button></div>'}
+  ${VIEW?'':`<div class="note" id="medialist" style="margin:0 0 8px${mediaListHtml()?'':';display:none'}">${mediaListHtml()}</div>`}
   <div class="note" id="tally"></div>
   <h2 data-sec="safety">구조 · 안전 점검 (참고용)</h2>
   <div class="note" id="safety" style="line-height:1.6"></div>
@@ -318,13 +557,20 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <div class="sub" style="margin:0 0 6px">${S.rigs[l.rig]?`걸린 곳: <b style="color:var(--lime)">${RIGS[S.rigs[l.rig].kind].n} ${l.rig+1}</b>`:'바닥 · 스탠드'}</div>
   <div class="row">${num(`lights.${i}.x`,'좌우 m')}${num(`lights.${i}.z`,'무대에서 m')}${num(`lights.${i}.h`,'높이 m',0.1)}</div>
   <label>비추는 곳<select data-p="lights.${i}.aim" data-str>${AIMS.map(o=>`<option value="${o[0]}" ${l.aim===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>`).join('')}
+  <h2 data-sec="beams">빔 스크린 (천장 하강)</h2>
+  <div class="sub" style="margin:0 0 8px">홀에 달린 빔 프로젝터 스크린. 화면에 보낼 것(예: 현장 PGM)을 적어 두면 3D 화면에 글자로 보입니다.</div>
+  ${(S.beams||[]).map((b,i)=>`<div class="cam" data-sec="beams" style="border-left:3px solid #7fd0ff"><div class="top"><b>빔 ${i+1}</b><button class="x" data-delbeam="${i}">빼기</button></div>
+  <label>화면 내용<input data-p="beams.${i}.text" data-str value="${esc(b.text||'')}"></label>
+  <div class="row">${num(`beams.${i}.w`,'폭 m',0.5)}${num(`beams.${i}.h`,'높이 m',0.5)}${num(`beams.${i}.y`,'바닥에서 m',0.5)}</div>
+  <div class="row">${num(`beams.${i}.x`,'좌우 m')}${num(`beams.${i}.z`,'무대에서 m')}${num(`beams.${i}.rot`,'회전 °',15)}</div></div>`).join('')}
+  <button class="wide" data-addbeam="1" style="margin-bottom:8px">빔 스크린 더하기</button>
   <h2 data-sec="power">전기 · 동선</h2>
   <div class="sub" style="margin:0 0 8px">「조명·구조물」 목록의 전기·동선에서 끌어다 놓으세요. 케이블 라인이 입장 동선을 가로지르면 화면에 경고가 뜹니다.</div>
   ${S.boards.map((b,i)=>`<div class="cam" data-sec="board:${i}" style="border-left:3px solid #ffd23d"><div class="top"><b>배전반 ${i+1}</b><button class="x" data-delboard="${i}">빼기</button></div>
   <div class="row two">${num(`boards.${i}.x`,'좌우 m')}${num(`boards.${i}.z`,'무대에서 m')}</div></div>`).join('')}
   ${S.lines.map((l,i)=>`<div class="cam" data-sec="line:${i}" style="border-left:3px solid ${LINES[l.kind].c}"><div class="top"><b>${LINES[l.kind].n} ${i+1}</b><button class="x" data-delline="${i}">빼기</button></div>
   <div class="sub" style="margin:0 0 6px">길이 약 <b style="color:var(--text)">${r1(lineLen(l))}m</b> · 점 ${l.pts.length}개</div>
-  ${l.kind==='path'?'':`<label>바닥 마감<select data-p="lines.${i}.cover" data-str>${COVERS.map(o=>`<option value="${o[0]}" ${(l.cover||'none')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`}
+  ${RT(l.kind)?'':`<label>바닥 마감<select data-p="lines.${i}.cover" data-str>${COVERS.map(o=>`<option value="${o[0]}" ${(l.cover||'none')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`}
   <button class="wide" data-bend="${i}" style="margin-top:6px">꺾는 점 추가</button></div>`).join('')}
   <h2 data-sec="consoles">콘솔 · 운영</h2>
   ${S.consoles.length?'':'<div class="sub" style="margin:0 0 8px">항목 목록의 「콘솔 · 운영」에서 끌어다 놓으면 팀 이름표가 붙은 콘솔 테이블이 생깁니다.</div>'}
@@ -359,8 +605,11 @@ function bar(){
   $('#bar').innerHTML=v.map(([k,n])=>`<button data-v="${k}" class="${view===k?'on':''}">${n}</button>`).join('')+`<span class="sp"></span>${VIEW?'':'<button id="palbtn">항목 목록</button><a href="media.html" target="_blank" rel="noopener"><button>미디어월 미리보기</button></a>'}<button id="sheet">카메라 배치표</button>${VIEW?'':'<button id="share">공유하기</button>'}<button id="save">이미지 저장</button>`;
 }
 document.addEventListener('input',e=>{
-  if(e.target.id==='sname'){sceneName=e.target.value;return}
+  if(e.target.id==='sname'){sceneName=e.target.value;bomHeadShow();return}
+  if(e.target.id==='loadq'||e.target.id==='loadsort'||e.target.id==='mediamovesort')return;   // 불러오기 검색 칸은 위 loadFind 가 맡는다
   if(e.target.id==='vq'){vOpen=-1;renderVenues();return}
+  if(e.target.id==='venen'||e.target.id==='venalias'){VAL.for=vKey(S.venue.name);VAL.auto=false;VAL[e.target.id==='venen'?'en':'alias']=e.target.value.slice(0,300);valClashShow();return}
+  if(e.target.dataset.p==='venue.name')setTimeout(valShow);
   if(e.target.dataset.zoom!==undefined){const i=+e.target.dataset.zoom,c=S.cams[i],[lo,hi]=lensR(c);c.f=lo*Math.pow(hi/lo,e.target.value/1000);c.shot='';
     document.querySelectorAll(`[data-shot^="${i},"]`).forEach(b=>b.classList.remove('on'));build();return}
   const p=e.target.dataset.p; if(!p)return;
@@ -375,7 +624,9 @@ document.addEventListener('change',async e=>{
   {const m=/^rigs\.(\d+)\.(x|z|rot|dep|deps|bay|bays)$/.exec(e.target.dataset.p||'');if(m&&S.rigs[+m[1]]&&S.rigs[+m[1]].kind==='frame'){stickFrame(S.rigs[+m[1]]);panel();build()}}
   if(e.target.id==='pcat'){pickCat=e.target.value;panel()}
   if(e.target.id==='lookfile'&&e.target.files[0])lookFromPhoto([...e.target.files].slice(0,8));
-  if(e.target.id==='loadscene'&&e.target.value)loadScene(e.target.value);
+  if(e.target.id==='loadsort'||e.target.id==='histsort'){loadSortSet(e.target.value);return}
+  if(e.target.dataset.p==='venue.name'&&!VIEW&&histFor!==(S.venue.name||''))fetchHist();   // 행사장 이름을 다 적으면 그 행사장의 지난 행사를 바로 보여 준다
+  if(e.target.id==='loadscene'&&e.target.value){LOADQ='';loadScene(e.target.value)}
 });
 function snap(v){   // 그 보기 화면을 그림으로 (카메라 화면은 16:9로 잘라서)
   const keep=view;view=v;applyView();renderer.render(scene,camera);const cv=renderer.domElement;let url;
@@ -397,16 +648,18 @@ function showSheet(){
 async function showShare(){
   let base='';try{base=localStorage.getItem('place-share-base')||''}catch(e){}
   if(!base)base=SHARE_BASE;
-  const code=await packScene({n:sceneName.trim(),s:serialize()}),here=location.origin+location.pathname,mk=b=>(b||here).replace(/#.*$/,'')+'#v='+code,local=/^(localhost|127\.|\[::1\])/.test(location.host);
+  let code=await packScene({n:sceneName.trim(),s:serialize()});const here=location.origin+location.pathname,mk=b=>(b||here).replace(/#.*$/,'')+'#v='+code,local=/^(localhost|127\.|\[::1\])/.test(location.host);
   document.body.insertAdjacentHTML('beforeend',`<div id="sharebox"><div class="in" style="max-width:640px"><div class="top"><h1>공유하기 (보기 전용)</h1><button id="closeshare">닫기</button></div>
   <div class="sub">이 링크를 받은 사람은 입체·위에서·객석·카메라별 화면과 카메라 배치표를 눌러 볼 수 있고, 배치를 바꾸지는 못합니다. 지금 화면의 배치가 링크 안에 그대로 담깁니다(나중에 고치면 링크를 새로 만들어야 합니다).</div>
   <label>공유 링크<input id="sharelink" readonly value="${esc(mk(base))}"></label>
+  ${DAYOPT}<div class="sub" style="margin:4px 0 0">기한을 정하면 그날이 지난 뒤에는 링크가 열리지 않습니다. 기한을 바꾼 뒤 링크를 다시 복사해 보내세요.</div>
   <button class="wide" id="shortshare" style="margin-top:8px">짧은 링크로 만들기 (카카오톡용)</button>
   <div class="sub" id="shortmsg" style="margin:6px 0 0">짧은 링크는 배치 내용을 암호화해서 깃허브 공개 저장소에 올려 둡니다. 열쇠는 링크에만 들어 있어, 링크를 받은 사람만 볼 수 있습니다.</div>
   <div class="row two" style="margin-top:8px"><button id="copyshare" class="on">링크 복사</button><a href="${esc(mk(base))}" target="_blank" rel="noopener" style="text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;text-decoration:none">보기 전용으로 열어 보기</a></div>
   ${local&&!base?'<div class="note" style="margin-top:10px;border-color:#ffb347"><b style="color:#ffb347">아직 이 맥 안에서만 열리는 주소입니다.</b><br>밖에 있는 사람에게 보내려면 W플레이스 보기 화면을 인터넷 주소에 올려야 합니다. 올린 뒤 아래 칸에 그 주소를 넣으면 링크가 그 주소로 만들어집니다.</div>':''}
   <label style="margin-top:10px">보기 화면이 올라가 있는 주소 (보통 그대로 두기)<input id="sharebase" placeholder="예: https://place.우리미디어주소" value="${esc(base)}"></label></div></div>`);
-  $('#sharebase').addEventListener('input',e=>{const b=e.target.value.trim();try{localStorage.setItem('place-share-base',b)}catch(x){}$('#sharelink').value=mk(b)});
+  $('#sharedays').addEventListener('change',async()=>{const x=shareX();code=await packScene(x?{n:sceneName.trim(),s:serialize(),x}:{n:sceneName.trim(),s:serialize()});let b='';try{b=localStorage.getItem('place-share-base')||''}catch(e){}const u=mk(b||SHARE_BASE);$('#sharelink').value=u;const a=document.querySelector('#sharebox a[target=_blank]');if(a)a.href=u;$('#copyshare').textContent='링크 복사';const sb=$('#shortshare');if(sb)sb.disabled=false});
+  $('#sharebase').addEventListener('input',e=>{const b=e.target.value.trim();try{localStorage.setItem('place-share-base',b)}catch(x){}$('#sharelink').value=mk(b);const a=document.querySelector('#sharebox a[target=_blank]');if(a)a.href=mk(b);$('#copyshare').textContent='링크 복사'});
 }
 // 항목 목록: 큰 분류가 항상 보이고, 끌어다 놓거나(●) 설정 칸으로 이동(→)한다
 function renderPalette(){
@@ -417,7 +670,7 @@ function renderPalette(){
     ['전기',[['board:main','배전반','#ffd23d'],['line:power','전원 간선',LINES.power.c],['line:signal','신호 · 영상 라인',LINES.signal.c]]],
     ['중계',[['cam:xa20','카메라 (스탠다드 20배)','#D4F53C',1],['cam:xa55','카메라 (박스 렌즈 55배)','#D4F53C',1],['cam:x30','카메라 (대포 렌즈 30배)','#D4F53C',1],['cam:mft14','카메라 (광각 · 스튜디오 4K)','#D4F53C',1],['go:cams','카메라 단 · 오퍼레이터 설정']]],
     ['콘솔 · 운영',Object.keys(TEAMC).map(k=>['con:'+k,k==='진행'?'진행(PD) 테이블':k+' 콘솔',TEAMC[k]])],
-    ['동선',[['line:path','입장 동선',LINES.path.c]]],
+    ['동선',[['line:path','입·퇴장 동선',LINES.path.c],['line:staff','스탭 동선',LINES.staff.c]]],
     ['비품 · 점검',[['go:items','의자 · 테이블 등 비품'],['go:power','전기 · 동선 목록'],['go:safety','구조 · 안전 점검']]]];
   $('#palette').innerHTML='<div class="sub" style="margin:0 0 6px">● 끌어다 화면에 놓기 · → 설정 칸으로</div>'+PAL.map(([n,its])=>`<details open><summary>${n}</summary>${its.map(([k,t,c,rd])=>k.startsWith('open:')?`<a href="${k.slice(5)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="pi lk"><span>↗</span>${t}</div></a>`:k.startsWith('go:')?`<div class="pi lk" data-go="${k.slice(3)}"><span>→</span>${t}</div>`:`<div class="pi" data-new="${k}"><i class="${rd?'':'sq'}" style="background:${c||'#9aa0a8'}"></i>${t}</div>`).join('')}</details>`).join('');
 }
@@ -446,16 +699,16 @@ async function lookFromPhoto(files){
 }
 async function sceneAction(id){
   const name=sceneName.trim();
-  if(id==='newscene'){if(!confirm('지금 배치를 비우고 처음 상태로 돌아갈까요? (저장해 둔 행사는 그대로 남습니다)'))return;restore(JSON.parse(DEFAULT));sceneName='';view='3d';smsg='새로 시작했습니다.';panel();build();return}
+  if(id==='newscene'){if(!confirm('지금 배치를 비우고 처음 상태로 돌아갈까요? (저장해 둔 행사는 그대로 남습니다)'))return;restore(JSON.parse(DEFAULT));histFlush();sceneName='';sceneId='';view='3d';smsg='새로 시작했습니다.';panel();build();return}
   if(!name)return say(id==='savescene'?'행사 이름을 먼저 적어 주세요.':'지울 행사를 먼저 골라 주세요.');
   if(id==='savescene'){
     if(scenes&&scenes.includes(name)&&!confirm(`「${name}」이 이미 있습니다. 덮어쓸까요?`))return;
-    try{const r=await fetch('api/scenes/'+encodeURIComponent(name),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serialize())});if(!r.ok)throw 0;smsg=`「${name}」을 저장했습니다.`;await refreshScenes()}
+    try{const r=await fetch('api/scenes/'+encodeURIComponent(name),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serialize())});if(!r.ok)throw 0;histMove(name);smsg=`「${name}」을 저장했습니다.`;await refreshScenes()}
     catch(err){say('저장하지 못했습니다. 저장 서버가 켜져 있는지 확인해 주세요.')}}
   if(id==='delscene'){
     if(!scenes||!scenes.includes(name))return say('저장된 행사 중에서 먼저 골라 주세요.');
     if(!confirm(`저장된 「${name}」을 지울까요? 되돌릴 수 없습니다.`))return;
-    try{const r=await fetch('api/scenes/'+encodeURIComponent(name),{method:'DELETE'});if(!r.ok)throw 0;smsg=`「${name}」을 지웠습니다. 화면의 배치는 그대로입니다.`;await refreshScenes()}
+    try{const r=await fetch('api/scenes/'+encodeURIComponent(name),{method:'DELETE'});if(!r.ok)throw 0;histDrop(name);smsg=`「${name}」을 지웠습니다. 화면의 배치는 그대로입니다.`;await refreshScenes()}
     catch(err){say('지우지 못했습니다.')}}
 }
 function showCat(){
@@ -468,16 +721,21 @@ function showCat(){
 document.addEventListener('click',async e=>{
   const t=e.target;
   if(t.dataset.v){view=t.dataset.v;bar();applyView();if(view.startsWith('cam'))selectTag('cam:'+view.slice(3))}
+  if(t.closest&&t.closest('#dupsel'))dupSel();else if(t.closest&&t.closest('#delsel'))delSel();else if(t.closest&&t.closest('#addsel')){SELADD=!SELADD;selShow()}else if(t.closest&&t.closest('#subsel')){SELSUB=!SELSUB;selShow()}else if(t.closest&&t.closest('#alignsel')){ALIGN_OPEN=!ALIGN_OPEN;WALL_UNFOLD=false;selShow()}else if(t.closest&&t.closest('#walltog')){WALL_UNFOLD=!WALL_UNFOLD;selShow()}else if(t.dataset.al&&t.closest&&t.closest('#selchip'))alignSel(t.dataset.al);else if(t.dataset.base&&t.closest&&t.closest('#selchip')){ALIGN_EDGE=t.dataset.base!=='center';selShow()}else if(t.dataset.gap&&t.closest&&t.closest('#selchip')){const g=$('#aligngap');alignGap(g?g.value:ALIGN_GAP,t.dataset.gap)}else if(t.closest&&t.closest('#wallsel')){ALIGN_OPEN=!ALIGN_OPEN;selShow()}else if(t.dataset.wall&&t.closest&&t.closest('#selchip')){const g=$('#alignwd');alignWall(g?g.value:ALIGN_WD,t.dataset.wall)}   // 선택 표시의 「복제」「지우기」 단추(t258·t273) — 단축키와 같은 함수
   if(t.dataset.del!==undefined){S.cams.splice(+t.dataset.del,1);S.cams.forEach((c,i)=>c.name='CAM '+(i+1));if(view.startsWith('cam'))view='3d';panel();build()}
   if(t.dataset.delitem!==undefined){S.items.splice(+t.dataset.delitem,1);panel();build()}
   if(t.id==='additem'){const id=+$('#pitem').value;if(CAT[id]&&CAT[id].ok){S.items.push({id,x:0,z:2,rot:0,nx:1,nz:1,gap:0.1});panel();build()}}
   if(t.id==='showcat')showCat();
   if(t.id==='sheet')showSheet();
+  if(t.id==='undo')histGo(true);
+  if(t.id==='redo')histGo(false);
+  if(t.id==='bom')bomSave();
+  if(t.id==='bomx')bomSave('xlsx');
   if(t.id==='share')showShare();
   if(t.id==='closeshare')$('#sharebox').remove();
   if(t.id==='shortshare'){t.disabled=true;const m=$('#shortmsg'),say2=x=>{if(m)m.textContent=x};say2('암호화해서 올리는 중입니다…');
-    const sealed=await sealScene({n:sceneName.trim(),s:serialize()});if(!sealed){say2('이 브라우저에서는 짧은 링크를 만들 수 없습니다.');t.disabled=false;return}
-    try{const r=await fetch('api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sealed.id,blob:sealed.blob})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'올리지 못했습니다.';
+    const sx=shareX(),sealed=await sealScene(sx?{n:sceneName.trim(),s:serialize(),x:sx}:{n:sceneName.trim(),s:serialize()});if(!sealed){say2('이 브라우저에서는 짧은 링크를 만들 수 없습니다.');t.disabled=false;return}
+    try{const r=await fetch('api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sealed.id,blob:sealed.blob,days:shareDays()})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'올리지 못했습니다.';
       const url=SHARE_BASE+'#s='+sealed.id+'.'+sealed.key;$('#sharelink').value=url;const a=document.querySelector('#sharebox a[target=_blank]');if(a)a.href=url;$('#copyshare').textContent='링크 복사';
       say2('짧은 링크를 만들었습니다. 깃허브에 반영되는 중이라 1분쯤 뒤부터 열립니다…');
       for(let k=0;k<30;k++){await new Promise(z=>setTimeout(z,5000));if(!$('#sharebox'))return;try{if((await fetch(SHARE_BASE+'s/'+sealed.id+'.txt',{cache:'no-store'})).ok){say2('이제 열립니다. 링크를 복사해서 보내세요.');return}}catch(e){}}
@@ -493,6 +751,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='palbtn')$('#palette').classList.toggle('open');
   if(t.dataset.go){selectTag(t.dataset.go)}
   if(t.dataset.delrig!==undefined){const k=+t.dataset.delrig;S.rigs.splice(k,1);S.lights.forEach(l=>{if(l.rig===k)l.rig=-1;else if(l.rig>k)l.rig--});selectTag('');panel();build()}
+  if(t.dataset.delbeam!==undefined){S.beams.splice(+t.dataset.delbeam,1);panel();build()}
+  if(t.dataset.addbeam!==undefined){(S.beams=S.beams||[]).push({x:0,z:4,rot:0,w:6,h:5,y:3,text:'현장 PGM'});panel();build()}
   if(t.dataset.delcon!==undefined){S.consoles.splice(+t.dataset.delcon,1);selectTag('');panel();build()}
   if(t.dataset.delboard!==undefined){S.boards.splice(+t.dataset.delboard,1);selectTag('');panel();build()}
   if(t.dataset.delline!==undefined){S.lines.splice(+t.dataset.delline,1);selectTag('');panel();build()}
@@ -508,8 +768,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.loadsc)loadScene(t.dataset.loadsc);
   if(t.id==='agreebtn'){await fetch('api/agree',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});ME.agreed=true;$('#agreebox').remove()}
   if(t.id==='savevenue'){const nm=(S.venue.name||'').trim();if(!nm)return say('행사장 이름을 먼저 적어 주세요.');const [vn,...hl]=nm.split(' · ');
-    try{const r=await fetch('api/venues',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({venue:vn.trim(),hall:hl.join(' · ').trim()||'기본',w:S.venue.w,d:S.venue.d,h:S.venue.h,measured:+S.venue.measured?1:0,look:S.venue.look||null})}),j=await r.json().catch(()=>({}));
-      if(!r.ok)throw j.error||0;S.venue.status=+S.venue.measured?'확인':'추정';await loadVenues();smsg=`「${nm}」을 행사장 자료에 쌓았습니다. 「행사장 찾기」에서 다시 고를 수 있습니다.`;panel()}catch(err){say(typeof err==='string'?err:'행사장을 저장하지 못했습니다.')}}
+    try{const r=await fetch('api/venues',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({venue:vn.trim(),hall:hl.join(' · ').trim()||'기본',w:S.venue.w,d:S.venue.d,h:S.venue.h,measured:+S.venue.measured?1:0,look:S.venue.look||null,aliases:(valSync(),valList())})}),j=await r.json().catch(()=>({}));
+      if(!r.ok)throw j.error||0;S.venue.status=+S.venue.measured?'확인':'추정';await loadVenues();const al=valList(),cl=Array.isArray(j.clash)?j.clash:[];smsg=`「${nm}」을 행사장 자료에 쌓았습니다. 「행사장 찾기」에서 다시 고를 수 있습니다.`+(al.length?` 영문 이름·별칭(${esc(al.join(', '))})으로도 찾아집니다.`:'')+(cl.length?' 겹치는 이름: '+cl.map(x=>`「${esc(String(x.alias))}」↔「${esc(String(x.venue))}」`).join(', ')+'.':'');await refreshScenes()}catch(err){say(typeof err==='string'?err:'행사장을 저장하지 못했습니다.')}}
   if(t.id==='adminbtn')showAdmin();
   if(t.id==='closeadmin')$('#adminbox').remove();
   if(t.id==='mklic'){const team=$('#licteam').value.trim();if(!team)return;const r=await fetch('api/licenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team})});if(r.ok){$('#adminbox').remove();showAdmin()}}
@@ -517,6 +777,15 @@ document.addEventListener('click',async e=>{
   if(t.dataset.tsc){const [id,nm]=t.dataset.tsc.split('|');$('#adminbox').remove();await loadScene(nm,'api/tenants/'+id+'/scenes/'+encodeURIComponent(nm));sceneName='';smsg=`다른 팀의 「${nm}」을 불러왔습니다. 저장하면 우리 쪽에 새로 저장됩니다.`;panel()}
   if(t.dataset.cpkey){(navigator.clipboard?navigator.clipboard.writeText(t.dataset.cpkey):Promise.reject()).catch(()=>{});t.textContent='복사했습니다'}
   if(t.id==='swapwd'){[S.venue.w,S.venue.d]=[S.venue.d,S.venue.w];panel();build()}
+  if(t.id==='vback')return vBack();
+  if(t.dataset.vtgo!==undefined){V_TRASH_OPEN=true;vTrashShow();const e=$('#vtrash');if(e)e.scrollIntoView({block:'end'});return}
+  if(t.dataset.vtt!==undefined){V_TRASH_OPEN=!V_TRASH_OPEN;return vTrashShow()}
+  if(t.dataset.vrevive!==undefined)return vRevive(t.dataset.vrevive);
+  if(t.dataset.vpurge!==undefined)return vPurge(t.dataset.vpurge);
+  if(t.dataset.hedit!==undefined){const [i,j]=t.dataset.hedit.split(',').map(Number);return vEdit(i,j)}
+  if(t.dataset.hdel!==undefined){const [i,j]=t.dataset.hdel.split(',').map(Number);return vDel(i,j)}
+  if(t.dataset.vedit!==undefined)return vEdit(+t.dataset.vedit);
+  if(t.dataset.vdel!==undefined)return vDel(+t.dataset.vdel);
   if(t.dataset.vi!==undefined){vOpen=vOpen===+t.dataset.vi?-1:+t.dataset.vi;renderVenues()}
   if(t.dataset.hall){const [i,j]=t.dataset.hall.split(',').map(Number);useHall(i,j)}
   if(['savescene','newscene','delscene'].includes(t.id))sceneAction(t.id);
@@ -621,7 +890,7 @@ function chair(p,x,y,z,w,d,h,m){const sh=h<=.62?h:(h>1?.75:.45);box(w,.05,d,m,x,
   if(LEGS)for(const a of[-1,1])for(const b of[-1,1])box(.025,sh,.025,mat.dark,x+a*(w/2-.03),y+sh/2,z+b*(d/2-.03),p,false)}
 const CCOL={'테이블':0xd8d2c4,'무대':0x666a70,'트러스':0xb9bcc2,'비계':0x8d9299,'LED':0x1b2a55,'스피커':0x23242b,'프롬프터':0x2c2f3a,'방송':0x2c2f3a,'레이허':0x8d9299,'아시바':0x8d9299,'연단':0x6b4a2b};
 function drawItem(p,c,x,y,z){
-  const w=c.w/1000,d=c.d/1000,h=c.h/1000,round=/원형/.test((c.note||'')+c.name);
+  const w=c.w/1000,d=c.d/1000,h=c.h/1000,round=isRound(c);
   if(c.cat==='의자')return chair(p,x,y,z,w,d,h,chairMat(c.name));
   if(c.cat==='테이블'){
     if(round){const t=new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2,.04,40),M(0xd8d2c4));t.position.set(x,y+h-.02,z);t.castShadow=true;p.add(t);box(.08,h-.04,.08,mat.dark,x,y+(h-.04)/2,z,p);return}
@@ -677,10 +946,122 @@ function hitBox(p,w,h,d,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,
 function tagTo(next){[dyn,helpers].forEach((g,k)=>{for(let i=_ti[k];i<g.children.length;i++)g.children[i].userData.sel=_tt;_ti[k]=g.children.length});_tt=next}
 const SECN={stage:'무대',led:'LED 화면',presenter:'발표자 · 사회자',seats:'객석',items:'비품',cams:'카메라',lights:'조명 · 구조물',power:'전기 · 동선',consoles:'콘솔 · 운영',safety:'구조 · 안전 점검'};
 const SELNAME=t=>SECN[t]?SECN[t]:t.startsWith('ppl:')?(S.people[+t.slice(4)]?pName(S.people[+t.slice(4)]):''):t.startsWith('con:')?((S.consoles[+t.slice(4)]||{}).team||'')+' 콘솔':t.startsWith('board:')?'배전반 '+(+t.slice(6)+1):t.startsWith('line:')?(S.lines[+t.slice(5)]?LINES[S.lines[+t.slice(5)].kind].n+' '+(+t.slice(5)+1):''):t==='safety'?'구조 · 안전 점검':t.startsWith('rig:')?(S.rigs[+t.slice(4)]?RIGS[S.rigs[+t.slice(4)].kind].n+' '+(+t.slice(4)+1):''):t.startsWith('light:')?(S.lights[+t.slice(6)]?LIGHTS[S.lights[+t.slice(6)].type].n+' '+(+t.slice(6)+1):''):t.startsWith('cam:')?(S.cams[+t.slice(4)]||{}).name:t.startsWith('item:')?(CAT[(S.items[+t.slice(5)]||{}).id]||{}).name:({stage:'무대',led:'LED 화면',presenter:'발표자',seats:'객석'})[t];
-function selectTag(t){t=t.replace(/^lpt:(\d+):.*/,'line:$1');selTag=t;const chip=$('#selchip');chip.textContent=t?'선택: '+(SELNAME(t)||'')+(MOVABLE.test(t)&&!VIEW?' · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm)':''):'';chip.style.display=t?'block':'none';
-  document.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));if(!t||VIEW)return;
-  const e=document.querySelector(`[data-sec="${t}"]`);if(e){e.classList.add('pick');e.scrollIntoView({behavior:'smooth',block:'center'})}}
-
+// 선택 표시(#selchip) 안 글자 — 옮길 수 있는 것이면 단축키 안내와 「복제」「지우기」 단추(t258·t273, 좁은 화면·손가락 화면에서는 44px 로 커짐). 폭 시험(tests/tablet_check.js)도 이 함수로 그려 본다
+function selChipHtml(name,mov,n){return '선택: '+(n>1?'<b id="selcount">'+n+'개 고름</b>':esc(name))+(mov?'<span class="selkeys"> · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm) · Shift+끌기로 여러 개 (⌥+끌기는 빼기)</span> <span class="selacts"><button id="addsel"'+(SELADD?' class="on"':'')+' title="켜 두면 누르는 것마다 더 골라집니다 — 다시 누르면 빠짐, 켠 채 빈 곳을 끌면 네모로 여러 개 (PC 는 Shift+클릭 · ⌘+클릭 · Shift+끌기)">더 고르기'+(SELADD?' ✓':'')+'</button>'+(n>1&&!ALIGN_OPEN?'<button id="subsel"'+(SELSUB?' class="on"':'')+' title="켜 두고 빈 곳을 끌면 네모 안에 든 것이 고른 것에서 빠집니다 (PC 는 ⌥(Alt)+끌기)">네모로 빼기'+(SELSUB?' ✓':'')+'</button>':'')+(n>1?'<button id="alignsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 것들을 한 줄로 맞추거나 같은 간격으로 벌리기 — ⌘Z 로 되돌리기">줄 맞추기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':!(n>1)&&WALL_ON()&&selAll().length===1?'<button id="wallsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 것을 벽에서 정한 거리(cm)만큼 띄워 놓기 — ⌘Z 로 되돌리기">벽에서 띄우기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':'')+'<button id="dupsel" title="같은 것을 하나 더 놓기 (⌘D · Ctrl+D) — ⌘Z 로 되돌리기">복제<span class="selkeys"> ⌘D</span></button><button id="delsel" title="고른 것 지우기 (Delete · Backspace) — ⌘Z 로 되돌리기">지우기<span class="selkeys"> Del</span></button></span>'+(n>1&&ALIGN_OPEN?alignMenuHtml(n):!(n>1)&&ALIGN_OPEN&&WALL_ON()&&selAll().length===1?'<div class="selalign">'+wallRowHtml()+'</div><div class="selnote" id="alignnote"></div>':''):'')}
+// 줄 맞추기 · 같은 간격(t285): 2개 이상 골랐을 때 선택 표시의 「줄 맞추기」 단추가 여는 메뉴. 기준은 물체 중심, 높이·회전은 안 건드리고 끝에 build() 한 번이라 되돌리기 한 단계
+let ALIGN_OPEN=false;let WALL_UNFOLD=false;   // 휴대폰 폭의 「벽에서 띄우기 ▾」 접는 칸(t348) — 접힌 채 시작, 선택을 새로 하거나 메뉴를 닫으면 다시 접힘
+const ALIGN_BTNS=[[['l','왼쪽','가장 왼쪽 것에 맞춰 한 줄로'],['c','가운데','왼쪽 끝과 오른쪽 끝의 가운데에 한 줄로'],['r','오른쪽','가장 오른쪽 것에 맞춰 한 줄로'],['dx','같은 간격','양 끝은 그대로 두고 사이를 가로로 고르게 (3개 이상)']],
+  [['f','앞','가장 앞(무대 쪽) 것에 맞춰 한 줄로'],['m','가운데','앞 끝과 뒤 끝의 가운데에 한 줄로'],['b','뒤','가장 뒤(객석 쪽) 것에 맞춰 한 줄로'],['dz','같은 간격','양 끝은 그대로 두고 사이를 앞뒤로 고르게 (3개 이상)']]];
+// 끝선 기준 · 숫자 간격(t290): ALIGN_EDGE = 왼쪽·오른쪽·앞·뒤를 물체 끝선(회전을 반영한 바닥 차지 네모)으로 맞출까(기본) 중심으로 맞출까, ALIGN_GAP = 간격 칸에 적은 글자(cm), ALIGN_GAX = Enter 가 쓰는 방향(마지막에 누른 쪽)
+let ALIGN_EDGE=true,ALIGN_GAP='',ALIGN_GAX='x';
+function alignMenuHtml(n){return '<div class="selalign '+(WALL_UNFOLD?'wopen':'wfold')+'"><div><b>기준</b><button data-base="edge"'+(ALIGN_EDGE?' class="on"':'')+' title="왼쪽·오른쪽·앞·뒤를 물체의 끝선에 맞춤 — 크기가 달라도 벽·무대 선에 나란히">끝선'+(ALIGN_EDGE?' ✓':'')+'</button><button data-base="center"'+(ALIGN_EDGE?'':' class="on"')+' title="왼쪽·오른쪽·앞·뒤를 물체의 중심에 맞춤">중심'+(ALIGN_EDGE?'':' ✓')+'</button>'+(WALL_ON()?'<button id="walltog" class="walltog'+(WALL_UNFOLD?' on':'')+'" aria-expanded="'+WALL_UNFOLD+'" title="벽에서 정한 거리(cm)만큼 띄워 놓기 — 누르면 펼쳐지고 다시 누르면 접힘">벽에서 띄우기'+(WALL_UNFOLD?' ▴':' ▾')+'</button>':'')+'</div>'+ALIGN_BTNS.map((row,k)=>'<div><b>'+(k?'깊이':'가로')+'</b>'+row.filter(q=>n>2||q[0][0]!=='d').map(q=>'<button data-al="'+q[0]+'" title="'+q[2]+'">'+q[1]+'</button>').join('')+'</div>').join('')+'<div class="selgap"><b>간격</b><input id="aligngap" type="text" inputmode="decimal" maxlength="7" placeholder="60" value="'+esc(ALIGN_GAP)+'" title="물체 끝과 끝 사이 간격(cm, 0~2000) — 적고 Enter 또는 오른쪽 단추. 맨 왼쪽(맨 앞) 것은 그대로"><i>cm</i><button data-gap="x" title="맨 왼쪽 것은 그대로 두고 오른쪽으로 이 간격씩 차례로 놓기">가로로</button><button data-gap="z" title="맨 앞(무대 쪽) 것은 그대로 두고 뒤로 이 간격씩 차례로 놓기">앞뒤로</button></div>'+(WALL_ON()?wallRowHtml():'')+'</div><div class="selnote" id="alignnote"></div>'}
+// 벽에서 띄우기(t341): 고른 것(여러 개면 각자)의 그 벽 쪽 끝선(tagBox — 돌린 물체·둥근 테이블 그대로)이 벽 안쪽 면에서 칸에 적은 거리(cm)가 되게 옮긴다. 벽 = 행사장 가로×깊이 바깥 네모.
+// ALIGN_WD = 칸에 적은 글자, ALIGN_WALL = 마지막에 누른 벽(l·r·f·b — 선택이 바뀌면 '' 로, 그때는 가장 가까운 벽 wallSide()). 셈은 bom.js wallOff·wallNear, 옮기기·미리 보기는 줄 맞추기와 같은 alignPlan('w'+벽, 거리 m)
+let ALIGN_WD='',ALIGN_WALL='',ALIGN_WSEL='';const WALLS=[['l','왼쪽 벽'],['r','오른쪽 벽'],['f','무대 뒤 벽'],['b','객석 뒤 벽']],WALL_MAX=10000;
+function wallSide(){return wallNear(selAll().filter(t=>alignOk(t,0)||alignOk(t,1)).map(t=>tagBox(t)).filter(Boolean),S.venue.w,S.venue.d)}
+const WALL_ON=()=>!VIEW&&typeof wallOff==='function';   // 보기 전용·공유용 묶음(bom.js 없음)에는 없다
+const wallCur=()=>ALIGN_WALL&&ALIGN_WSEL===selAll().join()?ALIGN_WALL:'';   // 마지막에 누른 벽은 같은 것을 고르고 있는 동안만 기억
+function wallRowHtml(){const nr=wallSide(),cur=wallCur()||nr;return '<div class="selgap selwall"><b>벽에서</b><input id="alignwd" type="text" inputmode="decimal" maxlength="7" placeholder="150" value="'+esc(ALIGN_WD)+'" title="벽 안쪽 면에서 물체의 그 벽 쪽 끝까지 거리(cm, 0~'+WALL_MAX+') — 적고 Enter(표시된 벽) 또는 벽 단추. 여러 개면 각자 그 거리로"><i>cm</i>'+WALLS.map(q=>'<button data-wall="'+q[0]+'"'+(q[0]===cur?' class="on"':'')+' title="'+q[1]+'에서 이 거리만큼 띄워 놓기'+(q[0]===nr?' (지금 가장 가까운 벽)':'')+'">'+q[1]+(q[0]===nr?' ·가까움':'')+'</button>').join('')+'<small class="selhelp" id="wallhelp">벽은 행사장 가로×깊이 바깥 네모 기준 — 네모가 아닌 홀도 바깥 네모로 잽니다</small></div>'}
+function alignWall(v,side){if(!WALL_ON())return false;v=String(v==null?'':v).trim();const cm=+v;if(!v||!isFinite(cm)||cm<0||cm>WALL_MAX)return false;side=/^[lrfb]$/.test(side)?side:wallCur()||wallSide();if(!side)return false;ALIGN_WD=v;ALIGN_WALL=side;ALIGN_WSEL=selAll().join();const ae=document.activeElement;if(ae&&ae.id==='alignwd')ae.blur();return alignSel('w'+side,cm/100)}
+// 바닥 차지 네모: 물체가 바닥에서 차지하는 자리를 회전까지 반영해 [왼쪽 끝 x, 오른쪽 끝 x, 앞 끝 z, 뒤 끝 z](tagXZ 와 같은 좌표)
+function tagBox(t){const p=tagXZ(t);if(!p)return null;const k=t.split(':')[0],i=+t.split(':')[1];let w=.3,d=.3,oz=0,a=0;
+  if(k==='line'||k==='lpt'){const l=S.lines[i],fz=G.frontZ||0,xs=l.pts.map(q=>q[0]),zs=l.pts.map(q=>fz+q[1]);return [Math.min.apply(null,xs),Math.max.apply(null,xs),Math.min.apply(null,zs),Math.max.apply(null,zs)]}
+  if(k==='item'){const it=S.items[i],c=CAT[it.id];if(c&&c.ok){const nx=Math.max(1,Math.round(it.nx)||1),nz=Math.max(1,Math.round(it.nz)||1),gp=it.gap||0;w=nx*c.w/1000+(nx-1)*gp;d=nz*c.d/1000+(nz-1)*gp;
+      if(isRound(c)){const R=c.w/2000,r=(+it.rot||0)*Math.PI/180,cs=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r)),sx=(w-c.w/1000)/2,sz=(d-c.d/1000)/2,hx=sx*cs+sz*sn+R,hz=sx*sn+sz*cs+R;return [p[0]-hx,p[0]+hx,p[1]-hz,p[1]+hz]}}   /* 둥근 테이블(t336): 돌려도 끝선은 지름 그대로 — 여러 개 놓은 것은 가운데들의 테두리 + 반지름 */
+    a=-(+it.rot||0)}
+  else if(k==='rig'){const r=S.rigs[i],Ln=Math.max(.5,+r.len||6);if(r.kind==='frame'){const q=frDim(r);w=q.W;d=q.D}else if(r.kind==='layher')w=d=1.14;else{w=Ln;d=r.kind==='truss'?.29:r.kind==='tbar'?.76:.05}a=-(+r.rot||0)}
+  else if(k==='board'){w=.6;d=.3}
+  else if(k==='con'){const c=S.consoles[i],n=Math.max(1,Math.min(4,Math.round(+c.n||1)));w=n*((+c.w||1800)/1000+.05)-.05;d=1.31;oz=.18;a=180-(+c.rot||0)}   // 테이블 + 뒤에 앉은 사람 자리까지
+  else if(k==='cam')w=d=.6;
+  else if(k==='ppl'){const q=S.people[i];w=q.mode==='podw'?.9:q.mode==='podn'?.6:q.mode==='table'?(+q.tw||1800)/1000:.5;d=.5}
+  const r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),cx=p[0]+oz*sn,cz=p[1]+oz*cs,hx=Math.abs(w/2*cs)+Math.abs(d/2*sn),hz=Math.abs(w/2*sn)+Math.abs(d/2*cs);return [cx-hx,cx+hx,cz-hz,cz+hz]}
+// 간격 칸: 숫자(0~2000cm)일 때만. 빈칸·숫자 아님·범위 밖은 아무 일 없음
+function alignGap(v,gx){v=String(v==null?'':v).trim();const cm=+v;if(!v||!isFinite(cm)||cm<0||cm>2000)return false;ALIGN_GAP=v;ALIGN_GAX=gx==='z'?'z':'x';const ae=document.activeElement;if(ae&&ae.id==='aligngap')ae.blur();   /* 칸에 커서가 있으면 되돌리기 기록이 「이어 친 글자」로 묶이므로 먼저 뗀다 */
+  return alignSel('g'+ALIGN_GAX,cm/100)}
+const r3=v=>Math.round(v*1000)/1000;
+// 셈(alignCalc 중심 기준 · alignEdge 끝선·숫자 간격)은 bom.js — 미디어월 화면(media.html)과 같이 쓴다(t310)
+// 벽·구조물에 붙은 것은 뺀다: LED 뒤에 붙은 구조물, 구조물에 달린 조명, (깊이 쪽은) 무대 위 자리가 정해진 사람
+function alignOk(t,ax){const k=t.split(':')[0],i=+t.split(':')[1];if(k==='ppl'&&ax)return false;if(k==='rig'&&S.rigs[i].stuck)return false;if(k==='light'&&S.lights[i].rig>=0)return false;return !!tagXZ(t)}
+// 셈만(t326): 맞출 것 all·지금 자리 ps·새 자리 np(모자라면 null) — alignSel 이 적용하고, 미리 보기 선(alignGuide)도 같은 셈을 쓴다
+function alignPlan(mode,gap){const ax=/^(f|m|b|dz|gz|wf|wb)$/.test(mode)?1:0,isG=mode[0]==='g',isW=mode[0]==='w',edge=isG||isW||(ALIGN_EDGE&&/^[lrfb]$/.test(mode)),sel=selAll(),all=sel.filter(t=>alignOk(t,ax)),need=isW?1:mode[0]==='d'?3:2,p={ax,isG,isW,edge,all,need,skip:sel.length-all.length,ps:null,np:null,mv:null};   // mv = 물체마다 움직일 거리(m, t330) — 실제 옮기기와 미리 보기 숫자가 같이 쓴다
+  if(all.length<need)return p;const ps=p.ps=all.map(t=>tagXZ(t));
+  if(edge){const bx=all.map(t=>tagBox(t)),dv=isW?wallOff(bx,mode[1],gap,S.venue.w,S.venue.d):alignEdge(bx,mode,gap);p.np=ps.map((q,i)=>ax?[q[0],q[1]+dv[i]]:[q[0]+dv[i],q[1]])}else p.np=alignCalc(ps,mode);p.mv=p.np.map((n,i)=>Math.max(Math.abs(n[0]-ps[i][0]),Math.abs(n[1]-ps[i][1])));return p}
+function alignSel(mode,gap){if(VIEW)return false;const p=alignPlan(mode,gap),ax=p.ax,isG=p.isG,edge=p.edge,all=p.all,skip=p.skip,tail=skip?' · 벽·구조물에 붙은 '+skip+'개는 그대로':'';
+  if(!p.np){say((p.isW?'벽에서 띄울 수 있는 것이 없습니다':(p.need>2?'같은 간격은 3개 이상':'줄 맞추기는 2개 이상')+' 골라야 합니다')+tail);return false}
+  const ps=p.ps,np=p.np;let ch=0;
+  all.forEach((t,q)=>{if(p.mv[q]<.0005)return;ch++;moveTag(t,{x:np[q][0],z:np[q][1]},r3);if(t.startsWith('light:'))snapLight(S.lights[+t.slice(6)])});
+  if(!ch){say('이미 맞춰져 있습니다'+tail);return false}
+  panel();build();selShow();say(all.length+'개를 '+(p.isW?WALLS.find(q=>q[0]===mode[1])[1]+'에서 '+r1(gap*100)+'cm 띄웠습니다':isG?'간격 '+r1(gap*100)+'cm 로 '+(ax?'앞뒤로':'가로로')+' 놓았습니다':mode[0]==='d'?'같은 간격으로 벌렸습니다':edge?'끝선에 맞췄습니다':'한 줄로 맞췄습니다')+tail+' — ⌘Z 로 되돌리기');return true}
+// 맞출 선 미리 보기(t326): 줄 맞추기·간격 단추에 마우스를 올리면 「누르면 어느 선에 맞춰지는지」 가는 라임 선을 바닥에 그린다. 마우스를 떼거나 누르면 지운다.
+// 셈만 빌려 쓰고 S 는 안 건드린다 — 저장·되돌리기·공유 링크에 안 들어간다. alignGuide(key) = 선 끝점들 [[x,z,x,z]…] (계산만), key = 'al:l'·'gap:x' (단추의 data-al·data-gap)
+let ALIGN_PRE='';const guideMarks=new THREE.Group();scene.add(guideMarks);const MGUIDE=new THREE.MeshBasicMaterial({color:0xD4F53C,transparent:true,opacity:.98,depthTest:false,toneMapped:false}),MGUIDE2=new THREE.MeshBasicMaterial({color:0x0B0D1E,transparent:true,opacity:.8,depthTest:false,toneMapped:false});   // MGUIDE2 = 라임 선 둘레의 남색 테두리(밝은 바닥·흰 콘텐츠 위에서도 보이게)
+// 단추 이름(key)을 셈에 넘길 값으로: 'al:l' → {mode:'l'}, 'gap:x' → {mode:'gx',gap:간격 m}(칸이 비었거나 범위 밖이면 null) — 미리 보기 선·움직일 거리가 같이 쓴다(t330)
+const alignKey=key=>{const k=String(key||'').split(':');if(k[0]==='gap'){const g=$('#aligngap'),v=String(g?g.value:ALIGN_GAP).trim(),cm=+v;return !v||!isFinite(cm)||cm<0||cm>2000?null:{mode:'g'+(k[1]==='z'?'z':'x'),gap:cm/100}}if(k[0]==='wall'){const g=$('#alignwd'),v=String(g?g.value:ALIGN_WD).trim(),cm=+v;return !v||!isFinite(cm)||cm<0||cm>WALL_MAX||!/^[lrfb]$/.test(k[1])?null:{mode:'w'+k[1],gap:cm/100}}return k[0]==='al'&&/^(l|c|r|dx|f|m|b|dz)$/.test(k[1])?{mode:k[1]}:null};
+function alignMoves(key){const q=alignKey(key);return q?alignPlan(q.mode,q.gap).mv:null}
+function alignNote(key){const mv=alignMoves(key);if(!mv)return '';const n=mv.filter(d=>d>=.0005).length;return n?'가장 많이 움직이는 물체가 '+r1(Math.max.apply(null,mv)*100)+'cm 이동'+(n<mv.length?' · '+(mv.length-n)+'개는 제자리':''):'이미 맞춰져 있어요'}
+function alignGuide(key){const out=[],seen={},put=l=>{const id=l.map(v=>Math.round(v*100)).join();if(!seen[id]){seen[id]=1;out.push(l)}};
+  const ky=alignKey(key);if(!ky)return out;const mode=ky.mode,gap=ky.gap;
+  const p=alignPlan(mode,gap);if(!p.np)return out;const ax=p.ax,M=.4,i0=ax?2:0,j0=ax?0:2,
+    nb=p.all.map((t,q)=>{const b=tagBox(t),dx=p.np[q][0]-p.ps[q][0],dz=p.np[q][1]-p.ps[q][1];return [b[0]+dx,b[1]+dx,b[2]+dz,b[3]+dz]}),
+    lo=Math.min.apply(null,nb.map(b=>b[j0]))-M,hi=Math.max.apply(null,nb.map(b=>b[j0+1]))+M,cen=(b,q)=>p.np[q][ax];
+  nb.forEach((b,q)=>{(p.isG?[b[i0],b[i0+1]]:p.edge?[b[/^[lf]$/.test(p.isW?mode[1]:mode)?i0:i0+1]]:[cen(b,q)]).forEach(t=>put(ax?[lo,t,hi,t]:[t,lo,t,hi]))});return out}
+function alignPre(key){key=VIEW?'':String(key||'');if(!key&&!ALIGN_PRE&&!guideMarks.children.length)return 0;while(guideMarks.children.length){const o=guideMarks.children[0];o.traverse(q=>{if(q.geometry)q.geometry.dispose()});guideMarks.remove(o)}ALIGN_PRE=key;{const nt=$('#alignnote');if(nt)nt.textContent=key?alignNote(key):''}mvShow(key);if(!key)return 0;
+  alignGuide(key).forEach(l=>{const dx=l[2]-l[0],dz=l[3]-l[1],n=Math.hypot(dx,dz);if(n<.01)return;const m=new THREE.Mesh(new THREE.BoxGeometry(n,.04,.05),MGUIDE),e=new THREE.Mesh(new THREE.BoxGeometry(n+.08,.1,.13),MGUIDE2);m.position.set((l[0]+l[2])/2,.06,(l[1]+l[3])/2);m.rotation.y=-Math.atan2(dz,dx);m.renderOrder=12;e.renderOrder=11;m.add(e);guideMarks.add(m)});return guideMarks.children.length}
+// 물체마다 움직일 거리(t336): 미리 보기 선이 뜰 때 움직일 물체 옆에 「→ 12cm」 작은 숫자(#alignmv 안 i.almv — 화면 위에 띄운 글자라 S·저장·되돌리기와 무관, 눌림도 안 받음).
+// alignShifts(key) = 움직일 것만 [{tag,from,to,cm}] (계산만 — alignPlan 의 ps·np·mv 그대로, 맞출 것이 MV_MAX 개를 넘으면 빈 목록 = 한 줄 요약만). 화살표는 지금 화면에서 보이는 방향
+const MV_MAX=15;let MVS=[];
+function alignShifts(key){const q=alignKey(key),out=[];if(!q)return out;const p=alignPlan(q.mode,q.gap);if(!p.np||p.all.length>MV_MAX)return out;
+  p.all.forEach((t,i)=>{if(p.mv[i]<.0005)return;const y=tagY(t);out.push({tag:t,from:[p.ps[i][0],y,p.ps[i][1]],to:[p.np[i][0],y,p.np[i][1]],cm:r1(p.mv[i]*100)})});return out}
+function mvShow(key){let box=$('#alignmv');MVS=key&&!VIEW?alignShifts(key):[];if(!box){if(!MVS.length)return;box=document.createElement('div');box.id='alignmv';$('#main').appendChild(box)}
+  box.innerHTML=MVS.map(m=>'<i class="almv" data-tag="'+esc(m.tag)+'" data-cm="'+m.cm+'"></i>').join('');mvPlace()}
+function mvPlace(){const box=$('#alignmv');if(!box||!MVS.length)return;const r=renderer.domElement.getBoundingClientRect(),o=box.getBoundingClientRect(),v=new THREE.Vector3(),scr=q=>{v.set(q[0],q[1],q[2]).project(camera);return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height,v.z]};
+  MVS.forEach((m,i)=>{const e=box.children[i];if(!e)return;const a=scr(m.from),b=scr(m.to),dx=b[0]-a[0],dy=b[1]-a[1],tx=(Math.abs(dx)>=Math.abs(dy)?(dx>=0?'→':'←'):(dy>0?'↓':'↑'))+' '+m.cm+'cm';
+    if(e.textContent!==tx)e.textContent=tx;e.style.display=a[2]<-1||a[2]>1?'none':'block';e.style.left=(a[0]-o.left)+'px';e.style.top=(a[1]-o.top)+'px'})}
+const alignPreKey=e=>{const b=e&&e.closest&&e.closest('#selchip [data-al],#selchip [data-gap],#selchip [data-wall]');return b?(b.dataset.al?'al:'+b.dataset.al:b.dataset.gap?'gap:'+b.dataset.gap:'wall:'+b.dataset.wall):''};
+// 길게 누르기 · 움직일 거리(t330): 손가락(펜)으로 줄 맞추기 단추를 PRE_LONG_MS 동안 누르고 있으면 마우스를 올린 것과 같은 선이 뜨고, 떼면 실행하지 않고 선만 지운다(짧게 누르면 예전처럼 바로 실행).
+// 선이 뜰 때 메뉴 맨 아래 #alignnote 에 alignNote(key) 한 줄 — 「가장 많이 움직이는 물체가 ○cm 이동」·「이미 맞춰져 있어요」. 거리는 alignMoves(key) = 실제 줄 맞추기가 쓰는 셈의 mv 그대로
+const PRE_LONG_MS=500;let PRE_TOUCH=false,PRE_LONG='',preLT=0,preXY=null,preSkip=0;
+const preLongEnd=()=>{clearTimeout(preLT);preLT=0;preXY=null;if(PRE_LONG){PRE_LONG='';preSkip=Date.now();alignPre('')}};
+addEventListener('pointerdown',e=>{PRE_TOUCH=e.pointerType==='touch';preLongEnd();const k=e.pointerType==='mouse'||VIEW?'':alignPreKey(e.target);if(!k)return;   // PRE_TOUCH: 손가락으로 누를 때 따라오는 가짜 mouseover 로는 안 그린다(선이 남으므로)
+  preXY=[e.clientX,e.clientY];preLT=setTimeout(()=>{preLT=0;PRE_LONG=k;alignPre(k)},PRE_LONG_MS)},true);
+// 터치 뒤 마우스(t341): 손가락으로 누른 뒤라도 진짜 마우스가 움직이면(pointerType mouse — 손가락이 만드는 가짜 mouseover 와 달리 손가락으로는 안 온다) 다시 마우스 미리 보기를 켠다
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!PRE_TOUCH)return;PRE_TOUCH=false;if(PRE_LONG||VIEW)return;const k=alignPreKey(e.target);if(k!==ALIGN_PRE)alignPre(k)},true);
+addEventListener('pointermove',e=>{if(preXY&&!PRE_LONG&&Math.hypot(e.clientX-preXY[0],e.clientY-preXY[1])>10)preLongEnd()},true);   // 메뉴를 옆으로 미는 중이면 길게 누르기가 아니다
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,preLongEnd,true));
+addEventListener('click',e=>{if(Date.now()-preSkip<700&&alignPreKey(e.target)){preSkip=0;e.stopPropagation();e.preventDefault()}},true);   // 길게 누른 뒤 손을 뗄 때 따라오는 누름은 실행하지 않는다
+addEventListener('contextmenu',e=>{if(alignPreKey(e.target)&&(PRE_TOUCH||preLT||PRE_LONG))e.preventDefault()},true);   // 길게 눌러도 브라우저 메뉴가 안 뜨게
+addEventListener('mouseover',e=>{if(PRE_LONG)return;const k=PRE_TOUCH?'':alignPreKey(e.target);if(k!==ALIGN_PRE)alignPre(k)});document.documentElement.addEventListener('mouseleave',()=>{if(!PRE_LONG)alignPre('')});
+// 여러 개 고르기(t278): selTag = 마지막에 고른 것, SELS = 2개 이상 골랐을 때의 전체(옮길 수 있는 것만), SELADD = 「더 고르기」 단추가 켜져 있나. 배치(S)에는 안 들어간다
+let SELS=[],SELADD=false,SELSUB=false;   // SELSUB = 「네모로 빼기」 단추가 켜져 있나(t304, 2개 이상 골랐을 때만)
+const selNorm=t=>String(t||'').replace(/^lpt:(\d+):.*/,'line:$1');
+const selOk=t=>{if(!MOVABLE.test(t))return false;const m=t.split(':'),a=S[SEL_LIST[m[0]]];return !!(a&&a[+m[1]])};
+function selAll(){return (SELS.length>1?SELS:selTag?[selTag]:[]).filter(selOk)}
+const selMarks=new THREE.Group();scene.add(selMarks);const SELRING=new THREE.RingGeometry(.4,.48,40),SELRM=new THREE.MeshBasicMaterial({color:0xD4F53C,side:THREE.DoubleSide,transparent:true,opacity:.9,depthTest:false});
+function selMark(){while(selMarks.children.length)selMarks.remove(selMarks.children[0]);if(VIEW||SELS.length<2)return;   // 여러 개 골랐을 때만 바닥에 라임 고리
+  selAll().forEach(t=>{const p=tagXZ(t);if(!p)return;const m=new THREE.Mesh(SELRING,SELRM);m.rotation.x=-Math.PI/2;m.position.set(p[0],.04,p[1]);m.renderOrder=9;selMarks.add(m)})}
+function selShow(){if(SELS.length<2)SELSUB=false;const t=selTag,n=SELS.length,chip=$('#selchip');chip.innerHTML=t?selChipHtml(SELNAME(t)||'',MOVABLE.test(t)&&!VIEW,n):'';chip.style.display=t?'block':'none';
+  document.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));selMark();alignPre('');if(!t||VIEW)return null;
+  let e=null;(n>1?SELS:[t]).forEach(x=>{const q=document.querySelector(`[data-sec="${x}"]`);if(q){q.classList.add('pick');e=q}});return e}
+function selectTag(t){t=selNorm(t);selTag=t;SELS=[];ALIGN_OPEN=false;WALL_UNFOLD=false;if(!t)SELADD=false;const e=selShow();if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+// Shift(⌘)+클릭 · 「더 고르기」: 고른 것에 더하거나 빼기. 옮길 수 없는 것(무대·객석…)은 더해지지 않는다
+function selToggle(t){t=selNorm(t);if(VIEW||!selOk(t))return;const a=selAll(),k=a.indexOf(t),add=SELADD;if(k>=0)a.splice(k,1);else a.push(t);
+  if(a.length<2){selectTag(a[0]||'');if(add&&a.length){SELADD=true;selShow()}return}SELS=a;selTag=a[a.length-1];selShow()}
+// 빈 곳을 끌어 네모로 고르기(t298): 화면 네모(x0,y0)~(x1,y1) 안에 중심이 들어온 옮길 수 있는 것들 — 계산만. 위에서 본 화면·3D 보기 모두 지금 카메라로 화면 자리를 셈한다
+function boxTags(x0,y0,x1,y1){const r=renderer.domElement.getBoundingClientRect(),L=Math.min(x0,x1),R=Math.max(x0,x1),T=Math.min(y0,y1),B=Math.max(y0,y1),out=[],v=new THREE.Vector3();
+  Object.keys(SEL_LIST).forEach(k=>(S[SEL_LIST[k]]||[]).forEach((o,i)=>{const t=k+':'+i,p=tagXZ(t);if(!p)return;v.set(p[0],tagY(t),p[1]).project(camera);if(v.z<-1||v.z>1)return;
+    const cx=r.left+(v.x+1)/2*r.width,cy=r.top+(1-v.y)/2*r.height;if(cx>=L&&cx<=R&&cy>=T&&cy<=B)out.push(t)}));return out}
+// 네모 안의 것들을 지금 고른 것에 더한다(selToggle 과 같은 길 — 이미 고른 것은 그대로, 빼지는 않는다). 더해진 개수를 돌려준다
+function selBox(tags){if(VIEW)return 0;const a=selAll(),add=SELADD;let n=0;tags.forEach(t=>{if(selOk(t)&&!a.includes(t)){a.push(t);n++}});if(!n)return 0;
+  if(a.length<2)selectTag(a[0]);else{SELS=a;selTag=a[a.length-1]}SELADD=add;selShow();return n}
+// 네모로 빼기(t304 — ⌥(Alt)+끌기, 태블릿은 「네모로 빼기」 단추를 켠 채 끌기): 이미 고른 것 중 네모에 든 것만 고르기에서 뺀다. 빠진 개수를 돌려준다
+function selUnbox(tags){if(VIEW)return 0;const a=selAll(),add=SELADD,b=a.filter(t=>!tags.includes(t)),n=a.length-b.length;if(!n)return 0;
+  if(b.length<2){selectTag(b[0]||'');if(b.length)SELADD=add}else{SELS=b;selTag=b[b.length-1]}selShow();return n}
+// 네모를 끄는 동안 미리 표시(t304): 놓으면 더해질 것은 흰 고리, 빠질 것은 자홍 고리(둘 다 남색 테두리 — t310) — 고른 것의 라임 고리보다 크다. BOXPRE = 지금 미리 표시된 것(선택은 놓을 때까지 그대로)
+let BOXPRE=[];const boxMarks=new THREE.Group();scene.add(boxMarks);const PRERING=new THREE.RingGeometry(.5,.66,40),PREM=sub=>new THREE.MeshBasicMaterial({color:sub?0xFF6FB5:0xffffff,side:THREE.DoubleSide,transparent:true,opacity:sub?.85:.7,depthTest:false}),PREADD=PREM(0),PRESUB=PREM(1);
+// 어두운 테두리(t310): 흰 테이블 위에서도 보이게 고리 안팎에 남색 테두리를 곁들인다 — 어두운 무대에서는 흰(자홍) 고리가, 밝은 물체 위에서는 테두리가 보인다
+const PREEDGE=new THREE.RingGeometry(.455,.705,40),PREEDGEM=new THREE.MeshBasicMaterial({color:0x0B0D1E,side:THREE.DoubleSide,transparent:true,opacity:.8,depthTest:false});
+function boxPre(tags,sub){while(boxMarks.children.length)boxMarks.remove(boxMarks.children[0]);const a=selAll();BOXPRE=VIEW||!tags?[]:tags.filter(t=>sub?a.includes(t):selOk(t)&&!a.includes(t));
+  BOXPRE.forEach(t=>{const p=tagXZ(t);if(!p)return;const m=new THREE.Mesh(PRERING,sub?PRESUB:PREADD);m.rotation.x=-Math.PI/2;m.position.set(p[0],.05,p[1]);m.renderOrder=10;const e=new THREE.Mesh(PREEDGE,PREEDGEM);e.renderOrder=9.5;m.add(e);boxMarks.add(m)})}
 function pickAt(cx,cy){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),camera);
   for(const h of ray.intersectObjects(dyn.children,true)){let o=h.object;if(!o.userData.hit&&(!o.visible||o.type==='LineSegments'||(o.material&&o.material.transparent&&o.material.opacity<.5)))continue;
     while(o&&o.userData.sel===undefined)o=o.parent;if(o&&o.userData.sel)return o.userData.sel;if(o&&o.userData.sel==='')return ''}return ''}
@@ -796,7 +1177,7 @@ function build(){
   const inRoom=(x,z,m=.3)=>Math.abs(x)<=w/2-m&&z<=d/2-m&&z>=frontZ+.6;
   const seat=(x,z,rot)=>{if(!inRoom(x,z))return;const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;dyn.add(g);chair(g,0,0,0,cw,cd,chh,cm);seatN++};
   const cloth=M(0xf4f1ea,{roughness:1});
-  if(lay==='round'){const D=+S.seats.tableD||1.8,pitch=D+2*(cd+.35)+.9;
+  if(lay==='round'){const D=+S.seats.tableD||1.8,pitch=+S.seats.pitch>=D+.3?+S.seats.pitch:D+2*(cd+.35)+.9;   // 원탁 중심 간격(seats.pitch, m) — 0·빈칸이면 자동(2026-11-28 엘타워 배치도)
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=(c-(cols-1)/2)*pitch,z=z0+D/2+cd+.3+r*pitch;if(!inRoom(x,z,D/2+cd))continue;tableN++;
       const t=new THREE.Mesh(new THREE.CylinderGeometry(D/2,D/2+.04,.74,40),cloth);t.position.set(x,.37,z);t.castShadow=t.receiveShadow=true;dyn.add(t);
       for(let k=0;k<per;k++){const f=k/per*Math.PI*2+Math.PI/per,rr=D/2+cd/2+.12;seat(x+Math.sin(f)*rr,z+Math.cos(f)*rr,f)}}
@@ -823,6 +1204,18 @@ function build(){
     const g=new THREE.Group();g.position.set(it.x,floorY(it.x,frontZ+it.z),frontZ+it.z);g.rotation.y=-(it.rot||0)*Math.PI/180;dyn.add(g);
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)drawItem(g,c,(i-(nx-1)/2)*(w+gp),0,(j-(nz-1)/2)*(dd+gp));
     tl.push(`${c.name} <b>${nx*nz}개</b>${c.sure?'':' <span style="color:#ffb347">(치수 미확인)</span>'}`)});
+  {const B=G.bom=[],mm=v=>Math.round(v*1000).toLocaleString('en-US'),K=v=>(+v||0)*1000,ledA=r2(sw*scrH);   // 수량표(「비품 수량표」 단추)에 쓸 줄: [구분, 이름, 규격, 수량, 단위, {sub:분류, w·d·h:mm, area:㎡}]
+    [[S.tiers[0],a],[S.tiers[1],b]].forEach(([t,r])=>{if(r.n)B.push(['무대','덧마루',`${UNITS[S.unit][2]} · 높이 ${Math.round(r.h*1000)}mm`,r.n,'장',{w:K(UNITS[S.unit][0]),d:K(UNITS[S.unit][1]),h:K(r.h)}])});
+    if(cab)B.push(['LED','LED 캐비닛',(SK==='c55'?'500×500mm':'500×1000mm')+` · 화면 ${sw}×${scrH}m`,cabN,'장',{w:K(CW),h:K(UH),area:ledA}]);else if(cwid){const lf=ledFaceRow('LED 벽','wall','',sw,scrH);if(lf)B.push(lf)}else B.push(['LED','폴딩 LED',`1대 가로 1,280mm · 높이 ${scrH}m`,Math.max(0,Math.round(S.screen.n)),'대',{w:K(LEDW),h:K(scrH),area:ledA}]);
+    S.people.forEach(q=>{if(q.mode==='podw'||q.mode==='podn')B.push(['무대','포디움',q.mode==='podw'?'폭 900mm':'폭 600mm',1,'개',{w:q.mode==='podw'?900:600}]);if(q.mode==='table')B.push(['무대','발표 테이블',`${+q.tw||1800}×750mm`,1,'개',{w:+q.tw||1800,d:750}])});
+    B.push(['객석','객석 의자 · '+(sc?sc.name:'기본'),sc?dims(sc):'',seatN,'개',sc?{sub:sc.cat,w:sc.w,d:sc.d,h:sc.h}:{}]);if(tableN)B.push(['객석',lay==='round'?'객석 원탁':'객석 책상',lay==='round'?`지름 ${mm(+S.seats.tableD||1.8)}mm`:'1,800×450mm',tableN,'개',lay==='round'?{w:K(+S.seats.tableD||1.8),d:K(+S.seats.tableD||1.8)}:{w:1800,d:450}]);
+    S.items.forEach(it=>{const c=CAT[it.id];if(c&&c.ok)B.push(['비품',c.name,dims(c)+(c.sure?'':' (치수 미확인)'),Math.max(1,Math.round(it.nx)||1)*Math.max(1,Math.round(it.nz)||1),'개',{sub:c.cat||'',w:c.w,d:c.d,h:c.h}])});
+    S.cams.forEach(c=>B.push(['카메라',(BODIES[c.body]||BODIES.g2_4k).n,lensR(c)[2].n+(c.ext?' ×2':''),1,'대']));
+    S.lights.forEach(l=>B.push(['조명',LIGHTS[l.type].n,'',1,'대']));
+    S.rigs.forEach(r=>{if(r.kind==='frame'){const f=frDim(r);B.push(['구조물','LED 뒤 구조물 · '+((FR[r.sys]||FR.layher).n),`가로 ${f.W}m × 깊이 ${f.D}m × 높이 ${f.Hh}m`,1,'식',{w:K(f.W),d:K(f.D),h:K(f.Hh)}])}else B.push(['구조물',(RIGS[r.kind]||{n:'구조물'}).n,`길이 ${+r.len||0}m · 높이 ${+r.h||0}m`,1,'개',{w:K(r.len),h:K(r.h)}])});
+    S.consoles.forEach(c=>B.push(['콘솔',(c.team||'')+' 콘솔 테이블',`폭 ${+c.w||1800}mm`,Math.max(1,Math.min(4,Math.round(+c.n||1))),'개',{w:+c.w||1800}]));
+    if(S.boards.length)B.push(['전기','배전반','',S.boards.length,'개']);
+    S.lines.forEach(l=>B.push(['전기·동선',LINES[l.kind].n,(COVERS.find(v=>v[0]===l.cover)||COVERS[0])[1],r1(lineLen(l)),'m']))}
   tl.push(`카메라 <b>${S.cams.length}대</b>`,(cab?`LED 캐비닛 <b>${cabN}장</b> (${sw} × ${scrH}m)`:cwid?`LED 벽 <b>${sw} × ${scrH}m</b>`:`폴딩 LED <b>${Math.max(0,Math.round(S.screen.n))}대</b>`));
   S.rigs.forEach(r=>{if(r.kind==='frame'&&r.stuck)stickFrame(r)});   // LED나 무대를 옮기면 붙어 있던 구조물도 따라간다
   // 구조물(바턴·트러스·레이어 타워)
@@ -862,20 +1255,28 @@ function build(){
       const sg=new THREE.Group();sg.position.set(x,0,-.25);sg.rotation.y=Math.PI;g.add(sg);chair(sg,0,0,0,.46,.46,.9,chairMat('접이식'));personSit(x,0,-.2,mat.dark,g)}
     hitBox(g,n*(tw+.05),1.3,1.6,0,.65,.2);label(`${c.team||'콘솔'}${/콘솔|테이블/.test(c.team||'')?'':' 콘솔'} · ${(+c.w||1800)}${n>1?'×'+n:''}`,c.x,1.9,frontZ+c.z,.7,col)});
   if(S.consoles.length)tl.push(`콘솔 테이블 <b>${S.consoles.reduce((t,c)=>t+Math.max(1,Math.min(4,Math.round(+c.n||1))),0)}개</b> — ${S.consoles.map(c=>`${c.team} ${(+c.w||1800)}×750${Math.round(+c.n||1)>1?' '+Math.round(c.n)+'개':''}`).join(' · ')}`);
+  (S.beams||[]).forEach((bm,i)=>{const bw=Math.max(.5,+bm.w||6),bh=Math.max(.5,+bm.h||5),by=Math.max(0,+bm.y||0),g=new THREE.Group();g.position.set(+bm.x||0,0,frontZ+(+bm.z||0));g.rotation.y=-(+bm.rot||0)*Math.PI/180;dyn.add(g);
+    const c=document.createElement('canvas');c.width=768;c.height=Math.round(768*bh/bw);const x2=c.getContext('2d');const gr=x2.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,'#1b2a4a');gr.addColorStop(1,'#0b1226');x2.fillStyle=gr;x2.fillRect(0,0,c.width,c.height);
+    x2.strokeStyle='#7fd0ff';x2.lineWidth=10;x2.strokeRect(5,5,c.width-10,c.height-10);x2.fillStyle='#ffffff';x2.textAlign='center';x2.textBaseline='middle';x2.font='700 '+Math.round(c.width/7)+'px Pretendard,sans-serif';x2.fillText(bm.text||'빔 스크린',c.width/2,c.height/2);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),toneMapped:false}));f.position.set(0,by+bh/2,.03);g.add(f);
+    box(bw+.16,bh+.16,.04,mat.dark,0,by+bh/2,0,g,false);const top=Math.max(by+bh+.2,(+S.venue.h||8)-.05);box(bw+.3,.12,.12,mat.dark,0,by+bh+.1,0,g,false);for(const sx of[-1,1])box(.03,Math.max(.01,top-by-bh-.1),.03,mat.dark,sx*bw/2,(top+by+bh+.1)/2,0,g,false);
+    const pj=Math.min(top-.3,by+bh+1.5);box(.55,.3,.5,M(0xe6e6e6),0,pj,Math.min(9,bw*1.4),g,false);box(.03,Math.max(.01,top-pj),.03,mat.dark,0,(top+pj)/2,Math.min(9,bw*1.4),g,false);
+    const wp=new THREE.Vector3(0,by+bh+.9,0).applyMatrix4(new THREE.Matrix4().makeRotationY(g.rotation.y)).add(g.position);label(`빔 ${i+1} · ${bm.text||'빔 스크린'}`,wp.x,wp.y,wp.z,.6,'#7fd0ff')});
+  if((S.beams||[]).length)tl.push(`빔 스크린 <b>${S.beams.length}대</b> — ${S.beams.map(b=>esc(b.text||'빔')).join(' · ')}`);
   const segBox=(p,q,wd,ht,mt,y)=>{const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);if(L<.01)return;const o=box(L,ht,wd,mt,(p[0]+q[0])/2,y,frontZ+(p[1]+q[1])/2,dyn,false);o.rotation.y=-Math.atan2(dz,dx)};
-  S.lines.forEach((l,i)=>{const lc=LINES[l.kind],cm=new THREE.MeshBasicMaterial({color:lc.c,toneMapped:false,transparent:l.kind==='path',opacity:l.kind==='path'?.6:1});
+  S.lines.forEach((l,i)=>{const lc=LINES[l.kind],cm=new THREE.MeshBasicMaterial({color:lc.c,toneMapped:false,transparent:RT(l.kind),opacity:RT(l.kind)?.6:1});
     tagTo('line:'+i);l.pts.forEach((p,k)=>{if(!k)return;const a=l.pts[k-1];
-      if(l.kind==='path')segBox(a,p,1.2,.012,cm,.012);else{segBox(a,p,.07,.035,cm,.02);if(l.cover==='mat')segBox(a,p,.9,.02,M(0x1c1d21,{roughness:1}),.045);if(l.cover==='jacket')segBox(a,p,.5,.07,M(0xf2c200,{roughness:.6}),.06)}
-      const dx=p[0]-a[0],dz=p[1]-a[1],hb=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx,dz),.3,l.kind==='path'?1.2:.6),HITM);hb.position.set((a[0]+p[0])/2,.15,frontZ+(a[1]+p[1])/2);hb.rotation.y=-Math.atan2(dz,dx);hb.userData.hit=true;dyn.add(hb)});
+      if(RT(l.kind))segBox(a,p,1.2,.012,cm,.012);else{segBox(a,p,.07,.035,cm,.02);if(l.cover==='mat')segBox(a,p,.9,.02,M(0x1c1d21,{roughness:1}),.045);if(l.cover==='jacket')segBox(a,p,.5,.07,M(0xf2c200,{roughness:.6}),.06)}
+      const dx=p[0]-a[0],dz=p[1]-a[1],hb=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx,dz),.3,RT(l.kind)?1.2:.6),HITM);hb.position.set((a[0]+p[0])/2,.15,frontZ+(a[1]+p[1])/2);hb.rotation.y=-Math.atan2(dz,dx);hb.userData.hit=true;dyn.add(hb)});
     l.pts.forEach((p,k)=>{tagTo('lpt:'+i+':'+k);const h0=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),new THREE.MeshBasicMaterial({color:lc.c,toneMapped:false}));h0.position.set(p[0],.13,frontZ+p[1]);helpers.add(h0);hitBox(helpers,.5,.5,.5,p[0],.25,frontZ+p[1])});
     tagTo('line:'+i);const m=l.pts[Math.floor((l.pts.length-1)/2)],m2=l.pts[Math.floor((l.pts.length-1)/2)+1]||m;label(`${lc.n} ${i+1} · ${r1(lineLen(l))}m`,(m[0]+m2[0])/2,.7,frontZ+(m[1]+m2[1])/2,.45,lc.c)});
   tagTo('');
   // 케이블이 입장 동선을 가로지르는 곳
   const paths=S.lines.filter(l=>l.kind==='path');
-  S.lines.forEach((l,i)=>{if(l.kind==='path')return;let hit=0;l.pts.forEach((p,k)=>{if(!k)return;paths.forEach(pl=>pl.pts.forEach((q,j)=>{if(!j)return;const x=segX(l.pts[k-1],p,pl.pts[j-1],q);if(!x)return;hit++;
+  S.lines.forEach((l,i)=>{if(RT(l.kind))return;let hit=0;l.pts.forEach((p,k)=>{if(!k)return;paths.forEach(pl=>pl.pts.forEach((q,j)=>{if(!j)return;const x=segX(l.pts[k-1],p,pl.pts[j-1],q);if(!x)return;hit++;
       const done=l.cover&&l.cover!=='none';label(done?'✓ 마감됨':'! 마감 필요',x[0],1.5,frontZ+x[1],.5,done?'#5ff0c0':'#ff6b6b')}))});
     if(hit){const cv=(COVERS.find(c=>c[0]===l.cover)||[])[1];note(l.cover&&l.cover!=='none'?'ok':'stop',`${LINES[l.kind].n} ${i+1}: 입장 동선을 ${hit}곳에서 가로지릅니다 — `+(l.cover&&l.cover!=='none'?`${cv}으로 마감하는 것으로 표시됨.`:'고무판이나 옐로우 자켓으로 마감해야 합니다.'))}});
-  if(S.lines.some(l=>l.kind!=='path')&&!paths.length)note('info','입장 동선을 그려 두면 케이블이 동선을 가로지르는 곳을 자동으로 찾아 줍니다.');
+  if(S.lines.some(l=>!RT(l.kind))&&!paths.length)note('info','입장 동선을 그려 두면 케이블이 동선을 가로지르는 곳을 자동으로 찾아 줍니다.');
   // 전기
   {const ledW=cab?cabN*(SK==='c55'?150:300):0,ltW=S.lights.reduce((t,l)=>t+LP[l.type],0),tot=ledW+ltW;
     if(tot){note(S.boards.length?'info':'warn',`필요 전력 약 <b>${r1(tot/1000)}kW</b> (조명 ${r1(ltW/1000)}kW${ledW?` + LED 캐비닛 ${r1(ledW/1000)}kW`:''}) — 단상 220V면 약 ${Math.round(tot/220)}A, 삼상 380V면 약 ${Math.round(tot/(1.732*380))}A. 여유 20~30%를 두고 배전반 용량과 간선 굵기를 확인하세요.`+(S.boards.length?'':' <b>배전반 위치가 아직 없습니다.</b>'));
@@ -919,7 +1320,7 @@ function build(){
   {const IC={ok:['✓','#D4F53C'],info:['·','#9fd0ff'],warn:['!','#ffb347'],stop:['✕','#ff6b6b']},ord={stop:0,warn:1,info:2,ok:3},e=$('#safety');
     if(e)e.innerHTML=notes.length?notes.sort((x,y)=>ord[x[0]]-ord[y[0]]).map(([lv,t])=>`<div style="display:flex;gap:8px;margin-bottom:6px"><b style="color:${IC[lv][1]};flex:none;width:12px">${IC[lv][0]}</b><span>${t}</span></div>`).join(''):'점검할 구조물·전기·동선이 아직 없습니다.';
     const nb=notes.filter(n=>n[0]==='stop').length,nw=notes.filter(n=>n[0]==='warn').length,ch=$('#warnchip');if(ch){ch.style.display=nb||nw?'block':'none';ch.textContent=(nb?`✕ 꼭 고칠 것 ${nb}`:'')+(nb&&nw?' · ':'')+(nw?`! 확인할 것 ${nw}`:'');ch.style.background=nb?'#ff6b6b':'#ffb347'}}
-  $('#tally').innerHTML=tl.join('<br>');
+  $('#tally').innerHTML=tl.join('<br>');if(!VIEW)bomHeadShow();
   // 카메라
   S.cams.forEach((c,i)=>{tagTo('cam:'+i);
     const pos=camPos(c),aim=camAim(c),g=new THREE.Group();g.position.copy(pos);g.lookAt(aim);helpers.add(g);
@@ -950,10 +1351,13 @@ function build(){
     label(c.name,c.x,base+c.h+.7,frontZ+c.dist,.45,camCol(c,i));
   });
   tagTo('');
-  if(!VIEW)try{localStorage.setItem('stage3d-current',JSON.stringify({name:sceneName,s:serialize()}))}catch(e){}
+  selMark();histNote();
+  keepCur();
   applyView();
 }
 function applyView(){
+  // 화면을 돌리거나 밀던 여운(부드럽게 멈춤)을 여기서 끝낸다 — 안 그러면 보기 단추를 누른 뒤에도 남은 여운이 새 화면을 더 돌린다(「위에서」가 비스듬해짐, t356)
+  if(controls.enableDamping){controls.enableDamping=false;controls.update();controls.enableDamping=true}
   const {w,d,h}=S.venue,inside=view==='seat'||view.startsWith('cam');
   roof.visible=inside;helpers.visible=!inside&&view!=='stage';controls.enabled=!inside;
   const asp=el.clientWidth/el.clientHeight;
@@ -969,41 +1373,72 @@ function applyView(){
 }
 function resize(){const W=el.clientWidth,H=el.clientHeight;renderer.setSize(W,H);camera.aspect=W/H;applyView()}
 addEventListener('resize',resize);
+// 위쪽 단추 줄이 좁은 화면(태블릿·휴대폰)에서 여러 줄이 되면 그 높이(--barh)만큼 아래 것들(선택 표시·항목 목록)을 내린다 — 한 줄(PC)일 때는 예전 자리 그대로
+if(window.ResizeObserver)new ResizeObserver(()=>{const b=$('#bar');if(b&&b.offsetHeight)$('#main').style.setProperty('--barh',b.offsetHeight+'px')}).observe($('#bar'));
 // 마우스: 살짝 누르면 고르기, 카메라 화면에서 끌면 방향 돌리기, 휠은 줌
-{const cv=renderer.domElement;let dn=null;
-  cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,moved:false};if(VIEW)return;if(view.startsWith('cam'))return cv.setPointerCapture(e.pointerId);
-    if(view==='seat'||armed)return;const t=pickAt(e.clientX,e.clientY);if(/^(cam|item|light|rig|board|line|lpt|con|ppl):/.test(t)){dn.drag=t;dn.py=tagY(t);const h0=floorHit(e.clientX,e.clientY,dn.py),p0=tagXZ(t);dn.off=h0&&p0?{x:p0[0]-h0.x,z:p0[1]-h0.z}:{x:0,z:0};controls.enabled=false;cv.setPointerCapture(e.pointerId)}});
+{const cv=renderer.domElement;let dn=null;cv.style.touchAction='none';
+  const sb=document.createElement('div');sb.id='selbox';document.body.appendChild(sb);   // Shift+끌기(태블릿은 「더 고르기」 켠 채 끌기)로 그리는 라임 점선 네모(t298)
+  const boxEnd=d=>{sb.style.display='none';boxPre(null);controls.enabled=d.ce};
+  cv.addEventListener('pointercancel',()=>{const d=dn;dn=null;hHold=false;if(d&&d.box)boxEnd(d)});
+  cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,moved:false};hHold=false;if(VIEW)return;if(view.startsWith('cam'))return cv.setPointerCapture(e.pointerId);
+    if(view==='seat'||armed)return;const t=pickAt(e.clientX,e.clientY);if(/^(cam|item|light|rig|board|line|lpt|con|ppl):/.test(t)){dn.drag=t;dn.py=tagY(t);const h0=floorHit(e.clientX,e.clientY,dn.py),p0=tagXZ(t);dn.off=h0&&p0?{x:p0[0]-h0.x,z:p0[1]-h0.z}:{x:0,z:0};dn.more=e.shiftKey||e.metaKey||e.ctrlKey||SELADD;if(SELS.length>1&&selAll().includes(selNorm(t))&&h0)dn.grp={h:h0,a:selAll().map(q=>[q,tagXZ(q)])};   // 여러 개 고른 것 중 하나를 끌면 같이 옮긴다(t278)
+      controls.enabled=false;hHold=true;cv.setPointerCapture(e.pointerId)}
+    else if((e.shiftKey||e.altKey||SELADD||SELSUB)&&!e.button){dn.box=true;dn.sub=e.altKey||(SELSUB&&!e.shiftKey);dn.ce=controls.enabled;controls.enabled=false;cv.setPointerCapture(e.pointerId)}});   // 빈 곳(옮길 수 있는 것이 아닌 곳)에서 Shift 또는 「더 고르기」 → 화면 돌리기 대신 네모 고르기
   cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.abs(dx)+Math.abs(dy)>4)dn.moved=true;
-    if(dn.drag){if(!dn.moved)return;const hp=floorHit(e.clientX,e.clientY,dn.py);if(hp){moveTag(dn.drag,{x:hp.x+dn.off.x,z:hp.z+dn.off.z});dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})}return}
+    if(dn.box){if(Math.hypot(dx,dy)>=8)dn.boxed=true;if(dn.boxed){sb.className=dn.sub?'sub':'';boxPre(boxTags(dn.x,dn.y,e.clientX,e.clientY),dn.sub);sb.style.display='block';sb.style.left=Math.min(dn.x,e.clientX)+'px';sb.style.top=Math.min(dn.y,e.clientY)+'px';sb.style.width=Math.abs(dx)+'px';sb.style.height=Math.abs(dy)+'px'}return}
+    if(dn.drag){if(!dn.moved)return;const hp=floorHit(e.clientX,e.clientY,dn.py);if(hp){if(dn.grp)dn.grp.a.forEach(q=>q[1]&&moveTag(q[0],{x:q[1][0]+hp.x-dn.grp.h.x,z:q[1][1]+hp.z-dn.grp.h.z}));else moveTag(dn.drag,{x:hp.x+dn.off.x,z:hp.z+dn.off.z});dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})}return}
     if(!dn.moved||VIEW||!view.startsWith('cam'))return;const i=+view.slice(3),c=S.cams[i];if(!c)return;
     const perPx=camFov(c)/$('#frame').clientWidth;c.pan=Math.round(((+c.pan||0)-dx*perPx)*10)/10;c.tilt=Math.round(((+c.tilt||0)+dy*perPx)*10)/10;dn.x=e.clientX;dn.y=e.clientY;dn.turned=true;
     const a=document.querySelector(`[data-p="cams.${i}.pan"]`),b=document.querySelector(`[data-p="cams.${i}.tilt"]`);if(a)a.value=c.pan;if(b)b.value=c.tilt;applyView()});
-  cv.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d)return;if(d.turned)return build();
-    if(d.drag){controls.enabled=true;if(d.dragged){if(d.drag.startsWith('light:'))snapLight(S.lights[+d.drag.slice(6)]);panel();build()}return selectTag(d.drag)}
+  cv.addEventListener('pointerup',e=>{const d=dn;dn=null;hHold=false;if(!d)return;if(d.turned)return build();
+    if(d.box){boxEnd(d);if(d.boxed&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>=8){(d.sub?selUnbox:selBox)(boxTags(d.x,d.y,e.clientX,e.clientY));return}d.moved=false}   // 8px 미만으로 끈 것은 클릭으로 본다
+    if(d.drag){controls.enabled=true;if(d.dragged){(d.grp?d.grp.a.map(q=>q[0]):[d.drag]).forEach(q=>{if(q.startsWith('light:'))snapLight(S.lights[+q.slice(6)])});panel();build();if(d.grp)return selShow()}return d.more&&!d.dragged?selToggle(d.drag):selectTag(d.drag)}
     if(armed&&!d.moved){const hp=floorHit(e.clientX,e.clientY);const sp=armed;armed='';document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(hp)addNew(sp,hp);return}
-    if(!d.moved&&!view.startsWith('cam')&&view!=='seat')selectTag(pickAt(e.clientX,e.clientY))});
+    if(!d.moved&&!view.startsWith('cam')&&view!=='seat'){const t=pickAt(e.clientX,e.clientY);if(t&&!VIEW&&selTag&&(e.shiftKey||e.metaKey||e.ctrlKey||SELADD))return;selectTag(t)}});   // 더 고르는 중에 무대·객석을 눌러도 고른 것은 그대로, 빈 곳은 모두 풀기
   cv.addEventListener('wheel',e=>{if(VIEW||!view.startsWith('cam'))return;e.preventDefault();const i=+view.slice(3),c=S.cams[i];if(!c)return;
     c.f=camF(c)*Math.exp(-e.deltaY*.0015);c.f=camF(c);c.shot='';const z=document.querySelector(`[data-zoom="${i}"]`);if(z)z.value=zoomPos(c);
     document.querySelectorAll(`[data-shot^="${i},"]`).forEach(b=>b.classList.remove('on'));applyView();clearTimeout(cv._wt);cv._wt=setTimeout(build,250)},{passive:false});}
 (async()=>{
   if(VIEW){document.body.classList.add('viewer');scenes=null;
-    try{const o=location.hash.startsWith('#s=')?await openSealed(location.hash.slice(3)):await unpackScene(location.hash.slice(3));restore(o.s);sceneName=o.n||''}catch(e){document.body.insertAdjacentHTML('beforeend',`<div id="sharebox"><div class="in" style="max-width:480px"><h1>링크를 열지 못했습니다</h1><div class="sub">${e===404?'방금 만든 링크라면 1분쯤 뒤에 다시 열어 주세요.':'주소가 중간에 잘렸을 수 있습니다. 보낸 분에게 링크를 다시 받아 주세요.'}</div></div></div>`)}
+    try{const o=checkX(location.hash.startsWith('#s=')?await openSealed(location.hash.slice(3)):await unpackScene(location.hash.slice(3)));restore(o.s);sceneName=cleanIn(String(o.n||''))}catch(e){document.body.insertAdjacentHTML('beforeend',`<div id="sharebox"><div class="in" style="max-width:480px"><h1>링크를 열지 못했습니다</h1><div class="sub">${openFail(e)}</div></div></div>`)}
     $('#vtitle').innerHTML=`<b>${esc(sceneName||S.venue.name||'행사장 시안')}</b>${whenTxt()?`<br><span style="color:var(--lime)">${esc(whenTxt())}</span>`:''}${S.venue.name&&sceneName?`<br><span style="color:var(--dim)">${esc(S.venue.name)}</span>`:''}<br><span style="color:var(--dim)">위 버튼으로 카메라별 화면을 볼 수 있습니다 · 끌어서 돌려 보기</span>`;
     panel();build();resize();return}
   if(window.PLACE_PUBLIC){   // 인터넷에 올린 묶음: 공유 링크 없이 열면 편집 화면 대신 안내만
     document.body.classList.add('viewer');$('#vtitle').style.display='none';
     document.body.insertAdjacentHTML('beforeend','<div id="sharebox"><div class="in" style="max-width:480px;margin-top:18vh"><h1><span style="color:var(--lime)">W</span> PLACE</h1><div class="sub">행사장 3D 시안을 보는 페이지입니다. 받으신 공유 링크로 열어 주세요.</div></div></div>');return}
-  try{const c=JSON.parse(localStorage.getItem('stage3d-current')||'null');if(c&&c.s){restore(c.s);sceneName=c.name||''}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('stage3d-current')||'null');if(c&&c.s){restore(c.s);sceneName=c.name||'';sceneId=typeof c.id==='string'?c.id:''}}catch(e){}
   renderPalette();if(innerWidth>1000)$('#palette').classList.add('open');loadMe();
   panel();build();resize();refreshScenes();loadVenues();
 })();
 addEventListener('hashchange',()=>location.reload());
 // 고른 물체를 방향키로 조금씩: 기본 10cm, Shift 50cm, Alt(⌥) 1cm. 위쪽 키 = 무대 쪽
+addEventListener('input',e=>{if(e.target&&e.target.id==='aligngap')ALIGN_GAP=e.target.value;if(e.target&&e.target.id==='alignwd')ALIGN_WD=e.target.value});   // 간격 칸(t290): 적은 값은 선택 표시를 다시 그려도 남기고, Enter 면 마지막에 누른 방향으로 놓는다
+addEventListener('keydown',e=>{const tg=e.target;if(VIEW||!tg||(tg.id!=='aligngap'&&tg.id!=='alignwd')||e.key!=='Enter'||e.isComposing||e.keyCode===229)return;e.preventDefault();if(tg.id==='alignwd')alignWall(tg.value);else alignGap(tg.value,ALIGN_GAX)});   // 놓은 뒤에는 칸에서 커서를 뗀다 — 바로 ⌘Z 가 배치 되돌리기로 가게
 addEventListener('keydown',e=>{if(VIEW||!selTag||!MOVABLE.test(selTag))return;const tg=e.target;if(tg&&/INPUT|SELECT|TEXTAREA/.test(tg.tagName))return;
   const st=e.shiftKey?.5:e.altKey?.01:.1,dv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!dv)return;e.preventDefault();
-  const p0=tagXZ(selTag);if(!p0)return;const keep=selTag,was=selTag.startsWith('rig:')?S.rigs[+selTag.slice(4)].z:null;moveTag(selTag,{x:p0[0]+dv[0],z:p0[1]+dv[1]},r2);
-  if(selTag.startsWith('rig:')){const r=S.rigs[+selTag.slice(4)];if(r.kind==='frame'&&r.stuck&&dv[1]&&r.z===was){r.z=r2(was+(dv[1]>0?frDim(r).D+.7:-.9));stickFrame(r)}}   // 붙어 있는 구조물은 같은 방향으로 계속 누르면 떼어진다
-  if(selTag.startsWith('light:'))snapLight(S.lights[+selTag.slice(6)]);panel();build();const el2=document.querySelector(`[data-sec="${keep}"]`);if(el2)el2.classList.add('pick')});
+  const all=selAll();if(!all.length)return;all.forEach(t=>{const p0=tagXZ(t);if(!p0)return;const was=t.startsWith('rig:')?S.rigs[+t.slice(4)].z:null;moveTag(t,{x:p0[0]+dv[0],z:p0[1]+dv[1]},r2);
+    if(t.startsWith('rig:')){const r=S.rigs[+t.slice(4)];if(r.kind==='frame'&&r.stuck&&dv[1]&&r.z===was){r.z=r2(was+(dv[1]>0?frDim(r).D+.7:-.9));stickFrame(r)}}   // 붙어 있는 구조물은 같은 방향으로 계속 누르면 떼어진다
+    if(t.startsWith('light:'))snapLight(S.lights[+t.slice(6)])});
+  panel();build();all.forEach(t=>{const el2=document.querySelector(`[data-sec="${t}"]`);if(el2)el2.classList.add('pick')})});   // 여러 개 골랐으면 모두 같이(t278) — build() 한 번이라 되돌리기 한 단계
+// 고른 것 복제(⌘D·Ctrl+D·선택 표시의 「복제」 단추) · 지우기(Delete·Backspace) — t258, 여러 개 고른 것 모두에 t278. 둘 다 끝에 build() 한 번이라 되돌리기 한 단계·자동 저장·수량표에 바로 들어간다
+const SEL_LIST={cam:'cams',item:'items',light:'lights',rig:'rigs',board:'boards',line:'lines',con:'consoles',ppl:'people'};
+function dupSel(){if(VIEW)return false;const all=selAll();if(!all.length)return false;
+  const lim=S.venue.w/2-.3,ps=all.map(t=>tagXZ(t)),xs=ps.filter(p=>p).map(p=>p[0]),dx=xs.every(x=>x+.5<=lim)||xs.some(x=>x-.5<-lim)?.5:-.5;   // 0.5m 오른쪽, 벽 밖으로 나가면 왼쪽(안쪽)으로 — 여러 개면 모두 같은 쪽
+  const made=all.map((t,q)=>{const k=t.split(':')[0],arr=S[SEL_LIST[k]];arr.push(JSON.parse(JSON.stringify(arr[+t.split(':')[1]])));const n=arr.length-1,tag=k+':'+n;
+    if(k==='cam')arr[n].name='CAM '+(n+1);   // 카메라 이름은 늘 순서 번호 — 맨 뒤에 놓으니 겹치지 않는다
+    if(ps[q]){moveTag(tag,{x:ps[q][0]+dx,z:ps[q][1]},r2);if(k==='light')snapLight(arr[n])}return tag});
+  const add=SELADD;panel();build();selectTag(made[made.length-1]);if(made.length>1)SELS=made;SELADD=add;selShow();say((made.length>1?made.length+'개를 ':'')+'복제했습니다 — ⌘Z 로 되돌리기');return true}
+function delSel(){if(VIEW)return false;const all=selAll();if(!all.length)return false;
+  all.slice().sort((a,b)=>+b.split(':')[1]-+a.split(':')[1]).forEach(t=>{const k=t.split(':')[0],i=+t.split(':')[1];S[SEL_LIST[k]].splice(i,1);   // 뒤 번호부터 — 앞 번호가 밀리지 않게
+    if(k==='cam'){S.cams.forEach((c,j)=>c.name='CAM '+(j+1));if(view.startsWith('cam')){view='3d';bar();applyView()}}
+    if(k==='rig')S.lights.forEach(l=>{if(l.rig===i)l.rig=-1;else if(l.rig>i)l.rig--});
+    if(k==='ppl')S.cams.forEach(c=>{if(+c.who===i)c.who=-1;else if(+c.who>i)c.who--})});
+  selectTag('');panel();build();say((all.length>1?all.length+'개를 ':'')+'지웠습니다 — ⌘Z 로 되돌리기');return true}
+addEventListener('keydown',e=>{if(VIEW||e.isComposing||e.keyCode===229)return;const tg=e.target;if(tg&&(/INPUT|SELECT|TEXTAREA/.test(tg.tagName)||tg.isContentEditable))return;
+  const k=(e.key||'').toLowerCase();
+  if(k==='d'&&(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)dupSel();return}   // 브라우저 즐겨찾기(⌘D)는 편집 화면에서 막는다
+  if((k==='delete'||k==='backspace')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&selTag&&MOVABLE.test(selTag)){e.preventDefault();delSel();return}
+  if(k==='escape'&&selTag&&!document.querySelector('#sharebox')){selectTag('')}});   // Esc: 고른 것 모두 풀기(t278)
 // 조명·구조물 목록에서 끌어다 놓기 (한 번 누르면 '놓을 준비', 그다음 화면을 누르면 놓임)
 {let nd=null;
   document.addEventListener('pointerdown',e=>{const it=e.target.closest&&e.target.closest('.pi');if(!it||!it.dataset.new)return;e.preventDefault();nd={spec:it.dataset.new,el:it,x:e.clientX,y:e.clientY,ghost:null}});
@@ -1011,7 +1446,7 @@ addEventListener('keydown',e=>{if(VIEW||!selTag||!MOVABLE.test(selTag))return;co
     if(nd.ghost){nd.ghost.style.left=e.clientX+'px';nd.ghost.style.top=e.clientY+'px'}});
   document.addEventListener('pointerup',e=>{const d=nd;nd=null;if(!d)return;if(d.ghost){d.ghost.remove();const hp=floorHit(e.clientX,e.clientY);if(hp&&!view.startsWith('cam')&&view!=='seat')addNew(d.spec,hp);return}
     document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(armed===d.spec){armed='';return}armed=d.spec;d.el.classList.add('armed')});}
-(function loop(){requestAnimationFrame(loop);if(controls.enabled)controls.update();renderer.render(scene,camera)})();
+(function loop(){requestAnimationFrame(loop);if(controls.enabled)controls.update();renderer.render(scene,camera);if(MVS.length)mvPlace()})();
 </script>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <style>
@@ -1038,6 +1473,10 @@ if (!document.body.classList.contains('viewer')) fetch('/api/portal-shell').then
   };
   document.head.append(js);
 }).catch(() => {});
+</script>
+<script>
+// 글꼴(사내 파일 vendor/fonts)이 3D 화면보다 늦게 오면 이름표·현수막 글자가 기본 글꼴로 그려진 채 남는다 — 다 받았을 때 한 번 다시 그린다
+if(document.fonts&&document.fonts.addEventListener){let ft=0;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(ft);ft=setTimeout(()=>{try{if(typeof build==='function')build()}catch(e){}},200)})}
 </script>
 </body>
 </html>

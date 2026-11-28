@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>W플레이스 미디어월 · W PLACE MEDIA</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
   :root{--bg:#0B0D1E;--card:#14172E;--line:#262A4A;--lime:#D4F53C;--pink:#ff5fa2;--text:#E9EBF5;--dim:#8D92B5}
   *{box-sizing:border-box}
@@ -35,9 +34,20 @@
   #main{position:relative;min-width:0;overflow:hidden}
   #bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
   #bar .sp{flex:1}
+  #alignmv{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#alignmv i{position:absolute;transform:translate(-50%,-170%);font-style:normal;white-space:nowrap;background:#0B0D1E;color:#D4F53C;border:1px solid #D4F53C;font-size:11.5px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:999px}body.viewer #alignmv{display:none!important}   /* 줄 맞추기 미리 보기 — 물체마다 움직일 거리(t336) */
   #view{position:absolute;inset:0}
   canvas{display:block}
-  #chip{display:none;position:absolute;left:12px;top:56px;z-index:2;background:var(--lime);color:#0B0D1E;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+  #chip{display:none;position:absolute;left:12px;top:calc(var(--barh,32px) + 24px);z-index:2;background:var(--lime);color:#0B0D1E;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+  #chip button{margin-left:4px;padding:2px 9px;border:0;border-radius:999px;background:#0B0D1E;color:var(--lime);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}body.viewer #chip{display:none!important}
+  /* 손가락으로 누르는 「복제」「지우기」(t273) — 태블릿·휴대폰 폭이거나 손가락 화면이면 단추를 44px 이상으로 키우고 키보드 안내는 숨긴다 */
+  #chip .selacts{white-space:nowrap}#chip button.on{background:#fff;color:#0B0D1E;box-shadow:inset 0 0 0 2px #0B0D1E}
+  /* 줄 맞추기 메뉴(t310 — 도면 화면 #selchip .selalign 과 같은 모양) */
+  #chip.open{border-radius:16px;padding:6px 12px}#chip .selalign{margin:5px 0 2px;font-size:12px;line-height:26px}#chip .selalign div{white-space:nowrap}#chip .selalign b{display:inline-block;min-width:30px}#chip .selalign .selside{opacity:.75;font-size:11.5px;line-height:18px}#chip .selalign input{width:56px;margin-left:4px;padding:2px 6px;border:0;border-radius:8px;background:#0B0D1E;color:#fff;font:inherit;font-size:12px;text-align:right}#chip .selalign i{font-style:normal;margin-left:3px}#chip .selalign button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#chip .selnote{position:absolute;left:0;top:100%;margin-top:5px;max-width:100%;box-sizing:border-box;padding:4px 12px;border-radius:12px;background:#0B0D1E;color:var(--lime);box-shadow:0 0 0 1.5px var(--lime);font-size:12px;line-height:18px;white-space:normal;pointer-events:none}#chip .selnote:empty{display:none}   /* 미리 보기 숫자 한 줄(t330) — 선택 표시 바로 아래에 띄운다(자리를 안 밀고, 눌러도 뒤의 것이 눌림) */
+  #selbox{display:none;position:fixed;z-index:5;border:2px dashed var(--lime);background:rgba(212,245,60,.1);border-radius:2px;pointer-events:none}#selbox.sub{border-color:#FF6FB5;background:rgba(255,111,181,.12)}   /* 네모로 여러 면 고르기·빼기(t304) */
+  @media(max-width:1100px),(pointer:coarse){#chip{max-width:calc(100% - 24px);padding:6px 8px 6px 14px;border-radius:16px}#chip .selkeys{display:none}
+    #chip .selacts{display:inline-block;margin-left:6px;white-space:normal}#chip button{min-width:64px;min-height:44px;padding:0 16px;margin:2px 0 2px 6px;font-size:14px;vertical-align:middle;touch-action:manipulation}
+    #chip .selalign{font-size:13px;max-width:100%;overflow-x:auto}#chip .selalign button{min-width:44px;padding:0 10px;margin-left:4px}#chip .selalign input{width:72px;min-height:44px;font-size:16px;vertical-align:middle;box-sizing:border-box}}
+  #histbar{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;gap:6px}#histbar button:disabled{opacity:.35;cursor:default}body.viewer #histbar{display:none!important}
   #vtitle{display:none;position:absolute;left:12px;bottom:46px;z-index:2;background:rgba(11,13,30,.82);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;max-width:70%;line-height:1.55}
   #brand{display:none;position:fixed;left:0;right:0;bottom:0;height:34px;align-items:center;justify-content:center;gap:8px;background:#0B0D1E;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);z-index:5}
   #brand b{font-family:Unbounded,sans-serif;color:var(--text)}#brand b i{color:var(--lime);font-style:normal}
@@ -46,24 +56,35 @@
   #box{position:fixed;inset:0;background:rgba(5,6,15,.82);z-index:20;padding:20px;overflow:auto}
   #box .in{max-width:620px;margin:8vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
   #box .top{display:flex;justify-content:space-between;align-items:center}
-  @media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:55% 45%}#main{order:-1}#panel{border-right:0;border-top:1px solid var(--line)}}
+  @media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:55% 45%}#main{order:-1}#panel{border-right:0;border-top:1px solid var(--line)}
+    #bar{gap:5px}#bar button{padding:6px 9px;font-size:12.5px}#chip{max-width:calc(100% - 24px)}#box{padding:10px}}   /* 태블릿·휴대폰 폭(t200) — 시험 tests/test_tablet.py */
   body.viewer #app{grid-template-rows:1fr!important}   /* 보기 화면은 휴대폰에서도 3D가 화면 전체 */
 </style>
 </head>
 <body>
 <div id="app">
   <div id="panel"></div>
-  <div id="main"><div id="bar"></div><div id="view"></div><div id="chip"></div><div id="vtitle"></div></div>
+  <div id="main"><div id="bar"></div><div id="view"></div><div id="chip"></div><div id="vtitle"></div><div id="histbar"><button id="undo" title="되돌리기 (⌘Z · Ctrl+Z)" disabled>↶ 되돌리기</button><button id="redo" title="다시 하기 (⇧⌘Z · Ctrl+Y)" disabled>↷ 다시 하기</button></div></div>
 </div>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <meta name="robots" content="noindex,nofollow">
 <script>window.PLACE_PUBLIC=1</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="vendor/three-0.128.0/three.min.js"></script>
+<script src="vendor/three-0.128.0/OrbitControls.js"></script>
 <script>
 // ───────── W플레이스 미디어월 미리보기: 행사장 도면과 따로, 미디어 LED를 보여 줄 공간을 만들고 그 안에서 미디어월을 본다 ─────────
 const $=s=>document.querySelector(s),R=Math.random,r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const esc=t=>String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+// 밖에서 들어온 내용(공유 링크·저장 파일)의 글자는 화면에 넣기 전에 걸러 낸다 — 링크에 심은 코드가 실행되지 않게
+const cleanIn=(v,dep=0)=>{if(typeof v==='string'){if(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]*$/.test(v))return v;
+    return /^\s*(javascript|vbscript|data)\s*:/i.test(v.replace(/[\x00-\x20]/g,''))?'':v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/['`]/g,'’')}
+  if(!v||typeof v!=='object')return v;if(dep>12)return null;if(Array.isArray(v))return v.map(x=>cleanIn(x,dep+1));
+  const o={};for(const k of Object.keys(v))if(k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=cleanIn(v[k],dep+1);return o};
+// 공유 링크의 보는 기한 (x = 끝나는 시각). 지났으면 열지 않는다
+const DAYOPT='<label style="margin-top:8px">보는 기한<select id="sharedays"><option value="0">기한 없음</option><option value="7">7일</option><option value="30">30일</option><option value="90">90일</option></select></label>';
+const shareDays=()=>{const e=document.getElementById('sharedays');return e?+e.value||0:0},shareX=()=>shareDays()?Date.now()+shareDays()*864e5:0;
+const checkX=o=>{if(o&&o.x&&Date.now()>+o.x)throw 'old';return o};
+const openFail=e=>e==='old'?'이 링크는 보는 기한이 지났습니다. 보낸 분에게 새 링크를 받아 주세요.':e===404?'방금 만든 링크라면 1분쯤 뒤에 다시 열어 주세요. 기한이 지나 지워진 링크일 수도 있습니다.':'주소가 중간에 잘렸을 수 있습니다. 보낸 분에게 링크를 다시 받아 주세요.';
 const SHARE_PAGE='https://novatixlab-lab.github.io/woori-place-view/media.html';   // 보기 전용 화면을 올려 둔 주소 (tools/build_public.py)
 const VIEW=location.hash.startsWith('#v=')||location.hash.startsWith('#s=')||!!window.PLACE_PUBLIC;
 const HPAY=location.hash.slice(3).split('&')[0],HOPT=new URLSearchParams(location.hash.split('&').slice(1).join('&'));
@@ -89,7 +110,7 @@ const SPACES={booth:'전시 부스 (트러스 · 열린 공간)',room:'실내 �
 const FLOORS={grass:['인조잔디','#4f8a34'],carpet:['카펫','#3a3346'],wood:['우드','#a9794c'],concrete:['콘크리트','#8f8b83'],black:['블랙 무대','#16171c'],white:['화이트','#e8e6e1']};
 const MKIND={wall:'벽면 LED',ceil:'천장 LED',floor:'바닥 LED'};
 const MANIM=[['forest','숲 · 식물이 자라남'],['data','데이터 패널 · 빅데이터 입자'],['galaxy','은하수'],['wave','그라데이션 물결']];
-const DEF={name:'',when:{date:'',note:''},space:{type:'booth',w:12,d:6,h:4.2,floor:'grass',wallc:'#2a3238',plants:1,people:2,truss:1},surfaces:[]};
+const DEF={name:'',event:'',when:{date:'',note:''},space:{type:'booth',w:12,d:6,h:4.2,floor:'grass',wallc:'#2a3238',plants:1,people:2,truss:1},surfaces:[]};
 const TPL={
   forest:{n:'FOREST OF BIGDATA 부스',d:'12×6m 트러스 부스 · 벽면 12×3m + 천장 9×3.5m · 식재',s:{name:'FOREST OF BIGDATA',space:{type:'booth',w:12,d:6,h:4.2,floor:'grass',wallc:'#2a3238',plants:1,people:2,truss:1},
     surfaces:[{kind:'wall',name:'벽면',w:12,h:3,px:3072,py:768,x:0,z:-2.7,y:.6,rot:0,bright:100,grid:1,mx:0,my:0,src:'data'},{kind:'ceil',name:'천장',w:9,h:3.5,px:2304,py:896,x:0,z:-.95,y:3.95,rot:0,bright:100,grid:1,mx:0,my:768,src:'forest'}]}},
@@ -100,12 +121,72 @@ const TPL={
       {kind:'floor',name:'바닥',w:12,h:8,px:3072,py:2048,x:0,z:0,y:0,rot:0,bright:80,grid:0,mx:0,my:0,src:'galaxy'}]}},
   single:{n:'벽면 한 장',d:'블랙 무대 · 벽면 LED 8×4.5m (16:9)',s:{name:'벽면 미디어월',space:{type:'stage',w:14,d:10,h:7,floor:'black',wallc:'#111217',plants:0,people:4,truss:1},
     surfaces:[{kind:'wall',name:'메인',w:8,h:4.5,px:1920,py:1080,x:0,z:-4,y:.5,rot:0,bright:100,grid:1,mx:0,my:0,src:'wave'}]}}};
-let S=JSON.parse(JSON.stringify(DEF)),sceneName='',view='out',selTag='',msg='',SD=[];
-const fixState=o=>{const d=JSON.parse(JSON.stringify(DEF));o=o&&typeof o==='object'?o:{};return {name:o.name||'',when:Object.assign(d.when,o.when),space:Object.assign(d.space,o.space),
+let S=JSON.parse(JSON.stringify(DEF)),sceneName='',view='out',selTag='',SELS=[],SELADD=false,SELSUB=false,BOXPRE=[],selMarks=null,boxMarks=null,msg='',SD=[],EV=[];   // EV: 저장된 행사(도면) 목록 — 「어느 행사 것인지」 고르는 칸
+const fixState=o=>{const d=JSON.parse(JSON.stringify(DEF));o=o&&typeof o==='object'?cleanIn(o):{};return {name:o.name||'',event:typeof o.event==='string'?o.event.slice(0,120):'',...(o.evoff===true&&!(typeof o.event==='string'&&o.event)?{evoff:true,...(typeof o.evwas==='string'&&o.evwas?{evwas:o.evwas.slice(0,120),evoffat:+o.evoffat||0}:{})}:{}),when:Object.assign(d.when,o.when),space:Object.assign(d.space,o.space),
   surfaces:(Array.isArray(o.surfaces)?o.surfaces:[]).filter(s=>s&&MKIND[s.kind])}};
 const serialize=lite=>{const o=JSON.parse(JSON.stringify(S));o.surfaces.forEach(s=>{delete s.vid;if(lite){delete s.img;delete s.vimg;delete s.alts}});return o};
+const shareOut=lite=>{const o=serialize(lite);delete o.event;delete o.evoff;delete o.evwas;delete o.evoffat;return o};   // 공유 링크에는 「어느 행사 것인지」(사내 행사 이름)를 싣지 않는다
 // 한 면에 시안 그림 여러 장(alts)을 넣어 두고 바꿔 볼 수 있다: 고른 것(pick)을 img 로 쓴다
 function pickAlt(i,k){const s=S.surfaces[i];if(!s||!s.alts||!s.alts[k])return;s.pick=k;s.img=s.alts[k].img;s.src='img'}
+// 되돌리기·다시 하기 (도면 화면과 같은 방식): build()가 끝날 때마다 S를 글자로 떠 두었다가, 달라졌으면 바로 앞 모습을 기록에 쌓는다 (최근 50단계)
+// 올린 그림은 덩치가 커서 한 번만 따로 두고(HIMG) 기록에는 그림의 지문(길이.해시)만 적는다
+const HIST_MAX=50,HIMG=new Map(),HIMGI=new Map();let UNDO=[],REDO=[],hNow=null,hHold=false,hKey='',hAt=0;
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
+const histSnap=()=>JSON.stringify(S,(k,v)=>{if(typeof v!=='string'||v.length<200||!v.startsWith('data:'))return v;if(!HIMGI.has(v)){const id=hsh(v);HIMGI.set(v,id);HIMG.set(id,v)}return '\u0001'+HIMGI.get(v)});
+const histOpen=t=>{const o=JSON.parse(t,(k,v)=>typeof v==='string'&&v[0]==='\u0001'?HIMG.get(v.slice(1))||'':v);(o.surfaces||[]).forEach(s=>{if(s.vid&&!VIDS[s.vid])delete s.vid});return o};   // 새로 고침으로 사라진 영상은 첫 장면 사진으로
+function histBtns(){const u=$('#undo'),r=$('#redo');if(u)u.disabled=!UNDO.length;if(r)r.disabled=!REDO.length}
+function histClear(){histFlush();UNDO=[];REDO=[];hNow=null;hKey='';histBtns()}   // 다른 미디어월을 불러오면 기록을 비운다 (그 미디어월 기록이 남아 있으면 첫 build()에서 되살린다)
+// 새로 고침 뒤에도 남기기 (도면 화면과 같은 방식·같은 크기): 저장된 미디어월(sceneName)별로 이 창(sessionStorage)에 최근 30단계와 마지막 모습(cur)을 적어 둔다. 저장 안 한 것은 빈 이름 한 칸
+// 그림은 지금 화면에 없는 것만 같이 적는다(im). 되살리기: 모습이 적어 둔 때와 같으면 그대로, 저장된 미디어월을 다시 불러와 달라졌으면 적어 둔 마지막 모습을 되돌리기 맨 위에 얹는다. 그림을 못 찾으면 되살리지 않는다
+const HIST_KEEP=30,HIST_SS='wplace-mhist:';let hSaveT=0,hPend=null;
+const canon=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'):JSON.stringify(v??null);
+const histSig=t=>hsh(canon(JSON.parse(t,(k,v)=>k==='vid'?undefined:v)));
+const histRefs=a=>{const s=new Set();a.forEach(t=>{const re=/\\u0001([0-9.]+)/g;let m;while((m=re.exec(t)))s.add(m[1])});return s};
+function histSoon(){if(VIEW||hNow===null)return;if(hPend&&hPend.name!==sceneName)histFlush();try{hPend={name:sceneName,sig:histSig(hNow),cur:hNow,u:UNDO.slice(-HIST_KEEP),r:REDO.slice(-HIST_KEEP)}}catch(e){hPend=null}clearTimeout(hSaveT);hSaveT=setTimeout(histFlush,250)}
+function histFlush(){clearTimeout(hSaveT);hSaveT=0;const p=hPend;hPend=null;if(VIEW||!p)return;
+  try{const k=HIST_SS+p.name,{sig,cur,u,r}=p;if(!u.length&&!r.length)return sessionStorage.removeItem(k);const have=histRefs([cur]);
+    for(let n=0;n<200;n++){try{const im={};histRefs(u.concat(r)).forEach(id=>{if(!have.has(id)&&HIMG.has(id))im[id]=HIMG.get(id)});sessionStorage.setItem(k,JSON.stringify({sig,cur,u,r,im}));return}catch(e){   // 용량이 넘치면: 다른 미디어월 기록 → 이 미디어월의 오래된 단계 순으로 버린다
+        const other=Object.keys(sessionStorage).find(x=>x.startsWith(HIST_SS)&&x!==k);if(other)sessionStorage.removeItem(other);else if(u.length)u.shift();else if(r.length)r.shift();else break}}
+    sessionStorage.removeItem(k)}catch(e){}}   // 저장이 막힌 브라우저에서는 조용히 넘어간다
+function histLoad(){if(VIEW)return;try{const d=JSON.parse(sessionStorage.getItem(HIST_SS+sceneName)||'null'),ok=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x[0]==='{');
+    if(!d||!ok(d.u)||!ok(d.r)||!ok([d.cur]))return;const same=d.sig===histSig(hNow);if(!same&&!sceneName)return;
+    const u=same?d.u:d.u.concat(d.cur===hNow?[]:[d.cur]),r=same?d.r:[],im=d.im&&typeof d.im==='object'?d.im:{},add=[];
+    for(const id of histRefs(u.concat(r))){if(HIMG.has(id))continue;const v=im[id];if(typeof v!=='string'||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)||hsh(v)!==id)return;add.push([id,v])}
+    add.forEach(([id,v])=>{HIMG.set(id,v);HIMGI.set(v,id)});UNDO=u.slice(-HIST_MAX);REDO=r.slice(-HIST_MAX)}catch(e){}}
+// 저장해서 이름이 생기거나 바뀌면 기록을 그 이름 칸으로 옮긴다
+function histMove(name){if(VIEW||name===sceneName)return;histFlush();try{if(!sceneName)sessionStorage.removeItem(HIST_SS)}catch(e){}sceneName=name;histSoon()}
+addEventListener('pagehide',histFlush);
+function histNote(){if(VIEW||hHold)return;const s=histSnap();if(hNow===null){hNow=s;histLoad();return histBtns()}if(s===hNow)return;
+  const ae=document.activeElement,key=ae&&/INPUT|TEXTAREA/.test(ae.tagName)?(ae.dataset.p||ae.id||'칸'):'',now=Date.now();
+  if(!(key&&key===hKey&&now-hAt<800&&UNDO.length)){UNDO.push(hNow);if(UNDO.length>HIST_MAX)UNDO.shift()}   // 같은 칸에 이어서 치는 글자는 한 단계로
+  hKey=key;hAt=now;REDO=[];hNow=s;histBtns();histSoon()}
+function histGo(back){if(VIEW)return;const from=back?UNDO:REDO,to=back?REDO:UNDO;if(!from.length||hNow===null)return;to.push(hNow);hNow=from.pop();hKey='';const ev0=S.event;
+  S=histOpen(hNow);selSet('');hHold=true;try{chip();panel();bar();build()}finally{hHold=false}hNow=histSnap();say(back?'되돌렸습니다.':'다시 했습니다.');histBtns();histSoon();if(S.event!==ev0)evAuto(1)}
+// 「어느 행사 것인지」를 고르는(바꾸는) 순간 자동 저장 — 이미 저장해 둔 미디어월(이름 칸이 저장된 이름 그대로)만. 「저장」을 따로 누르지 않아도 그 행사 도면 수량표·엑셀에 바로 이어진다
+// 아직 저장 안 한(이름 없는·이름을 바꾼) 미디어월은 저장하지 않고 안내만 한다. 되돌리기(⌘Z)로 행사가 바뀐 때(undo=1)도 같은 방식으로 맞춘다
+let evFlash='',evT=0;
+// 열어 둔 창이 도로 붙이지 않게(t115): 이 창이 마지막으로 서버와 맞춘 행사 연결(EV0)을 적어 두고, 「저장」 직전·창으로 돌아올 때 서버의 지금 연결을 다시 읽는다(evSync).
+// 그 사이 도면에서 떼거나 옮겼고(서버 값이 EV0 과 다름) 이 창에서는 행사를 바꾸지 않았으면(S.event 가 EV0 그대로) 서버 값을 따른다. 이 창에서 사람이 직접 바꿨으면 이 창 값이 이긴다
+let EV0=null;
+const evBase=()=>{EV0={event:S.event||'',evoff:S.evoff===true}};
+const evPut=(o,c)=>{o.event=c.event;delete o.evoff;delete o.evwas;delete o.evoffat;if(c.evoff){o.evoff=true;if(c.evwas){o.evwas=c.evwas;o.evoffat=c.evoffat}}return o};
+async function evSync(nm){if(VIEW||!EV0||!nm||nm!==sceneName)return '';const base=EV0;
+  try{const r=await fetch('api/scenes/'+encodeURIComponent(nm)+'?kind=media');if(!r.ok)return '';const m=fixState(await r.json()),c={event:m.event,evoff:m.evoff===true,evwas:m.evwas||'',evoffat:m.evoffat||0};
+    if(nm!==sceneName||EV0!==base||(c.event===base.event&&c.evoff===base.evoff)||(S.event||'')!==base.event)return '';
+    const fix=t=>{try{const o=JSON.parse(t);return (o.event||'')===base.event?JSON.stringify(evPut(o,c)):t}catch(e){return t}};   // 되돌리기 기록 속 예전 연결도 같이 고친다(⌘Z 가 도로 붙이지 않게)
+    evPut(S,c);UNDO=UNDO.map(fix);REDO=REDO.map(fix);if(hNow!==null){hNow=histSnap();histSoon()}EV0={event:c.event,evoff:c.evoff};
+    return c.event?`도면에서 이 미디어월을 「${c.event}」 행사로 옮겨 두어 그대로 따랐습니다.`:(base.event?`도면에서 이 미디어월을 「${base.event}」 행사에서 떼어 두어 그대로 따랐습니다.`:'도면에서 이 미디어월을 행사에서 떼어 두어 그대로 따랐습니다.')}catch(e){return ''}}
+addEventListener('focus',async()=>{if(VIEW||!sceneName)return;const t=await evSync(sceneName);if(t){say(t);panel();build()}});
+const evLinked=()=>!!sceneName&&(S.name||'').trim()===sceneName;
+function evShow(t){evFlash=t;clearTimeout(evT);const e=$('#evsaved');if(e)e.textContent=t;if(t)evT=setTimeout(()=>evShow(''),2500)}
+async function evAuto(undo){if(VIEW)return false;const nm=sceneName,ev=S.event;
+  if(!evLinked()){evShow('');if(!undo)say(ev?`「${ev}」 행사를 골랐습니다. 이름을 적고 「저장」하면 이 행사에 이어져요.`:'행사를 고르지 않음으로 바꿨습니다.');return false}
+  try{const r=await fetch('api/scenes/'+encodeURIComponent(nm)+'?kind=media',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serialize())});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||0;
+    evBase();evShow('저장됨 ✓');say(ev?`저장됨 — 「${nm}」이 「${ev}」 행사 수량표에 이어졌습니다.`:`저장됨 — 「${nm}」을 어느 행사에도 잇지 않습니다.`);return true}
+  catch(err){evShow('');say((typeof err==='string'?err+' ':'')+'자동 저장하지 못했습니다. 「저장」을 눌러 주세요.');return false}}
+addEventListener('keydown',e=>{if(VIEW||!(e.metaKey||e.ctrlKey)||e.altKey)return;const k=(e.key||'').toLowerCase();if(k!=='z'&&k!=='y')return;
+  const tg=e.target;if(tg&&(tg.isContentEditable||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&!/^(checkbox|radio|range|button|color)$/.test(tg.type))))return;   // 글 칸에서는 브라우저 기본 되돌리기 그대로
+  if(document.querySelector('#box'))return;e.preventDefault();histGo(k==='z'&&!e.shiftKey)});
 const useTpl=k=>{S=fixState(JSON.parse(JSON.stringify(TPL[k].s)));view='out'};
 
 // ───────── 3D ─────────
@@ -220,7 +301,8 @@ function build(){
     const gl=new THREE.PointLight(0x9a8cff,(dk?.9:.5)*br,Math.max(6,Wm*1.2));gl.position.set(0,k==='ceil'?-1:k==='floor'?1:0,k==='wall'?1.4:0);g.add(gl);
     if(!VIEW)label(`${MKIND[k]} ${i+1}${s.name?' · '+s.name:''} · ${Wm}×${Hm}m`,+s.x||0,k==='wall'?y0+Hm+.4:cy+(k==='ceil'?.5:.4),+s.z||0)});
   for(const [k] of LIVE)if(!MUSED.has(k)){LIVE.get(k).t.dispose();LIVE.delete(k)}for(const [k,t] of IMGT)if(!MUSED.has(k)){t.dispose();IMGT.delete(k)}
-  if(!VIEW){clearTimeout(build._ls);build._ls=setTimeout(()=>{try{localStorage.setItem('place-media-current',JSON.stringify({name:sceneName,s:serialize()}))}catch(e){}},400)}
+  if(!VIEW){clearTimeout(build._ls);build._ls=setTimeout(()=>{try{localStorage.setItem('place-media-current',JSON.stringify({name:sceneName,s:serialize(),l:EV0}))}catch(e){}},400)}
+  selMark();histNote();
   applyView(true);
 }
 
@@ -236,7 +318,8 @@ function viewPos(v){const P=S.space,W=+P.w||10,D=+P.d||6,H=+P.h||4,asp=el.client
   return {p:[-W*1.15,H*1.8,D*1.9],t:[0,H*.4,-D*.1],fov:50}}
 function applyView(keep){const v=viewPos(view);camera.aspect=el.clientWidth/Math.max(1,el.clientHeight);camera.fov=v.fov;camera.updateProjectionMatrix();
   dyn.traverse(o=>{if(o.userData.ceil)o.visible=view!=='top'&&view!=='out'});
-  if(keep)return;const to={p:new THREE.Vector3(...v.p),t:new THREE.Vector3(...v.t)};
+  if(keep)return;if(controls.enableDamping){controls.enableDamping=false;controls.update();controls.enableDamping=true} // 돌리던 여운을 끝낸다 — 보기 단추를 누른 뒤 새 화면이 더 돌아가지 않게(t356, 도면과 같음)
+  const to={p:new THREE.Vector3(...v.p),t:new THREE.Vector3(...v.t)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!anim&&camera.position.lengthSq()===0){camera.position.copy(to.p);controls.target.copy(to.t);return}
   anim={from:{p:camera.position.clone(),t:controls.target.clone()},to,s:performance.now()}}
 function bar(){$('#bar').innerHTML=VIEWS.map(([k,n])=>`<button data-v="${k}" class="${view===k?'on':''}">${n}</button>`).join('')+`<button id="spin" class="${controls.autoRotate?'on':''}">자동 회전</button>`+
@@ -247,11 +330,38 @@ function bar(){$('#bar').innerHTML=VIEWS.map(([k,n])=>`<button data-v="${k}" cla
 const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S),set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
 const num=(p,l,st=.5)=>`<label>${l}<input type="number" step="${st}" data-p="${p}" value="${esc(get(p)??0)}"></label>`;
 const sel=(p,l,opts)=>`<label>${l}<select data-p="${p}" data-str>${opts.map(([v,n])=>`<option value="${v}" ${String(get(p))===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
+// LED 수량표: 면마다 한 줄(면 이름, 가로×세로 m, 면적 ㎡, 캐비닛 장수 = 가로·세로 올림). 묶기·합계·CSV·엑셀은 bom.js. 단가·금액 칸은 두지 않는다
+function mediaBom(){return mediaLedRows(S.surfaces)}
+function ledSum(){const T=bomTable(mediaBom()),tot=T.filter(r=>r[0]==='합계');return tot.length?tot.map(r=>`${esc(r[2])} <b>${esc(r[7])}${esc(r[8])}</b>`).join(' · '):'면이 없습니다.'}
+function bomSave(kind){const L=mediaBom();if(!L.length)return say('놓인 미디어 면이 없습니다.');const nm=(S.name||sceneName||'').trim(),opt={info:bomInfo(nm,null,S.when&&S.when.date,null,'미디어월 이름')};if(S.event)opt.info.splice(1,0,['행사 이름',S.event]);   // 맨 위에 미디어월 이름·행사 날짜·만든 날짜
+  if(kind==='xlsx')bomDown(bomFile(nm,'LED수량표','xlsx',null,'W플레이스_미디어월_'),bomXlsx(bomTable(L),'LED 수량표',opt),XLSX_TYPE);else bomDown(bomFile(nm,'LED수량표','csv',null,'W플레이스_미디어월_'),bomCsv(L,opt),'text/csv;charset=utf-8');
+  say(`LED 수량표를 받았습니다 (${L.length}면${kind==='xlsx'?', 엑셀 파일':''}).`)}
+// 「어느 행사 것인지」 칸의 검색(t121, 도면 「옮기기」와 같은 evFind — bom.js): 저장된 행사가 8개 이상일 때만 검색 칸(#eventq)이 뜬다. 치면 고르는 칸이 줄고(지금 고른 행사는 늘 남김),
+// ↑↓ 로 후보를 바꾸고 Enter 로 정한다(그때 한 번만 자동 저장 — 고르는 칸에서 직접 고른 것과 같은 길이라 ⌘Z·「저장됨 ✓」이 같다). Esc 는 검색어를 지운다
+let EVQ='',EVC='';
+// 순서 바꾸기(t133, #eventsort): 도면 「저장된 행사」 칸과 같은 값(localStorage wplace-loadsort — 최근 저장순·행사 날짜순·이름순)을 같이 쓴다. 행사가 2개 이상일 때만 보인다
+let EVSORT='recent';try{const v=localStorage.getItem('wplace-loadsort');if(['recent','date','name'].includes(v))EVSORT=v}catch(e){}
+function evSortSet(v,keep){if(!['recent','date','name'].includes(v))return;EVSORT=v;if(!keep)try{localStorage.setItem('wplace-loadsort',v)}catch(e){}const s=$('#eventsort');if(s)s.value=v;evFindShow()}
+const evHits=()=>evSort(evFind(EV||[],EVQ),EVSORT);
+const evOpts=()=>`<option value="">고르지 않음</option>`+(S.event&&!evHits().some(x=>x.name===S.event)?[(EV||[]).find(x=>x.name===S.event)||{name:S.event,gone:1}]:[]).concat(evHits()).map(x=>`<option value="${esc(x.name)}" ${x.name===S.event?'selected':''}>${esc(x.name)}${x.gone?' (저장된 행사에 없음)':(x.date?' · '+esc(x.date):'')+(x.venue?' · '+esc(String(x.venue).split(' · ')[0]):'')}</option>`).join('');
+const evHit=()=>{if(!EVQ&&!EVC)return '';const n=evHits().length;return n?`${n}개 맞음${EVC?` · Enter 로 「${EVC}」 고르기`:''}`:'맞는 행사가 없습니다.'};
+function evFindShow(){const h=evHits();if(!h.some(x=>x.name===EVC))EVC=EVQ&&h.length?h[0].name:'';const s=$('#event'),t=$('#eventhit');if(s)s.innerHTML=evOpts();if(t){t.textContent=evHit();t.style.display=evHit()?'':'none'}}
+function evFindStep(d){const h=evHits();if(!h.length)return;const i=h.findIndex(x=>x.name===EVC);EVC=h[d>0?Math.min(h.length-1,i+1):Math.max(0,i-1)].name;const t=$('#eventhit');if(t){t.textContent=evHit();t.style.display=''}}
+function evFindPick(){const v=EVC;if(!v)return false;EVQ='';EVC='';const s=$('#event');if(!s)return false;s.innerHTML=evOpts();s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));return true}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='eventq'){EVQ=e.target.value.slice(0,60);evFindShow()}});
+addEventListener('storage',e=>{if(e.key==='wplace-loadsort'&&e.newValue!==EVSORT)evSortSet(e.newValue,1)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='eventsort')evSortSet(e.target.value)});
+document.addEventListener('keydown',e=>{const t=e.target;if(VIEW||!t||t.id!=='eventq')return;
+  if(e.key==='Escape'){e.preventDefault();EVQ='';EVC='';t.value='';evFindShow()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();evFindStep(e.key==='ArrowDown'?1:-1)}
+  else if(e.key==='Enter'){if(e.isComposing||e.keyCode===229)return;e.preventDefault();evFindPick()}});
 function panel(){if(VIEW)return;const P=S.space,M2=S.surfaces;
   $('#panel').innerHTML=`<h1><span style="font-family:Unbounded,sans-serif"><span style="color:var(--lime)">W</span> PLACE</span> <span style="font-size:14px">미디어월</span></h1>
   <div class="sub">행사장 도면과 따로, 미디어 LED를 보여 줄 공간을 만들어 미디어월을 미리 봅니다. 숫자를 바꾸면 바로 바뀝니다.</div>
   <h2>저장</h2>
   <div class="row two"><label>이름<input data-p="name" data-str value="${esc(S.name)}" placeholder="예: OO 부스 미디어월"></label><label>행사 날짜<input type="date" data-p="when.date" data-str value="${esc(S.when.date)}"></label></div>
+  ${EV===null?'':`<label>어느 행사 것인지 <span id="evsaved" style="color:var(--lime);font-weight:700">${esc(evFlash)}</span>${evSearchOn(EV)?`<input id="eventq" type="search" value="${esc(EVQ)}" placeholder="행사 이름·날짜·행사장 (↑↓ 고르고 Enter)" title="행사 이름 일부나 날짜, 행사장 이름을 치면 아래 칸이 줄어듭니다 · ↑↓ 고르기 · Enter 로 정하기 · Esc 지우기" autocomplete="off" maxlength="60" style="margin-bottom:4px">`:''}<select id="event" data-p="event" data-str>${evOpts()}</select></label>${(EV||[]).length>=2?`<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--dim)">순서<select id="eventsort" title="행사 목록의 순서 — 도면 「저장된 행사」 칸과 같이 바뀌고 이 브라우저에 기억됩니다" style="flex:1;font-size:11px;padding:3px 6px">${EV_SORTS.map(([k,n])=>`<option value="${k}" ${k===EVSORT?'selected':''}>${n}</option>`).join('')}</select></label>`:''}${evSearchOn(EV)?`<div class="note" id="eventhit" style="color:var(--lime)${evHit()?'':';display:none'}">${esc(evHit())}</div>`:''}
+  <div class="note" id="eventnote">${S.event?`「${esc(S.event)}」 도면의 수량표·엑셀에 이 미디어월 LED 수량이 함께 들어갑니다.${evLinked()?' 고르면 바로 저장됩니다.':' <b>저장하면 이 행사에 이어져요.</b>'}`:(S.evoff?'도면에서 이 미디어월을 행사에서 뗐습니다(이름이 비슷해도 잇지 않음). ':'')+'행사를 고르면 그 행사 도면의 수량표·엑셀에 이 미디어월 LED 수량이 함께 들어갑니다.'}</div>`}
   <div class="row two"><button id="save">저장</button><button id="fresh">새로 시작</button></div>
   ${SD===null?'<div class="note">저장 서버가 꺼져 있어 저장·불러오기를 쓸 수 없습니다.</div>':`<label>저장된 미디어월 (${SD.length}건)<select id="load"><option value="">불러오기</option>${SD.map(x=>`<option value="${esc(x.name)}" ${x.name===sceneName?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}</option>`).join('')}</select></label>`}
   <div class="sub" id="msg" style="margin:6px 0 0;color:var(--lime)">${esc(msg)}</div>
@@ -267,7 +377,7 @@ function panel(){if(VIEW)return;const P=S.space,M2=S.surfaces;
   ${M2.length?`<button class="wide" id="mapbtn">4K 픽셀맵 한 장 올려 면마다 나누기</button><div class="sub" style="margin:4px 0 8px">3840×2160 한 장에서 면마다 적힌 「픽셀맵 위치」부터 그 면 해상도만큼 잘라 씁니다.</div>`:''}
   <input type="file" id="mfile" hidden><input type="file" id="mapfile" accept="image/*" hidden>
   ${M2.map((s,i)=>{const o=k=>`surfaces.${i}.${k}`,dx=Math.round((+s.px||0)/(+s.w||1)),dy=Math.round((+s.py||0)/(+s.h||1)),k=s.kind;
-    return `<div class="card ${selTag==='media:'+i?'pick':''}" data-sec="media:${i}"><div class="top"><b>${MKIND[k]} ${i+1}${s.name?' · '+esc(s.name):''}</b><button class="x" data-del="${i}">빼기</button></div>
+    return `<div class="card ${selAll().includes('media:'+i)?'pick':''}" data-sec="media:${i}"><div class="top"><b>${MKIND[k]} ${i+1}${s.name?' · '+esc(s.name):''}</b><button class="x" data-del="${i}">빼기</button></div>
     <div class="row two">${sel(o('kind'),'종류',Object.entries(MKIND))}<label>이름<input data-p="${o('name')}" data-str value="${esc(s.name||'')}"></label></div>
     <div class="row">${num(o('w'),'가로 m')}${num(o('h'),k==='wall'?'세로(높이) m':'세로(깊이) m')}${num(o('bright'),'밝기 %',10)}</div>
     <div class="row">${num(o('px'),'해상도 가로 px',64)}${num(o('py'),'해상도 세로 px',64)}${sel(o('grid'),'캐비닛 격자',[[0,'안 보임'],[1,'0.5m 격자']])}</div>
@@ -278,7 +388,8 @@ function panel(){if(VIEW)return;const P=S.space,M2=S.surfaces;
     <button class="wide" data-up="alt,${i}">시안 여러 장 올리기 (보는 사람이 바꿔 가며 봄)</button>
     ${(s.alts||[]).length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${s.alts.map((a,k)=>`<button data-alt="${i},${k}" class="${s.src==='img'&&+s.pick===k?'on':''}" style="padding:4px 9px;font-size:12px">${esc(a.n)}</button>`).join('')}<button class="x" data-altclr="${i}" style="font-size:12px">시안 비우기</button></div>`:''}
     <div class="row two">${num(o('mx'),'픽셀맵 위치 x px',64)}${num(o('my'),'픽셀맵 위치 y px',64)}</div>
-    <div class="note" style="margin:0">1m당 가로 ${dx}px · 세로 ${dy}px${Math.abs(dx-dy)>2?' <span style="color:#ffb347">(가로·세로 밀도가 달라 그림이 늘어나 보일 수 있음)</span>':''}${+s.grid?` · 500×500 캐비닛 약 ${Math.round((+s.w||0)/.5)*Math.round((+s.h||0)/.5)}장`:''}${s.src==='video'?'<br><span style="color:#ffb347">영상은 이 PC에서만 재생됩니다. 공유 링크에는 첫 장면 사진이 들어갑니다.</span>'+(VIDS[s.vid]?'':'<br><span style="color:#ff6b6b">다시 열어서 영상 파일이 빠졌습니다 — 첫 장면만 보입니다.</span>'):''}</div></div>`}).join('')||'<div class="note">위 「공간 만들기」에서 하나를 고르거나 면을 추가하세요.</div>'}
+    <div class="note" style="margin:0">1m당 가로 ${dx}px · 세로 ${dy}px${Math.abs(dx-dy)>2?' <span style="color:#ffb347">(가로·세로 밀도가 달라 그림이 늘어나 보일 수 있음)</span>':''}${(c=>c?` · 캐비닛 ${c.nx}×${c.ny} = ${c.n}장`:'')(ledCount(Math.max(.25,+s.w||1),Math.max(.25,+s.h||1),ledCabOf(k)))}${s.src==='video'?'<br><span style="color:#ffb347">영상은 이 PC에서만 재생됩니다. 공유 링크에는 첫 장면 사진이 들어갑니다.</span>'+(VIDS[s.vid]?'':'<br><span style="color:#ff6b6b">다시 열어서 영상 파일이 빠졌습니다 — 첫 장면만 보입니다.</span>'):''}</div></div>`}).join('')||'<div class="note">위 「공간 만들기」에서 하나를 고르거나 면을 추가하세요.</div>'}
+  ${M2.length?`<h2>LED 수량표</h2><div class="note" id="ledsum" style="margin:0 0 6px">${ledSum()}</div><div class="row two"><button id="bomx" title="면 이름·가로×세로(m)·면적(㎡)·캐비닛 장수(가로·세로 올림) 표를 엑셀 파일로 받기">LED 수량표 받기 (엑셀 .xlsx)</button><button id="bom" title="같은 표를 CSV로 받기">CSV로 받기</button></div>`:''}
   <div class="sub" style="margin-top:10px">화면에서 면을 눌러 고른 뒤 끌거나 방향키(10cm, Shift 50cm, ⌥ 1cm)로 옮깁니다.</div>`;
   bar()}
 const say=t=>{msg=t;const e=$('#msg');if(e)e.textContent=t};
@@ -303,63 +414,209 @@ async function pixelMap(file){try{const bm=await createImageBitmap(file),k=bm.wi
     say(n?`픽셀맵(${bm.width}×${bm.height})을 면 ${n}개에 나눠 넣었습니다.`:'픽셀맵 안에 들어가는 면이 없습니다. 면마다 「픽셀맵 위치」와 해상도를 확인해 주세요.');panel();build()}catch(e){say('픽셀맵 그림을 읽지 못했습니다.')}}
 
 // ───────── 저장 · 공유 ─────────
-async function refresh(){try{const r=await fetch('api/scenes?kind=media&detail=1');if(!r.ok)throw 0;SD=await r.json()}catch(e){SD=null}panel()}
-async function share(){let code=await packScene({n:S.name||sceneName,s:serialize(true)});const long=SHARE_PAGE+'#v='+code,hasImg=S.surfaces.some(s=>s.img||s.vimg);
+async function refresh(){try{const r=await fetch('api/scenes?kind=media&detail=1');if(!r.ok)throw 0;SD=await r.json()}catch(e){SD=null}
+  try{const r=await fetch('api/scenes?detail=1');if(!r.ok)throw 0;EV=(await r.json()).map(x=>({name:String(x.name||''),date:String(x.date||''),venue:String(x.venue||''),vfind:String(x.vfind||'')})).filter(x=>x.name)}catch(e){EV=null}panel()}
+async function share(){let code=await packScene({n:S.name||sceneName,s:shareOut(true)});let long=SHARE_PAGE+'#v='+code;const hasImg=S.surfaces.some(s=>s.img||s.vimg);
   document.body.insertAdjacentHTML('beforeend',`<div id="box"><div class="in"><div class="top"><h1>공유하기 (보기 전용)</h1><button id="close">닫기</button></div>
   <div class="sub">받은 사람은 미디어월을 돌려 보고 시점을 바꿔 볼 수 있지만, 고치지는 못합니다. 지금 화면이 링크에 담기므로 나중에 고치면 링크를 새로 만들어야 합니다.</div>
   <label>공유 링크<input id="link" readonly value="${esc(long)}"></label>
+  ${DAYOPT}<div class="sub" style="margin:4px 0 0">기한을 정하면 그날이 지난 뒤에는 링크가 열리지 않습니다. 기한을 바꾼 뒤 링크를 다시 복사해 보내세요.</div>
   <button class="wide" id="short" style="margin-top:8px">짧은 링크로 만들기 (카카오톡용 · 이미지 포함)</button>
   <div class="sub" id="smsg" style="margin:6px 0 0">${hasImg?'올린 이미지·영상 첫 장면은 <b style="color:var(--lime)">짧은 링크</b>에만 담깁니다. 위 긴 링크로 열면 그 면은 기본 애니메이션으로 보입니다.':'짧은 링크는 내용을 암호화해 깃허브 공개 저장소에 올려 두고, 열쇠는 링크에만 넣습니다.'}</div>
-  <div class="row two" style="margin-top:10px"><button id="copy" class="on">링크 복사</button><a id="open" href="${esc(long)}" target="_blank" rel="noopener" style="text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text)">보기 전용으로 열어 보기</a></div></div></div>`)}
+  <div class="row two" style="margin-top:10px"><button id="copy" class="on">링크 복사</button><a id="open" href="${esc(long)}" target="_blank" rel="noopener" style="text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text)">보기 전용으로 열어 보기</a></div></div></div>`);
+  $('#sharedays').addEventListener('change',async()=>{const x=shareX(),o={n:S.name||sceneName,s:shareOut(true)};if(x)o.x=x;long=SHARE_PAGE+'#v='+await packScene(o);$('#link').value=long;$('#open').href=long;$('#copy').textContent='링크 복사';const sb=$('#short');if(sb)sb.disabled=false})}
 async function shortLink(btn){btn.disabled=true;const m=$('#smsg'),s2=t=>{if(m)m.textContent=t};s2('암호화해서 올리는 중입니다…');
-  const sealed=await sealScene({n:S.name||sceneName,s:serialize()});if(!sealed){s2('이 브라우저에서는 짧은 링크를 만들 수 없습니다.');btn.disabled=false;return}
+  const so={n:S.name||sceneName,s:shareOut()};if(shareX())so.x=shareX();const sealed=await sealScene(so);if(!sealed){s2('이 브라우저에서는 짧은 링크를 만들 수 없습니다.');btn.disabled=false;return}
   if(sealed.blob.length>7900000){s2('올린 이미지가 너무 커서 짧은 링크에 담을 수 없습니다. 면 해상도를 줄이거나 이미지를 빼 주세요.');btn.disabled=false;return}
-  try{const r=await fetch('api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sealed.id,blob:sealed.blob})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'올리지 못했습니다.';
+  try{const r=await fetch('api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sealed.id,blob:sealed.blob,days:shareDays()})}),j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'올리지 못했습니다.';
     const url=SHARE_PAGE+'#s='+sealed.id+'.'+sealed.key;$('#link').value=url;$('#open').href=url;s2('짧은 링크를 만들었습니다. 깃허브에 반영되는 중이라 1분쯤 뒤부터 열립니다…');
     for(let k=0;k<30;k++){await new Promise(z=>setTimeout(z,5000));if(!$('#box'))return;try{if((await fetch(SHARE_PAGE.replace(/[^/]*$/,'')+'s/'+sealed.id+'.txt',{cache:'no-store'})).ok){s2('이제 열립니다. 링크를 복사해서 보내세요.');return}}catch(e){}}
     s2('반영이 늦어지고 있습니다. 몇 분 뒤에 열어 보세요.')}catch(err){s2(typeof err==='string'?err:'올리지 못했습니다. 다시 해 보세요.');btn.disabled=false}}
 
 // ───────── 입력 ─────────
 document.addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const v=e.target.dataset.str!==undefined?e.target.value:parseFloat(e.target.value);if(typeof v==='number'&&isNaN(v))return;
-  set(p,v);if(/^surfaces\.\d+\.(px|py|w|h)$/.test(p)&&e.target.tagName!=='SELECT'){build();return}
-  if(e.target.tagName==='SELECT'||/^space\./.test(p))panel();build()});
+  set(p,v);if(p==='event'&&S.event){delete S.evoff;delete S.evwas;delete S.evoffat}   // 행사를 다시 고르면 「떼기」 표시는 지운다
+  if(/^surfaces\.\d+\.(px|py|w|h)$/.test(p)&&e.target.tagName!=='SELECT'){build();const ls=$('#ledsum');if(ls)ls.innerHTML=ledSum();return}
+  if(e.target.tagName==='SELECT'||/^space\./.test(p))panel();build();if(e.target.id==='event')evAuto()});   // 행사를 고르는 순간 자동 저장 (칸을 다시 그리므로 change 가 아니라 여기서)
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='mfile'&&t.files[0]){if(mUp&&mUp[0]==='alt')addAlts([...t.files]);else upload(t.files[0])}if(t.id==='mapfile'&&t.files[0])pixelMap(t.files[0]);
   if(/^surfaces\.\d+\.(px|py|w|h)$/.test(t.dataset.p||''))panel();
-  if(t.id==='load'&&t.value){try{const r=await fetch('api/scenes/'+encodeURIComponent(t.value)+'?kind=media');if(!r.ok)throw 0;S=fixState(await r.json());sceneName=t.value;view='out';say(`「${t.value}」을 불러왔습니다.`);panel();build();applyView()}catch(err){say('불러오지 못했습니다.')}}});
+  if(t.id==='load'&&t.value)openSaved(t.value)});
+async function openSaved(nm){try{const r=await fetch('api/scenes/'+encodeURIComponent(nm)+'?kind=media');if(!r.ok)throw 0;S=fixState(await r.json());histClear();sceneName=nm;evBase();view='out';say(`「${nm}」을 불러왔습니다.`);panel();build();applyView();return true}catch(err){say(`「${nm}」을 불러오지 못했습니다.`);return false}}
 document.addEventListener('click',async e=>{const t=e.target.closest('button,i')||e.target;
   if(t.dataset.v){view=t.dataset.v;bar();applyView()}
   if(t.id==='spin'){controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=.8;bar()}
   if(t.id==='snap'){renderer.render(scene,camera);const a=document.createElement('a');a.download='W플레이스_미디어월_'+(S.name||'시안')+'_'+view+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
-  if(t.dataset.tpl){if(S.surfaces.length&&!confirm('지금 만든 공간을 비우고 「'+TPL[t.dataset.tpl].n+'」으로 바꿀까요?'))return;useTpl(t.dataset.tpl);sceneName='';selTag='';say('');panel();build();applyView()}
-  if(t.dataset.add){const i=newSurface(t.dataset.add);selTag='media:'+i;panel();build()}
-  if(t.dataset.del!==undefined){S.surfaces.splice(+t.dataset.del,1);selTag='';chip();panel();build()}
+  if(t.dataset.tpl){if(S.surfaces.length&&!confirm('지금 만든 공간을 비우고 「'+TPL[t.dataset.tpl].n+'」으로 바꿀까요?'))return;useTpl(t.dataset.tpl);histFlush();sceneName='';selSet('');say('');panel();build();applyView()}
+  if(t.dataset.add){const i=newSurface(t.dataset.add);selSet('media:'+i);chip();panel();build()}
+  if(t.closest&&t.closest('#dupsel'))dupSel();else if(t.closest&&t.closest('#delsel'))delSel();else if(t.closest&&t.closest('#addsel')){SELADD=!SELADD;chip()}else if(t.closest&&t.closest('#subsel')){SELSUB=!SELSUB;chip()}else if(t.closest&&t.closest('#alignsel')){ALIGN_OPEN=!ALIGN_OPEN;chip()}else if(t.dataset.al&&t.closest&&t.closest('#chip'))alignSel(t.dataset.al);else if(t.dataset.ch&&t.closest&&t.closest('#chip'))alignCeil(t.dataset.ch);else if(t.dataset.base&&t.closest&&t.closest('#chip')){ALIGN_EDGE=t.dataset.base!=='center';chip()}else if(t.dataset.gap&&t.closest&&t.closest('#chip')){const g=$('#aligngap');alignGap(g?g.value:ALIGN_GAP,t.dataset.gap)}   // 선택 표시의 「복제」「지우기」 단추(t273)
+  if(t.dataset.del!==undefined){S.surfaces.splice(+t.dataset.del,1);selSet('');chip();panel();build()}
   if(t.dataset.up){mUp=t.dataset.up.split(',');const f=$('#mfile');f.accept=mUp[0]==='vid'?'video/*':'image/jpeg,image/png,image/webp';f.multiple=mUp[0]==='alt';f.value='';f.click()}
   if(t.dataset.alt){const [i,k]=t.dataset.alt.split(',').map(Number);pickAlt(i,k);if(!VIEW)panel();bar();build()}
   if(t.dataset.altclr!==undefined){const s=S.surfaces[+t.dataset.altclr];delete s.alts;delete s.pick;panel();build()}
   if(t.id==='mapbtn'){const f=$('#mapfile');f.value='';f.click()}
-  if(t.id==='fresh'){if(!confirm('지금 화면을 비우고 처음부터 시작할까요? (저장해 둔 것은 그대로 남습니다)'))return;S=JSON.parse(JSON.stringify(DEF));sceneName='';selTag='';say('새로 시작했습니다. 「공간 만들기」에서 하나를 고르세요.');panel();build();applyView()}
+  if(t.id==='fresh'){if(!confirm('지금 화면을 비우고 처음부터 시작할까요? (저장해 둔 것은 그대로 남습니다)'))return;S=JSON.parse(JSON.stringify(DEF));histFlush();sceneName='';selSet('');say('새로 시작했습니다. 「공간 만들기」에서 하나를 고르세요.');panel();build();applyView()}
+  if(t.id==='bom')bomSave();if(t.id==='bomx')bomSave('xlsx');
   if(t.id==='save'){const nm=(S.name||'').trim();if(!nm)return say('이름을 먼저 적어 주세요.');if(SD&&SD.some(x=>x.name===nm)&&nm!==sceneName&&!confirm(`「${nm}」이 이미 있습니다. 덮어쓸까요?`))return;
-    try{const r=await fetch('api/scenes/'+encodeURIComponent(nm)+'?kind=media',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serialize())});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||0;sceneName=nm;say(`「${nm}」을 저장했습니다.`);refresh()}catch(err){say(typeof err==='string'?err:'저장하지 못했습니다.')}}
+    const kept=await evSync(nm);   // 저장 직전에 서버의 지금 행사 연결을 다시 읽는다 — 그 사이 도면에서 떼거나 옮긴 것이 이긴다
+    try{const r=await fetch('api/scenes/'+encodeURIComponent(nm)+'?kind=media',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serialize())});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||0;histMove(nm);sceneName=nm;evBase();say(`「${nm}」을 저장했습니다.`+(kept?' '+kept:''));if(kept){panel();build()}refresh()}catch(err){say(typeof err==='string'?err:'저장하지 못했습니다.')}}
+  if(t.id==='undo')histGo(true);if(t.id==='redo')histGo(false);
   if(t.id==='share')share();if(t.id==='close')$('#box').remove();if(t.id==='short')shortLink(t);
   if(t.id==='copy'){const i=$('#link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>document.execCommand('copy'));t.textContent='복사했습니다'}});
 
 // 화면에서 면 고르기 · 끌기 · 방향키
 const ray=new THREE.Raycaster();
-const chip=()=>{const c=$('#chip'),s=S.surfaces[+selTag.slice(6)];c.style.display=selTag&&s&&!VIEW?'block':'none';if(s)c.textContent=`선택: ${MKIND[s.kind]} ${+selTag.slice(6)+1} · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm)`};
+// 선택 표시(#chip) 안 글자 — 도면 화면(index.html)의 selChipHtml 과 같은 모양: 단축키 안내와 「복제」「지우기」 단추(t273). 폭 시험(tests/tablet_check.js)도 이 함수로 그려 본다
+function selChipHtml(name,mov,n){return '선택: '+(n>1?'<b id="selcount">'+n+'개 고름</b>':esc(name))+(mov?'<span class="selkeys"> · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm) · Shift+끌기로 여러 개 (⌥+끌기는 빼기)</span> <span class="selacts"><button id="addsel"'+(SELADD?' class="on"':'')+' title="켜 두면 누르는 면마다 더 골라집니다 — 다시 누르면 빠짐, 켠 채 빈 곳을 끌면 네모로 여러 개 (PC 는 Shift+클릭 · ⌘+클릭 · Shift+끌기)">더 고르기'+(SELADD?' ✓':'')+'</button>'+(n>1&&!ALIGN_OPEN?'<button id="subsel"'+(SELSUB?' class="on"':'')+' title="켜 두고 빈 곳을 끌면 네모 안에 든 면이 고른 것에서 빠집니다 (PC 는 ⌥(Alt)+끌기)">네모로 빼기'+(SELSUB?' ✓':'')+'</button>':'')+(n>1?'<button id="alignsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 LED 면들을 벽을 따라 한 줄로 맞추거나 같은 간격으로 벌리기 — ⌘Z 로 되돌리기">줄 맞추기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':'')+'<button id="dupsel" title="같은 것을 하나 더 놓기 (⌘D · Ctrl+D) — ⌘Z 로 되돌리기">복제<span class="selkeys"> ⌘D</span></button><button id="delsel" title="고른 것 지우기 (Delete · Backspace) — ⌘Z 로 되돌리기">지우기<span class="selkeys"> Del</span></button></span>'+(n>1&&ALIGN_OPEN?alignMenuHtml(n):''):'')}
+// 줄 맞추기 · 같은 간격 · 숫자 간격(t310 — 도면 화면 t285·t290 과 같은 단추 이름·같은 셈 alignCalc·alignEdge(bom.js)). 가로 = 마지막에 고른 면이 놓인 방향(벽)을 따라, 높이 = 벽면 LED 의 아래·위 끝.
+// ALIGN_EDGE = 왼쪽·오른쪽·아래·위를 끝선으로 맞출까(기본) 중심으로 맞출까, ALIGN_GAP = 간격 칸 글자(cm), ALIGN_GAX = Enter 가 쓰는 방향
+let ALIGN_OPEN=false,ALIGN_EDGE=true,ALIGN_GAP='',ALIGN_GAX='x';
+// 옆벽 말 · 천장 높이(t322): 고른 면이 모두 옆벽(rot 이 ±90° 인 벽면)이면 「왼쪽·오른쪽」 대신 「벽 시작 쪽·벽 끝 쪽」 — 글만 바뀌고 동작·저장 값은 그대로.
+// 시작 쪽 = 벽을 따라 가는 좌표(ledBox 의 u)가 작은 쪽: rot 90° 면 뒤(−z, 안쪽), −90° 면 앞(+z, 관람객 쪽). alignSide() = 0(옆벽 아님)·1(시작이 뒤)·−1(시작이 앞)
+const alignPick=()=>selAll().map(t=>S.surfaces[+t.slice(6)]).filter(Boolean);
+function alignSide(){const a=alignPick(),ref=S.surfaces[+selTag.slice(6)],sn=r=>Math.sin((+r||0)*Math.PI/180);return a.length>1&&ref&&a.every(s=>s.kind==='wall'&&Math.abs(sn(s.rot))>.98)?(sn(ref.rot)>0?1:-1):0}
+const alignCeilAll=()=>{const a=alignPick();return a.length>1&&a.every(s=>s.kind==='ceil')};
+function alignBtns(side){const L=side?'벽 시작 쪽':'왼쪽',R=side?'벽 끝 쪽':'오른쪽';return [[['l',L,(side?'벽 시작 쪽에 가장 가까운':'가장 왼쪽')+' 면에 맞춰 한 줄로'],['c','가운데',L+' 끝과 '+R+' 끝의 가운데에 한 줄로'],['r',R,(side?'벽 끝 쪽에 가장 가까운':'가장 오른쪽')+' 면에 맞춰 한 줄로'],['dx','같은 간격','양 끝은 그대로 두고 사이를 벽을 따라 고르게 (3개 이상)']],
+  [['f','아래','가장 낮은 면의 아래 끝에 맞춰'],['m','가운데','가장 낮은 곳과 높은 곳의 가운데 높이로'],['b','위','가장 높은 면의 위 끝에 맞춰'],['dz','같은 간격','맨 아래·맨 위는 그대로 두고 사이 높이를 고르게 (3개 이상)']]]}
+const ALIGN_CEIL=[['lo','가장 낮은 면에','천장 면들의 설치 높이를 가장 낮은 면에 맞춤'],['mid','가운데','가장 낮은 면과 가장 높은 면의 가운데 높이로'],['hi','가장 높은 면에','천장 면들의 설치 높이를 가장 높은 면에 맞춤']];
+function alignMenuHtml(n){const side=alignSide(),ce=alignCeilAll(),cn=ce?0:alignPick().filter(s=>s.kind==='ceil').length,chb=()=>ALIGN_CEIL.map(q=>'<button data-ch="'+q[0]+'" title="'+q[2]+' — ⌘Z 로 되돌리기">'+q[1]+'</button>').join(''),L=side?'벽 시작 쪽':'왼쪽',R=side?'벽 끝 쪽':'오른쪽',lr=side?'벽 시작 쪽·끝 쪽':'왼쪽·오른쪽';
+  return '<div class="selalign"><div><b>기준</b><button data-base="edge"'+(ALIGN_EDGE?' class="on"':'')+' title="'+lr+'·아래·위를 LED 면의 끝선에 맞춤 — 크기가 달라도 끝이 나란히">끝선'+(ALIGN_EDGE?' ✓':'')+'</button><button data-base="center"'+(ALIGN_EDGE?'':' class="on"')+' title="'+lr+'·아래·위를 LED 면의 중심에 맞춤">중심'+(ALIGN_EDGE?'':' ✓')+'</button></div>'+alignBtns(side).map((row,k)=>k&&ce?'<div><b>높이 맞추기</b>'+chb()+'</div>':'<div><b>'+(k?'높이':side?'벽 따라':'가로')+'</b>'+row.filter(q=>n>2||q[0][0]!=='d').map(q=>'<button data-al="'+q[0]+'" title="'+q[2]+'">'+q[1]+'</button>').join('')+'</div>').join('')+(cn>1?'<div id="alignceilmix" title="고른 것 중 천장 면 '+cn+'개만 움직입니다 — 벽·바닥 면은 그대로"><b>천장 높이 맞추기</b>'+chb()+'</div>':'')+(side?'<div class="selside" id="alignside">벽 시작 쪽 = '+(side>0?'뒤(안쪽) · 벽 끝 쪽 = 앞(관람객 쪽)':'앞(관람객 쪽) · 벽 끝 쪽 = 뒤(안쪽)')+'</div>':'')+'<div class="selgap"><b>간격</b><input id="aligngap" type="text" inputmode="decimal" maxlength="7" placeholder="10" value="'+esc(ALIGN_GAP)+'" title="면 끝과 끝 사이 간격(cm, 0~2000) — 적고 Enter 또는 오른쪽 단추. '+(side?'벽 시작 쪽':'맨 왼쪽')+'(맨 아래) 면은 그대로"><i>cm</i><button data-gap="x" title="'+(side?'벽 시작 쪽':'맨 왼쪽')+' 면은 그대로 두고 벽을 따라 이 간격씩 차례로 놓기">'+(side?'벽 따라':'가로로')+'</button>'+(ce?'':'<button data-gap="z" title="맨 아래 면은 그대로 두고 위로 이 간격씩 차례로 쌓기">위아래로</button>')+'</div></div><div class="selnote" id="alignnote"></div>'}
+// 천장 면끼리 높이 맞추기(t322): 고른 천장 면의 설치 높이 y 를 가장 낮은 것·가운데·가장 높은 것 하나로 — build() 한 번이라 ⌘Z 한 단계
+const ceilTo=(all,mode)=>{const ys=all.map(s=>+s.y||0),lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys);return Math.round((mode==='lo'?lo:mode==='hi'?hi:(lo+hi)/2)*1000)/1000};
+// 셈만(t330): 맞출 천장 면 all·맞춰질 높이 to·면마다 움직일 거리 mv(모자라면 null) — alignCeil 이 적용하고 미리 보기 숫자(alignMoves)도 같은 셈을 쓴다
+const ceilPlan=mode=>{const pk=alignPick(),all=pk.filter(s=>s.kind==='ceil'),p={all,rest:pk.length-all.length,to:null,mv:null};if(all.length<2)return p;p.to=ceilTo(all,mode);p.mv=all.map(s=>Math.abs((+s.y||0)-p.to));return p};
+function alignCeil(mode){if(VIEW)return false;const p=ceilPlan(mode),all=p.all,rest=p.rest,to=p.to;if(!p.mv){say('높이 맞추기는 천장 면을 2개 이상 골라야 합니다');return false}
+  let ch=0;
+  all.forEach((s,q)=>{if(p.mv[q]>=.0005){s.y=to;ch++}});if(!ch){say('이미 같은 높이입니다');return false}
+  chip();panel();build();say('천장 면 '+all.length+'개를 '+(mode==='lo'?'가장 낮은 면':mode==='hi'?'가장 높은 면':'가운데')+' 높이('+to+'m)로 맞췄습니다'+(rest?' · 벽·바닥 면 '+rest+'개는 그대로':'')+' — ⌘Z 로 되돌리기');return true}
+// 맞출 수 있는 면: 가로는 기준 면과 같은 방향으로 선 벽면(다른 벽에 선 면은 그 벽에서 떨어지므로 뺀다)과 천장·바닥 면, 높이는 벽면만
+function alignOk(s,ax,deg){if(!s)return false;if(s.kind!=='wall')return !ax;return ax?true:Math.abs(Math.sin(((+s.rot||0)-deg)*Math.PI/180))<.02}
+// 셈만(t326): 맞출 면 all·면마다 옮길 거리 dv(모자라면 null) — alignSel 이 적용하고, 미리 보기 선(alignGuide)도 같은 셈을 쓴다
+function alignPlan(mode,gap){const ax=/^(f|m|b|dz|gz)$/.test(mode)?1:0,isG=mode[0]==='g',edge=isG||(ALIGN_EDGE&&/^[lrfb]$/.test(mode)),ref=S.surfaces[+selTag.slice(6)],deg=+(ref&&ref.rot)||0,sel=selAll().map(t=>S.surfaces[+t.slice(6)]),all=sel.filter(s=>alignOk(s,ax,deg)),need=mode[0]==='d'?3:2,p={ax,isG,edge,deg,all,need,skip:sel.length-all.length,bx:null,dv:null,mv:null};   // mv = 면마다 움직일 거리(m, t330) — 실제 옮기기와 미리 보기 숫자가 같이 쓴다
+  if(all.length<need)return p;p.bx=all.map(s=>ledBox(s,deg));
+  if(edge)p.dv=alignEdge(p.bx,mode,gap);else{const ps=p.bx.map(b=>[(b[0]+b[1])/2,(b[2]+b[3])/2]),np=alignCalc(ps,mode);p.dv=np.map((q,i)=>q[ax]-ps[i][ax])}p.mv=p.dv.map(Math.abs);return p}
+function alignSel(mode,gap){if(VIEW)return false;const p=alignPlan(mode,gap),ax=p.ax,isG=p.isG,edge=p.edge,all=p.all,skip=p.skip,tail=skip?(ax?' · 천장·바닥 면 ':' · 다른 벽에 선 ')+skip+'개는 그대로':'';
+  if(!p.dv){say((p.need>2?'같은 간격은 3개 이상':'줄 맞추기는 2개 이상')+' 골라야 합니다'+tail);return false}
+  const r3=v=>Math.round(v*1000)/1000,a=p.deg*Math.PI/180,dv=p.dv;let ch=0;
+  all.forEach((s,q)=>{const d=dv[q];if(p.mv[q]<.0005)return;ch++;if(ax)s.y=r3((+s.y||0)+d);else{s.x=r3((+s.x||0)+d*Math.cos(a));s.z=r3((+s.z||0)+d*Math.sin(a))}});
+  if(!ch){say('이미 맞춰져 있습니다'+tail);return false}
+  chip();panel();build();say(all.length+'개를 '+(isG?'간격 '+r1(gap*100)+'cm 로 '+(ax?'위아래로':'가로로')+' 놓았습니다':mode[0]==='d'?'같은 간격으로 벌렸습니다':edge?'끝선에 맞췄습니다':'한 줄로 맞췄습니다')+tail+' — ⌘Z 로 되돌리기');return true}
+// 맞출 선 미리 보기(t326): 줄 맞추기·높이 맞추기·간격 단추에 마우스를 올리면 「누르면 어느 선에 맞춰지는지」 가는 라임 선을 3D 에 그린다. 마우스를 떼거나 누르면 지운다.
+// 셈만 빌려 쓰고 S 는 안 건드린다 — 저장·되돌리기·공유 링크에 안 들어간다. alignGuide(key) = 선 끝점들 [[x,y,z,x,y,z]…] (계산만), key = 'al:l'·'ch:lo'·'gap:x' (단추의 data-al·data-ch·data-gap)
+let ALIGN_PRE='',guideMarks=null;const MGUIDE=new THREE.MeshBasicMaterial({color:0xD4F53C,transparent:true,opacity:.98,depthTest:false,toneMapped:false}),MGUIDE2=new THREE.MeshBasicMaterial({color:0x0B0D1E,transparent:true,opacity:.8,depthTest:false,toneMapped:false});   // MGUIDE2 = 라임 선 둘레의 남색 테두리(밝은 바닥·흰 콘텐츠 위에서도 보이게)
+// 단추 이름(key)을 셈에 넘길 값으로: 'al:l' → {mode:'l'}, 'gap:x' → {mode:'gx',gap:간격 m}(칸이 비었거나 범위 밖이면 null) — 미리 보기 선·움직일 거리가 같이 쓴다(t330)
+const alignKey=key=>{const k=String(key||'').split(':');if(k[0]==='gap'){const g=$('#aligngap'),v=String(g?g.value:ALIGN_GAP).trim(),cm=+v;return !v||!isFinite(cm)||cm<0||cm>2000?null:{mode:'g'+(k[1]==='z'?'z':'x'),gap:cm/100}}return k[0]==='al'&&/^(l|c|r|dx|f|m|b|dz)$/.test(k[1])?{mode:k[1]}:null};
+function alignMoves(key){const k=String(key||'').split(':');if(k[0]==='ch')return /^(lo|mid|hi)$/.test(k[1])?ceilPlan(k[1]).mv:null;const q=alignKey(key);return q?alignPlan(q.mode,q.gap).mv:null}
+function alignNote(key){const mv=alignMoves(key);if(!mv)return '';const n=mv.filter(d=>d>=.0005).length;return n?'가장 많이 움직이는 면이 '+r1(Math.max.apply(null,mv)*100)+'cm 이동'+(n<mv.length?' · '+(mv.length-n)+'개는 제자리':''):'이미 맞춰져 있어요'}
+function alignGuide(key){const k=String(key||'').split(':'),out=[],seen={},put=l=>{const id=l.map(v=>Math.round(v*100)).join();if(!seen[id]){seen[id]=1;out.push(l)}};
+  if(k[0]==='ch'){const all=alignPick().filter(s=>s.kind==='ceil');if(all.length<2)return out;const to=ceilTo(all,k[1]);
+    all.forEach(s=>{const a=(+s.rot||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),w=Math.max(.25,+s.w||1)/2,h=Math.max(.25,+s.h||1)/2,P=(u,v)=>[(+s.x||0)+u*cs-v*sn,(+s.z||0)+u*sn+v*cs],c=[P(-w,-h),P(w,-h),P(w,h),P(-w,h)];c.forEach((q,i)=>{const n=c[(i+1)%4];put([q[0],to,q[1],n[0],to,n[1]])})});
+    const o=all.slice().sort((p,q)=>(+p.x||0)-(+q.x||0)||(+p.z||0)-(+q.z||0)),f=o[0],l=o[o.length-1];put([+f.x||0,to,+f.z||0,+l.x||0,to,+l.z||0]);return out}
+  const ky=alignKey(key);if(!ky)return out;const mode=ky.mode,gap=ky.gap;
+  const p=alignPlan(mode,gap);if(!p.dv)return out;const a=p.deg*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),ax=p.ax,M=.3,P=(u,y,v)=>[u*cs-v*sn,y,u*sn+v*cs],
+    nb=p.bx.map((b,q)=>ax?[b[0],b[1],b[2]+p.dv[q],b[3]+p.dv[q]]:[b[0]+p.dv[q],b[1]+p.dv[q],b[2],b[3]]),i0=ax?2:0,
+    tg=b=>p.isG?[b[i0],b[i0+1]]:p.edge?[b[/^[lf]$/.test(mode)?i0:i0+1]]:[(b[i0]+b[i0+1])/2],vOf=s=>-(+s.x||0)*sn+(+s.z||0)*cs,
+    wl=p.all.map((s,q)=>s.kind==='wall'?q:-1).filter(q=>q>=0),y0=Math.min.apply(null,wl.map(q=>nb[q][2]))-M,y1=Math.max.apply(null,wl.map(q=>nb[q][3]))+M,
+    par=p.all.map((s,q)=>Math.abs(Math.sin(((+s.rot||0)-p.deg)*Math.PI/180))<.02?q:-1).filter(q=>q>=0),u0=Math.min.apply(null,par.map(q=>nb[q][0]))-M,u1=Math.max.apply(null,par.map(q=>nb[q][1]))+M;
+  p.all.forEach((s,q)=>{const v=vOf(s),W=Math.max(.25,+s.w||1),H=Math.max(.25,+s.h||1),r=((+s.rot||0)-p.deg)*Math.PI/180;
+    tg(nb[q]).forEach(t=>{if(!ax){if(s.kind==='wall')put(P(t,y0,v).concat(P(t,y1,v)));else{const hv=Math.abs(W/2*Math.sin(r))+Math.abs(H/2*Math.cos(r))+M,y=surfC(s)[1];put(P(t,y,v-hv).concat(P(t,y,v+hv)))}}
+      else if(par.includes(q))put(P(u0,t,v).concat(P(u1,t,v)));
+      else{const b=(+s.rot||0)*Math.PI/180,L=W/2+M,x=+s.x||0,z=+s.z||0;put([x-L*Math.cos(b),t,z-L*Math.sin(b),x+L*Math.cos(b),t,z+L*Math.sin(b)])}})});return out}
+function alignPre(key){key=VIEW?'':String(key||'');if(!key&&!ALIGN_PRE&&!(guideMarks&&guideMarks.children.length))return 0;if(!guideMarks){guideMarks=new THREE.Group();scene.add(guideMarks)}markClear(guideMarks);ALIGN_PRE=key;{const nt=$('#alignnote');if(nt)nt.textContent=key?alignNote(key):''}mvShow(key);if(!key)return 0;
+  const X=new THREE.Vector3(1,0,0);alignGuide(key).forEach(l=>{const A=new THREE.Vector3(l[0],l[1],l[2]),B=new THREE.Vector3(l[3],l[4],l[5]),d=B.clone().sub(A),n=d.length();if(n<.01)return;const m=new THREE.Mesh(new THREE.BoxGeometry(n,.04,.04),MGUIDE),e=new THREE.Mesh(new THREE.BoxGeometry(n+.06,.1,.1),MGUIDE2);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(X,d.normalize());m.renderOrder=12;e.renderOrder=11;m.add(e);guideMarks.add(m)});return guideMarks.children.length}
+// 면마다 움직일 거리(t336): 미리 보기 선이 뜰 때 움직일 LED 면 옆에 「→ 12cm」 작은 숫자(#alignmv 안 i.almv — 화면 위에 띄운 글자라 S·저장·되돌리기와 무관, 눌림도 안 받음).
+// alignShifts(key) = 움직일 것만 [{tag,from,to,cm}] (계산만 — alignPlan 의 dv·mv, 천장 높이는 ceilPlan 그대로, 맞출 면이 MV_MAX 개를 넘으면 빈 목록 = 한 줄 요약만). 화살표는 지금 화면에서 보이는 방향
+const MV_MAX=15;let MVS=[];
+function alignShifts(key){const k=String(key||'').split(':'),out=[],put=(s,d,m)=>{const c=surfC(s);out.push({tag:'media:'+S.surfaces.indexOf(s),from:c,to:[c[0]+d[0],c[1]+d[1],c[2]+d[2]],cm:r1(m*100)})};
+  if(k[0]==='ch'){if(!/^(lo|mid|hi)$/.test(k[1]))return out;const p=ceilPlan(k[1]);if(!p.mv||p.all.length>MV_MAX)return out;p.all.forEach((s,q)=>{if(p.mv[q]>=.0005)put(s,[0,p.to-(+s.y||0),0],p.mv[q])});return out}
+  const ky=alignKey(key);if(!ky)return out;const p=alignPlan(ky.mode,ky.gap);if(!p.dv||p.all.length>MV_MAX)return out;const a=p.deg*Math.PI/180;
+  p.all.forEach((s,q)=>{if(p.mv[q]<.0005)return;const d=p.dv[q];put(s,p.ax?[0,d,0]:[d*Math.cos(a),0,d*Math.sin(a)],p.mv[q])});return out}
+function mvShow(key){let box=$('#alignmv');MVS=key&&!VIEW?alignShifts(key):[];if(!box){if(!MVS.length)return;box=document.createElement('div');box.id='alignmv';$('#main').appendChild(box)}
+  box.innerHTML=MVS.map(m=>'<i class="almv" data-tag="'+m.tag+'" data-cm="'+m.cm+'"></i>').join('');mvPlace()}
+function mvPlace(){const box=$('#alignmv');if(!box||!MVS.length)return;const r=renderer.domElement.getBoundingClientRect(),o=box.getBoundingClientRect(),v=new THREE.Vector3(),scr=q=>{v.set(q[0],q[1],q[2]).project(camera);return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height,v.z]};
+  MVS.forEach((m,i)=>{const e=box.children[i];if(!e)return;const a=scr(m.from),b=scr(m.to),dx=b[0]-a[0],dy=b[1]-a[1],tx=(Math.abs(dx)>=Math.abs(dy)?(dx>=0?'→':'←'):(dy>0?'↓':'↑'))+' '+m.cm+'cm';
+    if(e.textContent!==tx)e.textContent=tx;e.style.display=a[2]<-1||a[2]>1?'none':'block';e.style.left=(a[0]-o.left)+'px';e.style.top=(a[1]-o.top)+'px'})}
+const alignPreKey=e=>{const b=e&&e.closest&&e.closest('#chip [data-al],#chip [data-ch],#chip [data-gap]');return b?(b.dataset.al?'al:'+b.dataset.al:b.dataset.ch?'ch:'+b.dataset.ch:'gap:'+b.dataset.gap):''};
+// 길게 누르기 · 움직일 거리(t330): 손가락(펜)으로 줄 맞추기 단추를 PRE_LONG_MS 동안 누르고 있으면 마우스를 올린 것과 같은 선이 뜨고, 떼면 실행하지 않고 선만 지운다(짧게 누르면 예전처럼 바로 실행).
+// 선이 뜰 때 메뉴 맨 아래 #alignnote 에 alignNote(key) 한 줄 — 「가장 많이 움직이는 면이 ○cm 이동」·「이미 맞춰져 있어요」. 거리는 alignMoves(key) = 실제 줄 맞추기가 쓰는 셈의 mv 그대로
+const PRE_LONG_MS=500;let PRE_TOUCH=false,PRE_LONG='',preLT=0,preXY=null,preSkip=0;
+const preLongEnd=()=>{clearTimeout(preLT);preLT=0;preXY=null;if(PRE_LONG){PRE_LONG='';preSkip=Date.now();alignPre('')}};
+addEventListener('pointerdown',e=>{PRE_TOUCH=e.pointerType==='touch';preLongEnd();const k=e.pointerType==='mouse'||VIEW?'':alignPreKey(e.target);if(!k)return;   // PRE_TOUCH: 손가락으로 누를 때 따라오는 가짜 mouseover 로는 안 그린다(선이 남으므로)
+  preXY=[e.clientX,e.clientY];preLT=setTimeout(()=>{preLT=0;PRE_LONG=k;alignPre(k)},PRE_LONG_MS)},true);
+// 터치 뒤 마우스(t341): 손가락으로 누른 뒤라도 진짜 마우스가 움직이면(pointerType mouse — 손가락이 만드는 가짜 mouseover 와 달리 손가락으로는 안 온다) 다시 마우스 미리 보기를 켠다
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!PRE_TOUCH)return;PRE_TOUCH=false;if(PRE_LONG||VIEW)return;const k=alignPreKey(e.target);if(k!==ALIGN_PRE)alignPre(k)},true);
+addEventListener('pointermove',e=>{if(preXY&&!PRE_LONG&&Math.hypot(e.clientX-preXY[0],e.clientY-preXY[1])>10)preLongEnd()},true);   // 메뉴를 옆으로 미는 중이면 길게 누르기가 아니다
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,preLongEnd,true));
+addEventListener('click',e=>{if(Date.now()-preSkip<700&&alignPreKey(e.target)){preSkip=0;e.stopPropagation();e.preventDefault()}},true);   // 길게 누른 뒤 손을 뗄 때 따라오는 누름은 실행하지 않는다
+addEventListener('contextmenu',e=>{if(alignPreKey(e.target)&&(PRE_TOUCH||preLT||PRE_LONG))e.preventDefault()},true);   // 길게 눌러도 브라우저 메뉴가 안 뜨게
+addEventListener('mouseover',e=>{if(PRE_LONG)return;const k=PRE_TOUCH?'':alignPreKey(e.target);if(k!==ALIGN_PRE)alignPre(k)});document.documentElement.addEventListener('mouseleave',()=>{if(!PRE_LONG)alignPre('')});
+// 간격 칸: 숫자(0~2000cm)일 때만. 놓기 전에 칸에서 커서를 뗀다(되돌리기 기록이 「이어 친 글자」로 묶이지 않게)
+function alignGap(v,gx){v=String(v==null?'':v).trim();const cm=+v;if(!v||!isFinite(cm)||cm<0||cm>2000)return false;ALIGN_GAP=v;ALIGN_GAX=gx==='z'?'z':'x';const ae=document.activeElement;if(ae&&ae.id==='aligngap')ae.blur();return alignSel('g'+ALIGN_GAX,cm/100)}
+addEventListener('input',e=>{if(e.target&&e.target.id==='aligngap')ALIGN_GAP=e.target.value});
+addEventListener('keydown',e=>{const tg=e.target;if(VIEW||!tg||tg.id!=='aligngap'||e.key!=='Enter'||e.isComposing||e.keyCode===229)return;e.preventDefault();alignGap(tg.value,ALIGN_GAX)});
+const chip=()=>{const c=$('#chip'),a=selAll(),s=S.surfaces[+selTag.slice(6)];if(a.length<2){SELSUB=false;ALIGN_OPEN=false}c.classList.toggle('open',ALIGN_OPEN);c.style.display=selTag&&s&&!VIEW?'block':'none';if(s)c.innerHTML=selChipHtml(MKIND[s.kind]+' '+(+selTag.slice(6)+1),!VIEW,a.length);selMark();if(typeof alignPre==='function')alignPre('')};
+// 여러 면 고르기 · 네모 고르기(t304 — 도면 화면 t278·t298 과 같은 규칙): selTag = 마지막에 고른 면, SELS = 2개 이상일 때 전체(늘 selAll() 로 읽는다), SELADD 「더 고르기」, SELSUB 「네모로 빼기」. 선택은 S·되돌리기·공유 링크에 안 들어간다
+const selOk=t=>/^media:\d+$/.test(t)&&!!S.surfaces[+t.slice(6)];
+function selAll(){return (SELS.length>1?SELS:selTag?[selTag]:[]).filter(selOk)}
+function selSet(t){selTag=t||'';SELS=[];SELSUB=false;if(!selTag)SELADD=false}
+function selPut(a,add){if(a.length<2){selSet(a[0]||'');if(add&&a.length)SELADD=true}else{SELS=a;selTag=a[a.length-1]}chip();panel()}
+function selToggle(t){if(VIEW||!selOk(t))return;const a=selAll(),k=a.indexOf(t);if(k>=0)a.splice(k,1);else a.push(t);selPut(a,SELADD)}
+const surfC=s=>{const Hm=Math.max(.25,+s.h||1),y0=+s.y||0;return [+s.x||0,s.kind==='wall'?y0+Hm/2:s.kind==='floor'?Math.max(.11,y0+.11):y0,+s.z||0]};   // 면 가운데 — build() 가 놓는 자리와 같다
+// 화면 네모 안에 가운데가 들어온 LED 면들 — 계산만
+function boxTags(x0,y0,x1,y1){const r=renderer.domElement.getBoundingClientRect(),L=Math.min(x0,x1),R=Math.max(x0,x1),T=Math.min(y0,y1),B=Math.max(y0,y1),out=[],v=new THREE.Vector3();
+  S.surfaces.forEach((s,i)=>{const c=surfC(s);v.set(c[0],c[1],c[2]).project(camera);if(v.z<-1||v.z>1)return;const cx=r.left+(v.x+1)/2*r.width,cy=r.top+(1-v.y)/2*r.height;if(cx>=L&&cx<=R&&cy>=T&&cy<=B)out.push('media:'+i)});return out}
+function selBox(tags){if(VIEW)return 0;const a=selAll();let n=0;tags.forEach(t=>{if(selOk(t)&&!a.includes(t)){a.push(t);n++}});if(n)selPut(a,SELADD);return n}
+function selUnbox(tags){if(VIEW)return 0;const a=selAll(),b=a.filter(t=>!tags.includes(t)),n=a.length-b.length;if(n)selPut(b,SELADD);return n}
+// 3D 속 표시: 2개 이상 고른 면은 옅은 라임 덮개(selMarks), 네모를 끄는 동안 더해질 면은 더 옅은 흰 덮개·빠질 면은 자홍 덮개(boxMarks, BOXPRE)
+const MARKM=(c,o)=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,transparent:true,opacity:o,depthTest:false}),MSEL=MARKM(0xD4F53C,.3),MPRE=MARKM(0xffffff,.28),MPRESUB=MARKM(0xFF6FB5,.42),MEDGE=MARKM(0x0B0D1E,.85),MEDGE2=MARKM(0xffffff,.9);   // MEDGE·MEDGE2 = 미리 표시 덮개 둘레의 남색·흰 두 겹 테두리(t310 — 흰 콘텐츠·어두운 콘텐츠 어디서나 보이게)
+function markPut(g,t,m){const s=S.surfaces[+t.slice(6)],c=surfC(s),o=new THREE.Group(),p=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.25,+s.w||1)+.12,Math.max(.25,+s.h||1)+.12),m);
+  o.position.set(c[0],c[1],c[2]);o.rotation.y=-(+s.rot||0)*Math.PI/180;if(s.kind==='ceil')p.rotation.x=Math.PI/2;if(s.kind==='floor')p.rotation.x=-Math.PI/2;p.renderOrder=9;o.add(p);g.add(o);if(m===MSEL)return;const W=p.geometry.parameters.width,H=p.geometry.parameters.height;
+  [[MEDGE,.09,0],[MEDGE2,.04,.09]].forEach(q=>{const f=q[1],n=q[2];[[W+2*(n+f),f,0,H/2+n+f/2],[W+2*(n+f),f,0,-H/2-n-f/2],[f,H+2*n,W/2+n+f/2,0],[f,H+2*n,-W/2-n-f/2,0]].forEach(r=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(r[0],r[1]),q[0]);e.position.set(r[2],r[3],0);e.renderOrder=10;p.add(e)})})}
+function markClear(g){while(g.children.length){const o=g.children[0];o.traverse(q=>{if(q.geometry)q.geometry.dispose()});g.remove(o)}}
+function selMark(){if(!selMarks){selMarks=new THREE.Group();boxMarks=new THREE.Group();scene.add(selMarks);scene.add(boxMarks)}markClear(selMarks);if(VIEW||SELS.length<2)return;selAll().forEach(t=>markPut(selMarks,t,MSEL))}
+function boxPre(tags,sub){if(!boxMarks)selMark();markClear(boxMarks);const a=selAll();BOXPRE=VIEW||!tags?[]:tags.filter(t=>sub?a.includes(t):selOk(t)&&!a.includes(t));BOXPRE.forEach(t=>markPut(boxMarks,t,sub?MPRESUB:MPRE))}
 function pick(cx,cy){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),camera);
   for(const h of ray.intersectObjects(dyn.children,true)){let o=h.object;if(o.userData.lbl)continue;while(o&&!o.userData.sel)o=o.parent;if(o)return o.userData.sel;if(!h.object.userData.hit)return ''}return ''}
 function floorAt(cx,cy,y){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),camera);const v=new THREE.Vector3();return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),v)?v:null}
-{const cv=renderer.domElement;let dn=null;
-  cv.addEventListener('pointerdown',e=>{if(VIEW)return;dn={x:e.clientX,y:e.clientY,moved:false};const t=pick(e.clientX,e.clientY);if(t){const s=S.surfaces[+t.slice(6)],y=s.kind==='wall'?0:+s.y||0,h0=floorAt(e.clientX,e.clientY,y);dn.drag=t;dn.y=y;dn.off=h0?{x:(+s.x||0)-h0.x,z:(+s.z||0)-h0.z}:{x:0,z:0};controls.enabled=false;cv.setPointerCapture(e.pointerId)}});
-  cv.addEventListener('pointermove',e=>{if(!dn)return;if(Math.abs(e.clientX-dn.x)+Math.abs(e.clientY-dn.y)>4)dn.moved=true;if(!dn.drag||!dn.moved)return;const hp=floorAt(e.clientX,e.clientY,dn.y);if(!hp)return;const s=S.surfaces[+dn.drag.slice(6)];s.x=r1(hp.x+dn.off.x);s.z=r1(hp.z+dn.off.z);dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})});
-  cv.addEventListener('pointerup',e=>{const d=dn;dn=null;controls.enabled=true;if(!d)return;if(d.drag){selTag=d.drag;chip();panel();const c=document.querySelector(`[data-sec="${selTag}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
-    if(!d.moved){selTag='';chip();panel()}})}
-addEventListener('keydown',e=>{if(VIEW||!selTag||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;const st=e.shiftKey?.5:e.altKey?.01:.1,dv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!dv)return;e.preventDefault();
-  const s=S.surfaces[+selTag.slice(6)];if(!s)return;s.x=r2((+s.x||0)+dv[0]);s.z=r2((+s.z||0)+dv[1]);panel();build()});
+{const cv=renderer.domElement;let dn=null;cv.style.touchAction='none';
+  const sb=document.createElement('div');sb.id='selbox';document.body.appendChild(sb);   // Shift+끌기(더하기)·⌥+끌기(빼기)로 그리는 점선 네모(t304)
+  const boxEnd=()=>{sb.style.display='none';boxPre(null)};
+  cv.addEventListener('pointercancel',()=>{const d=dn;dn=null;controls.enabled=true;hHold=false;if(d&&d.box)boxEnd()});
+  cv.addEventListener('pointerdown',e=>{if(VIEW)return;dn={x:e.clientX,y:e.clientY,moved:false};const t=pick(e.clientX,e.clientY);if(t){const s=S.surfaces[+t.slice(6)],y=s.kind==='wall'?0:+s.y||0,h0=floorAt(e.clientX,e.clientY,y);dn.drag=t;dn.y=y;dn.off=h0?{x:(+s.x||0)-h0.x,z:(+s.z||0)-h0.z}:{x:0,z:0};dn.more=e.shiftKey||e.metaKey||e.ctrlKey||SELADD;
+      if(SELS.length>1&&selAll().includes(t)&&h0)dn.grp={h:h0,a:selAll().map(q=>{const u=S.surfaces[+q.slice(6)];return [u,+u.x||0,+u.z||0]})};   // 여러 면 고른 것 중 하나를 끌면 같이 옮긴다
+      controls.enabled=false;hHold=true;cv.setPointerCapture(e.pointerId)}
+    else if((e.shiftKey||e.altKey||SELADD||SELSUB)&&!e.button){dn.box=true;dn.sub=e.altKey||(SELSUB&&!e.shiftKey);controls.enabled=false;cv.setPointerCapture(e.pointerId)}});   // 빈 곳(LED 면이 아닌 곳)에서 Shift·「더 고르기」 → 네모 고르기, ⌥·「네모로 빼기」 → 네모로 빼기
+  cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.abs(dx)+Math.abs(dy)>4)dn.moved=true;
+    if(dn.box){if(Math.hypot(dx,dy)>=8)dn.boxed=true;if(dn.boxed){sb.className=dn.sub?'sub':'';boxPre(boxTags(dn.x,dn.y,e.clientX,e.clientY),dn.sub);sb.style.display='block';sb.style.left=Math.min(dn.x,e.clientX)+'px';sb.style.top=Math.min(dn.y,e.clientY)+'px';sb.style.width=Math.abs(dx)+'px';sb.style.height=Math.abs(dy)+'px'}return}
+    if(!dn.drag||!dn.moved)return;const hp=floorAt(e.clientX,e.clientY,dn.y);if(!hp)return;
+    if(dn.grp)dn.grp.a.forEach(q=>{q[0].x=r1(q[1]+hp.x-dn.grp.h.x);q[0].z=r1(q[2]+hp.z-dn.grp.h.z)});else{const s=S.surfaces[+dn.drag.slice(6)];s.x=r1(hp.x+dn.off.x);s.z=r1(hp.z+dn.off.z)}
+    dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})});
+  cv.addEventListener('pointerup',e=>{const d=dn;dn=null;controls.enabled=true;hHold=false;if(!d)return;
+    if(d.box){boxEnd();if(d.boxed&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>=8){(d.sub?selUnbox:selBox)(boxTags(d.x,d.y,e.clientX,e.clientY));return}d.moved=false}   // 8px 미만으로 끈 것은 클릭으로 본다
+    if(d.drag){if(d.dragged){histNote();if(d.grp){chip();panel();return}}else if(d.more)return selToggle(d.drag);
+      selSet(d.drag);chip();panel();const c=document.querySelector(`[data-sec="${selTag}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
+    if(!d.moved){selSet('');chip();panel()}})}
+addEventListener('keydown',e=>{if(VIEW||!selTag||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(e.key==='Escape'){selSet('');chip();panel();return}
+  const st=e.shiftKey?.5:e.altKey?.01:.1,dv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!dv)return;e.preventDefault();
+  const a=selAll();if(!a.length)return;a.forEach(t=>{const s=S.surfaces[+t.slice(6)];s.x=r2((+s.x||0)+dv[0]);s.z=r2((+s.z||0)+dv[1])});panel();build()});   // 여러 면을 골랐으면 모두 같이 — build() 한 번이라 되돌리기 한 단계
+// 고른 LED 면 복제(⌘D·Ctrl+D·선택 표시의 「복제」 단추) · 지우기(Delete·Backspace·「지우기」 단추) — t273, 도면 화면(t258)과 같은 규칙. 여러 면을 골랐으면 모두에(t304).
+// 둘 다 끝에 build() 한 번이라 되돌리기 한 단계에 들어간다. 입력 칸·한글 조합 중·보기 전용에서는 동작하지 않는다
+function dupSel(){if(VIEW)return false;const all=selAll();if(!all.length)return false;const nw=[],add=SELADD;
+  all.forEach(t=>{const s=S.surfaces[+t.slice(6)],c=JSON.parse(JSON.stringify(s)),lw=(+S.space.w||10)/2,ld=(+S.space.d||10)/2,x=+s.x||0,z=+s.z||0,a=(+s.rot||0)*Math.PI/180,dx=.5*Math.cos(a),dz=.5*Math.sin(a),
+    inn=k=>Math.abs(x+k*dx)<=lw+1e-9&&Math.abs(z+k*dz)<=ld+1e-9,k=inn(1)||!inn(-1)?1:-1;c.x=r2(x+k*dx);c.z=r2(z+k*dz);   // 면이 놓인 방향(벽)을 따라 0.5m 옆 — 돌려 세운 옆벽 LED 도 방 안쪽으로 안 나온다(t278). 공간 밖으로 나가면 반대쪽으로
+    S.surfaces.push(c);nw.push('media:'+(S.surfaces.length-1))});
+  if(nw.length>1){SELS=nw;selTag=nw[nw.length-1]}else{selSet(nw[0]);SELADD=add}chip();panel();build();say((nw.length>1?nw.length+'개를 ':'')+'복제했습니다 — ⌘Z 로 되돌리기');return true}
+function delSel(){if(VIEW)return false;const all=selAll();if(!all.length)return false;
+  all.map(t=>+t.slice(6)).sort((a,b)=>b-a).forEach(i=>S.surfaces.splice(i,1));selSet('');chip();panel();build();say((all.length>1?all.length+'개를 ':'')+'지웠습니다 — ⌘Z 로 되돌리기');return true}
+addEventListener('keydown',e=>{if(VIEW||e.isComposing||e.keyCode===229)return;const tg=e.target;if(tg&&(/INPUT|SELECT|TEXTAREA/.test(tg.tagName)||tg.isContentEditable))return;
+  const k=(e.key||'').toLowerCase();
+  if(k==='d'&&(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)dupSel();return}   // 브라우저 즐겨찾기(⌘D)는 편집 화면에서 막는다
+  if((k==='delete'||k==='backspace')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&selTag&&S.surfaces[+selTag.slice(6)]){e.preventDefault();delSel()}});
 
 function resize(){const W=el.clientWidth,H=el.clientHeight;renderer.setSize(W,H);applyView(true)}
 addEventListener('resize',resize);
+// 위쪽 단추 줄이 좁은 화면(태블릿·휴대폰)에서 여러 줄이 되면 그 높이(--barh)만큼 아래 것들(선택 표시·항목 목록)을 내린다 — 한 줄(PC)일 때는 예전 자리 그대로
+if(window.ResizeObserver)new ResizeObserver(()=>{const b=$('#bar');if(b&&b.offsetHeight)$('#main').style.setProperty('--barh',b.offsetHeight+'px')}).observe($('#bar'));
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 (function loop(now){requestAnimationFrame(loop);if(anim){const k=Math.min(1,((now||0)-anim.s)/900),e=ease(k);camera.position.lerpVectors(anim.from.p,anim.to.p,e);controls.target.lerpVectors(anim.from.t,anim.to.t,e);if(k===1)anim=null}
   controls.update();mediaTick();renderer.render(scene,camera)})();
@@ -367,13 +624,19 @@ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 // ───────── 시작 ─────────
 (async()=>{
   if(VIEW){document.body.classList.add('viewer');
-    try{if(location.hash.startsWith('#s='))S=fixState((await openSealed(HPAY)).s);else if(location.hash.startsWith('#v=')){const o=await unpackScene(HPAY);S=fixState(o.s)}else useTpl('forest');
-      view=HOPT.get('view')||(S.surfaces.length?'front':'out')}catch(e){useTpl('forest');document.body.insertAdjacentHTML('beforeend',`<div id="box"><div class="in" style="max-width:480px"><h1>링크를 열지 못했습니다</h1><div class="sub">${e===404?'방금 만든 링크라면 1분쯤 뒤에 다시 열어 주세요.':'주소가 중간에 잘렸을 수 있습니다. 보낸 분에게 링크를 다시 받아 주세요.'} 아래는 예시 화면입니다.</div><button id="close">닫기</button></div></div>`)}
+    try{if(location.hash.startsWith('#s='))S=fixState(checkX(await openSealed(HPAY)).s);else if(location.hash.startsWith('#v=')){const o=checkX(await unpackScene(HPAY));S=fixState(o.s)}else useTpl('forest');
+      view=HOPT.get('view')||(S.surfaces.length?'front':'out')}catch(e){useTpl('forest');document.body.insertAdjacentHTML('beforeend',`<div id="box"><div class="in" style="max-width:480px"><h1>링크를 열지 못했습니다</h1><div class="sub">${openFail(e)} 아래는 예시 화면입니다.</div><button id="close">닫기</button></div></div>`)}
     const d=S.when&&S.when.date?new Date(S.when.date+'T00:00:00'):null;
     $('#vtitle').innerHTML=`<b>${esc(S.name||'미디어월 미리보기')}</b>${d&&!isNaN(d)?`<br><span style="color:var(--lime)">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</span>`:''}<br><span style="color:var(--dim)">${S.surfaces.map(s=>`${MKIND[s.kind]} ${s.w}×${s.h}m`).join(' · ')}</span><br><span style="color:var(--dim)">위 버튼으로 시점을 바꾸고, 끌어서 돌려 봅니다</span>`;
     build();resize();camera.position.set(0,0,0);applyView();bar();return}
-  try{const c=JSON.parse(localStorage.getItem('place-media-current')||'null');if(c&&c.s&&c.s.surfaces&&c.s.surfaces.length){S=fixState(c.s);sceneName=c.name||''}else useTpl('forest')}catch(e){useTpl('forest')}
+  try{const c=JSON.parse(localStorage.getItem('place-media-current')||'null');if(c&&c.s&&c.s.surfaces&&c.s.surfaces.length){S=fixState(c.s);sceneName=c.name||'';if(sceneName){if(c.l&&typeof c.l==='object')EV0={event:typeof c.l.event==='string'?c.l.event:'',evoff:c.l.evoff===true};else evBase()}}else useTpl('forest')}catch(e){useTpl('forest')}
+  // 도면 「이 행사의 미디어월」에서 넘어온 주소: #open=저장된 미디어월 이름 → 그것을 불러온다 / #ev=행사 이름 → 그 행사용 새 미디어월
+  // (저장 안 한 작업이 남아 있으면 지우지 않고 그 작업에 행사만 골라 둔다). 주소 뒤 글자는 읽은 뒤 지운다
+  const hk=location.hash.slice(1,location.hash.indexOf('=')+1||1);let hv='';try{hv=decodeURIComponent(location.hash.slice(hk.length+1)).slice(0,120)}catch(e){}
+  const go=(hk==='open='||hk==='ev=')&&hv?hk:'';if(go)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(go==='ev='){if(sceneName){useTpl('forest');sceneName=''}if(!S.event||S.event===hv){S.event=hv;msg=`「${hv}」 행사용 미디어월입니다. 이름을 적고 「저장」하면 이 행사에 이어져요.`}}
   panel();build();resize();camera.position.set(0,0,0);view='front';applyView();bar();refresh();
+  if(go==='open='&&await openSaved(hv)){view='front';applyView();bar()}
 })();
 </script>
 <script>
@@ -386,6 +649,10 @@ if(!document.body.classList.contains('viewer')&&!window.PLACE_PUBLIC)fetch('/api
     const opt={categories:sh.categories,current:'pre',isAdmin:sh.is_admin,portalUrl:sh.portal_url,here:{id:'pre',href:'/media.html'},links:sh.links};
     window.WoogooniRail.render(rail,opt);const tabs=document.createElement('nav');document.body.append(tabs);window.WoogooniRail.renderTabs(tabs,{...opt,current:'more'});window.dispatchEvent(new Event('resize'))};
   document.head.append(js)}).catch(()=>{});
+</script>
+<script>
+// 글꼴(사내 파일 vendor/fonts)이 3D 화면보다 늦게 오면 이름표·현수막 글자가 기본 글꼴로 그려진 채 남는다 — 다 받았을 때 한 번 다시 그린다
+if(document.fonts&&document.fonts.addEventListener){let ft=0;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(ft);ft=setTimeout(()=>{try{if(typeof build==='function')build()}catch(e){}},200)})}
 </script>
 </body>
 </html>
