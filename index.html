@@ -32,6 +32,7 @@
   #bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
   #bar .sp{flex:1}
   #histbar{position:absolute;left:12px;bottom:50px;z-index:2;display:flex;gap:6px}#histbar button:disabled{opacity:.35;cursor:default}body.viewer #histbar{display:none!important}
+  #dimbtn{position:absolute;left:12px;bottom:90px;z-index:2}body.viewer #dimbtn{left:auto;right:12px;bottom:46px}   /* 「위에서」 치수선 끄고 켜기 — 위쪽 단추 줄에 넣으면 휴대폰에서 한 줄이 늘어 메뉴가 밀린다 */
   #view{position:absolute;inset:0}
   canvas{display:block}
   #palette{display:none;position:absolute;right:12px;top:calc(var(--barh,32px) + 24px);z-index:3;width:216px;background:rgba(20,23,46,.96);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:calc(100% - var(--barh,32px) - 48px);overflow:auto}
@@ -109,7 +110,7 @@ const S = {
   people:[{role:'발표자',mode:'stand',x:0,tw:1800}],
   when:{date:'',note:''},
   rigs:[],lights:[],boards:[],lines:[],consoles:[],beams:[],
-  seats:{rows:4,cols:12,chair:-1,layout:'theater',angle:15,tableD:1.8,perTable:10,rise:30,back:3},
+  seats:{rows:4,cols:12,chair:-1,layout:'theater',angle:15,tableD:1.8,perTable:10,rise:30,back:3,num:'row',numStart:1},
   items:[],
   cams:[{name:'CAM 1',x:0,dist:5.5,h:1.7,lens:'xa20',f:30,ext:0,shot:''},{name:'CAM 2',x:-6,dist:3,h:1.7,lens:'xa20',f:15,ext:0,shot:''},{name:'CAM 3',x:6,dist:3,h:1.7,lens:'xa20',f:15,ext:0,shot:''}]
 };
@@ -117,7 +118,7 @@ const UNITS={'1.2x1.2':[1.2,1.2,'1,200 × 1,200mm'],'1.82x0.91':[1.82,0.91,'1,82
 const HEIGHTS=[[0,'안 씀'],[20,'200mm'],[40,'400mm'],[60,'600mm']],LEDW=1.28;
 const r2=v=>Math.round(v*100)/100;
 const LENS=[[60,'넓게 (전체 풀샷)'],[35,'보통 (무대 전체)'],[20,'당겨서 (발표자 상반신)'],[10,'망원 (얼굴 클로즈업)']];
-let view='3d',_pb=false;
+let view='3d',_pb=false,DIMS=true;try{DIMS=localStorage.getItem('wplace-dims')!=='0'}catch(e){}   // DIMS = 「위에서」 치수선 보이기
 const whenTxt=()=>{const w=S.when||{};if(!w.date&&!w.note)return '';let d='';if(w.date){const t=new Date(w.date+'T00:00:00');d=isNaN(t)?w.date:`${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일(${'일월화수목금토'[t.getDay()]})`}return [d,w.note].filter(Boolean).join(' · ')};
 // ── 공유(보기 전용): 배치 내용을 주소 뒤(#v=...)에 담는다. 서버에 저장하지 않으므로 어느 웹 주소에 올려도 열린다.
 const VIEW=location.hash.startsWith('#v=')||location.hash.startsWith('#s=');
@@ -533,7 +534,8 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <h2 data-sec="seats">객석</h2>
   <label>놓는 방식<select data-p="seats.layout" data-str>${[['theater','일자로 (극장식)'],['curve','둥글게 (부채꼴)'],['chevron','비스듬히 (V자)'],['round','원탁 (연회식)'],['class','책상과 함께 (강의식)'],['tier','계단식 (수납 객석)']].map(o=>`<option value="${o[0]}" ${S.seats.layout===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
   ${(t=>t?`<div class="row two" style="margin-top:6px">${num('seats.rows','테이블 줄 수',1)}${num('seats.cols','한 줄 테이블 수',1)}</div>
-  <div class="row two">${S.seats.layout==='round'?`<label>원탁 지름<select data-p="seats.tableD">${[1.2,1.5,1.8].map(v=>`<option value="${v}" ${S.seats.tableD==v?'selected':''}>${v*1000}mm</option>`).join('')}</select></label>`:'<label>책상<input value="1800 × 450mm" disabled></label>'}${num('seats.perTable','테이블당 의자',1)}</div>${S.seats.layout==='round'?`<div class="row" style="margin-top:6px">${num('seats.pitch','원탁 간격 m (0=자동)',0.1)}</div>`:''}`
+  <div class="row two">${S.seats.layout==='round'?`<label>원탁 지름<select data-p="seats.tableD">${[1.2,1.5,1.8].map(v=>`<option value="${v}" ${S.seats.tableD==v?'selected':''}>${v*1000}mm</option>`).join('')}</select></label>`:'<label>책상<input value="1800 × 450mm" disabled></label>'}${num('seats.perTable','테이블당 의자',1)}</div>${S.seats.layout==='round'?`<div class="row" style="margin-top:6px">${num('seats.pitch','원탁 간격 m (0=자동)',0.1)}</div>`:''}
+  <div class="row two" style="margin-top:6px"><label>테이블 번호<select data-p="seats.num" data-str>${[['row','가로 순 (무대 왼쪽 앞부터 →)'],['col','세로 순 (무대 왼쪽 앞부터 ↓)'],['off','번호 없음']].map(o=>`<option value="${o[0]}" ${(S.seats.num||'row')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>${num('seats.numStart','시작 번호',1)}</div>`
   :S.seats.layout==='tier'?`<div class="row two" style="margin-top:6px">${num('seats.rows','단 수',1)}${num('seats.cols','한 단 좌석 수',1)}</div><div class="row two">${num('seats.rise','한 단 높이 cm',5)}${num('seats.back','뒤 벽에서 m')}</div>`
   :`<div class="row ${S.seats.layout==='chevron'?'':'two'}" style="margin-top:6px">${num('seats.rows','줄 수',1)}${num('seats.cols','한 줄 의자 수',1)}${S.seats.layout==='chevron'?num('seats.angle','꺾는 각도 °',5):''}</div>`)(S.seats.layout==='round'||S.seats.layout==='class')}
   <label>의자 종류<select data-p="seats.chair"><option value="-1">기본 의자 (440×440)</option>${CHAIRS.map(c=>`<option value="${c.id}" ${S.seats.chair==c.id?'selected':''}>${c.name} · ${c.w}×${c.d}</option>`).join('')}</select></label>
@@ -645,10 +647,10 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='loadscene'&&e.target.value){LOADQ='';loadScene(e.target.value)}
 });
 function snap(v){   // 그 보기 화면을 그림으로 (카메라 화면은 16:9로 잘라서)
-  const keep=view;view=v;applyView();renderer.render(scene,camera);const cv=renderer.domElement;let url;
+  const keep=view;view=v;SNAP=true;applyView();renderer.render(scene,camera);const cv=renderer.domElement;let url;
   if(v.startsWith('cam')){const W=cv.width,H=cv.height,asp=W/H,fw=asp>16/9?H*16/9:W,fh=asp>16/9?H:W*9/16,o=document.createElement('canvas');o.width=640;o.height=360;
     o.getContext('2d').drawImage(cv,(W-fw)/2,(H-fh)/2,fw,fh,0,0,640,360);url=o.toDataURL('image/jpeg',.88)}else url=cv.toDataURL('image/jpeg',.9);
-  view=keep;applyView();return url}
+  view=keep;SNAP=false;applyView();return url}
 function showSheet(){
   const top=snap('top'),title=sceneName.trim()||S.venue.name||'행사',sw=+S.screen.cw>0?+S.screen.cw:r2(Math.round(S.screen.n)*LEDW);
   const rows=S.cams.map((c,i)=>{const D=camPos(c).distanceTo(camAim(c)),f=camF(c),SH=camSH(c),[lo,hi,l]=lensR(c),base=camBase(c),bd=BODIES[c.body]||BODIES.g2_4k,maxB=hi*.7/SH;
@@ -764,7 +766,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='addframe'){const L=G.led||{};if(!L.sw){say('먼저 LED 크기를 넣어 주세요.');return}const f=newFrame('layher',0,0);S.screen.off=Math.max(+S.screen.off||1,r1(f.dep+.9));panel();build();
     const L2=G.led;f.z=r2(L2.z-.1-f.dep/2-G.frontZ);f.stuck=1;S.rigs.push(f);panel();build();selectTag('rig:'+(S.rigs.length-1))}
   if(t.id==='warnchip')selectTag('safety');
-  if(t.id==='palbtn')$('#palette').classList.toggle('open');
+  if(t.id==='dimbtn'){DIMS=!DIMS;try{localStorage.setItem('wplace-dims',DIMS?'1':'0')}catch(x){}applyView()}
+  if(t.id==='palbtn'){$('#palette').classList.toggle('open');if(view==='top')applyView()}
   if(t.dataset.go){selectTag(t.dataset.go)}
   if(t.dataset.delrig!==undefined){const k=+t.dataset.delrig;S.rigs.splice(k,1);S.lights.forEach(l=>{if(l.rig===k)l.rig=-1;else if(l.rig>k)l.rig--});selectTag('');panel();build()}
   if(t.dataset.delopen!==undefined){S.venue.openings.splice(+t.dataset.delopen,1);panel();build()}
@@ -813,7 +816,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.camoff!==undefined){const c=S.cams[+t.dataset.camoff];if(c){c.on=-1;c.riser=0}panel();build();return}
   if(t.dataset.camadd!==undefined){const i=+t.dataset.camadd,h=S.cams[i];if(h){const n={name:'CAM '+(S.cams.length+1),x:h.x,dist:h.dist,h:h.h||1.7,body:h.body,lens:h.lens||'xa20',f:camF(h),ext:0,shot:'',riser:0,stairs:0,op:0,on:i};S.cams.push(n);camPair(h,n);say(`${h.name} 단에 ${n.name}을 같이 올렸어요 — ⌘Z 로 되돌리기`)}panel();build();return}
   if(t.id==='addcam'){S.cams.push({name:'CAM '+(S.cams.length+1),x:0,dist:6,h:1.7,lens:'xa20',f:20,ext:0,shot:'',riser:0,stairs:0,op:0});panel();build()}
-  if(t.id==='save'){renderer.render(scene,camera);const a=document.createElement('a');a.download='W플레이스_'+(sceneName.trim()||'시안')+'_'+view+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
+  if(t.id==='save'){const of=view==='top'&&camera.view&&camera.view.enabled&&[camera.view.offsetX,camera.view.offsetY],put=(x,y)=>{camera.view.offsetX=x;camera.view.offsetY=y;camera.updateProjectionMatrix()};if(of)put(TOPX,0);renderer.render(scene,camera);if(of)put(...of);const a=document.createElement('a');a.download='W플레이스_'+(sceneName.trim()||'시안')+'_'+view+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
 });
 
 // ───────── 3D ─────────
@@ -876,12 +879,24 @@ const mat={floor:M(0x8f8b83),wall:M(0xe8e4dc),wood:M(0xffffff,{map:(()=>{const t
 function box(w,h,d,m,x,y,z,p=dyn,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;p.add(o);return o}
 function wall(w,h,m,x,y,z,ry,p=dyn){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;o.receiveShadow=true;p.add(o);return o}
 function label(text,x,y,z,scale=1,col='#D4F53C'){
-  const c=document.createElement('canvas');c.width=640;c.height=96;const g=c.getContext('2d');
-  g.fillStyle='rgba(11,13,30,.88)';g.beginPath();g.roundRect(2,2,636,92,24);g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();
-  g.fillStyle=col;g.font='600 44px Pretendard,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,320,50);
+  // 이름표 폭은 글자 길이에 맞춘다(예전에는 늘 640 — 빈 자리가 길어 서로 덮고, 긴 글은 잘렸다)
+  const FT='600 44px Pretendard,sans-serif',c=document.createElement('canvas'),g=c.getContext('2d');g.font=FT;c.width=Math.ceil(g.measureText(text).width)+52;c.height=96;const W=c.width;
+  g.fillStyle='rgba(11,13,30,.88)';g.beginPath();g.roundRect(2,2,W-4,92,24);g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();
+  g.fillStyle=col;g.font=FT;g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,50);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,toneMapped:false}));
-  s.scale.set(3.4*scale,0.51*scale,1);s.position.set(x,y,z);s.renderOrder=9;helpers.add(s);
+  s.scale.set(.51*scale*W/96,.51*scale,1);s.position.set(x,y,z);s.renderOrder=9;s.userData.tag=[.51*scale,W/96,x,z,y];helpers.add(s);return s;
 }
+// 테이블 번호(2026-12-10): 놓인 테이블마다 윗면에 눕힌 숫자. seats.num = row(가로 순)·col(세로 순)·off, seats.numStart = 시작 번호. 홀에 안 들어가 빠진 테이블은 건너뛰고 이어서 센다
+let TNUM={};   // 숫자 그림은 한 번만 그려 두고 다시 쓴다
+function tnumMat(n){if(TNUM[n])return TNUM[n];const t=String(n),c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.font=`700 ${t.length>2?62:88}px Pretendard,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  g.lineWidth=12;g.lineJoin='round';g.strokeStyle='#ffffff';g.strokeText(t,64,68);g.fillStyle='#0B0D1E';g.fillText(t,64,68);
+  return TNUM[n]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false})}
+function tableNums(tabs,size,max){const m=S.seats.num||'row',n0=Math.max(1,Math.round(+S.seats.numStart)||1),gr=new THREE.Group();if(m==='off'||!tabs.length)return null;
+  tabs.sort(m==='col'?(a,b)=>a[1]-b[1]||a[0]-b[0]:(a,b)=>a[0]-b[0]||a[1]-b[1]);
+  tabs.forEach((t,i)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(size,size),tnumMat(n0+i));o.rotation.x=-Math.PI/2;o.position.set(t[2],.755,t[3]);o.renderOrder=7;o.userData.n=n0+i;gr.add(o)});
+  gr.userData.cap=size*.48;gr.userData.max=max;dyn.add(gr);return gr}
+// 「위에서」(px = 1m 가 몇 점)에서는 숫자가 11점보다 작으면 테이블을 안 벗어나는 만큼 키운다. 객석·카메라 화면에서는 숨김(실제 화면처럼)
+function tnumFit(px,hide){const g=G.tnum;if(!g)return;const k=px?Math.max(1,Math.min(g.userData.max,11/(g.userData.cap*px))):1;g.visible=!hide;g.children.forEach(o=>o.scale.set(k,k,1))}
 function tier(t,zBack){
   const [uw,ud]=UNITS[S.unit],h=t.h/100;
   const cols=Math.round(t.cols)||0,rows=Math.round(t.rows)||0,W=r2(cols*uw),D=r2(rows*ud);
@@ -1166,7 +1181,7 @@ function build(){
   const pz=noDeck?zBack+(+PR.dist||0):b.n?zBack+a.d+b.d/2:zBack+a.d/2,ph=b.n?b.h:(a.h||0);
   const rects=[];if(a.n)rects.push([a.w/2,zBack,zBack+a.d,a.h]);if(b.n)rects.push([b.w/2,zBack+a.d,frontZ,b.h]);
   const floorY=(x,z)=>{for(const r of rects)if(Math.abs(x)<=r[0]&&z>=r[1]&&z<=r[2])return r[3];return 0};
-  G={frontZ,topH,stageMidZ,ph,pz,sit,led:null,people:PP.map(q=>({x:+q.x||0,y:ph,z:pz,sit:q.mode==='table'})),aim:new THREE.Vector3(mainQ?+mainQ.x||0:0,ph+(sit?.95:1.3),pz)};G.mainP=G.people[PP.indexOf(mainQ)]||null;
+  G={frontZ,topH,stageMidZ,ph,pz,sit,led:null,st:a.n||b.n?{w:Math.max(a.n?a.w:0,b.n?b.w:0),z0:zBack,z1:frontZ}:null,people:PP.map(q=>({x:+q.x||0,y:ph,z:pz,sit:q.mode==='table'})),aim:new THREE.Vector3(mainQ?+mainQ.x||0:0,ph+(sit?.95:1.3),pz)};G.mainP=G.people[PP.indexOf(mainQ)]||null;
   $('#count').innerHTML=`${S.tiers[0].name} <b>${a.n}장</b> (${a.w}m × ${a.d}m)<br>${S.tiers[1].name} <b>${b.n}장</b> (${b.w}m × ${b.d}m)<br>데크 모두 <b>${a.n+b.n}장</b> · 전체 깊이 ${r2(a.d+b.d)}m`;
   const SK=S.screen.kind||'fold',cab=SK==='c55'||SK==='c510',hor=SK==='c510'&&S.screen.orient==='h',CW=hor?1:.5,UH=SK==='c510'&&!hor?1:.5,cwid=cab?Math.max(CW,Math.round((+S.screen.cw||Math.round(S.screen.n)*LEDW)/CW)*CW):(+S.screen.cw>0?+S.screen.cw:0),UW=cab?CW:cwid?.5:LEDW,lift=Math.max(0,+S.screen.lift||0),base0=(a.h||0)+lift,
     scrH=cab?Math.max(UH,Math.round(S.screen.h/UH)*UH):+S.screen.h,sw=cwid?r2(cwid):r2(Math.max(0,Math.round(S.screen.n))*LEDW),gap=Math.round((a.w-sw)*500),cabN=cab?Math.round(sw/CW)*Math.round(scrH/UH):0,
@@ -1212,13 +1227,13 @@ function build(){
   // 객석
   const sc=CAT[S.seats.chair],cw=sc?sc.w/1000:.44,cd=sc?sc.d/1000:.44,chh=sc?sc.h/1000:.9;let seatN=0;
   const sx=cw+.12,sz=cd+.55,aisle=1.2,cols=Math.max(0,Math.round(S.seats.cols)),rows=Math.max(0,Math.round(S.seats.rows)),half=Math.ceil(cols/2);
-  const lay=S.seats.layout||'theater',per=Math.max(1,Math.round(S.seats.perTable)||1),cm=chairMat(sc?sc.name:''),z0=frontZ+1.8;let tableN=0;
+  const lay=S.seats.layout||'theater',per=Math.max(1,Math.round(S.seats.perTable)||1),cm=chairMat(sc?sc.name:''),z0=frontZ+1.8;let tableN=0;const tabs=[];   // tabs = 놓인 테이블 [줄, 칸, x, z] — 번호 붙이기
   LEGS=lay!=='tier'&&(lay==='round'||lay==='class'?rows*cols*per:rows*cols)<=160;G.tierY=null;
   const inRoom=(x,z,m=.3)=>Math.abs(x)<=w/2-m&&z<=d/2-m&&z>=frontZ+.6;
   const seat=(x,z,rot)=>{if(!inRoom(x,z))return;const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;dyn.add(g);chair(g,0,0,0,cw,cd,chh,cm);seatN++};
   const cloth=M(0xf4f1ea,{roughness:1});
   if(lay==='round'){const D=+S.seats.tableD||1.8,pitch=+S.seats.pitch>=D+.3?+S.seats.pitch:D+2*(cd+.35)+.9;   // 원탁 중심 간격(seats.pitch, m) — 0·빈칸이면 자동(2026-11-28 엘타워 배치도)
-    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=(c-(cols-1)/2)*pitch,z=z0+D/2+cd+.3+r*pitch;if(!inRoom(x,z,D/2+cd))continue;tableN++;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=(c-(cols-1)/2)*pitch,z=z0+D/2+cd+.3+r*pitch;if(!inRoom(x,z,D/2+cd))continue;tableN++;tabs.push([r,c,x,z]);
       const t=new THREE.Mesh(new THREE.CylinderGeometry(D/2,D/2+.04,.74,40),cloth);t.position.set(x,.37,z);t.castShadow=t.receiveShadow=true;dyn.add(t);
       for(let k=0;k<per;k++){const f=k/per*Math.PI*2+Math.PI/per,rr=D/2+cd/2+.12;seat(x+Math.sin(f)*rr,z+Math.cos(f)*rr,f)}}
   }else if(lay==='tier'){const tread=.85,rise=(+S.seats.rise||30)/100,tw=cols*(cw+.06)+aisle+.8,zf=d/2-(+S.seats.back||0)-rows*tread,stepM=M(0x17181d,{roughness:.8}),pad=M(0x0e0f12,{roughness:.6});
@@ -1229,7 +1244,7 @@ function build(){
     G.tierY=(x,z)=>Math.abs(x)<=Math.min(w,tw+2)/2&&z>=zf?(z>=bz?top:(Math.min(rows-1,Math.floor((z-zf)/tread))+1)*rise):0;
     label(`계단식 객석 ${rows}단 × ${cols}석 · 맨 뒤 높이 ${r1(top)}m`,0,top+2,zf+rows*tread/2,.8);
   }else if(lay==='class'){const tw=1.8,td=.45,pz=td+cd+.85,hc=Math.ceil(cols/2);
-    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const side=c<hc?-1:1,k=c<hc?hc-1-c:c-hc,x=side*(aisle/2+(tw+.1)*(k+.5)),z=z0+td/2+r*pz;if(!inRoom(x,z+td/2+cd,tw/2))continue;tableN++;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const side=c<hc?-1:1,k=c<hc?hc-1-c:c-hc,x=side*(aisle/2+(tw+.1)*(k+.5)),z=z0+td/2+r*pz;if(!inRoom(x,z+td/2+cd,tw/2))continue;tableN++;tabs.push([r,c,x,z]);
       box(tw,.04,td,M(0xd8d2c4),x,.72,z);for(const ax of[-1,1])box(.04,.7,td-.08,mat.dark,x+ax*(tw/2-.08),.35,z,dyn,false);
       for(let k2=0;k2<per;k2++)seat(x+(k2-(per-1)/2)*(tw/per),z+td/2+cd/2+.12,0)}
   }else if(lay==='curve'){const cz=(G.aim?G.aim.z:stageMidZ)-5,R0=z0-cz;
@@ -1237,6 +1252,7 @@ function build(){
   }else if(lay==='chevron'){const an=Math.max(0,Math.min(45,+S.seats.angle||0))*Math.PI/180,zb=z0+half*sx*Math.sin(an);
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const side=c<half?-1:1,k=c<half?half-1-c:c-half,u=sx*(k+.5);seat(side*(aisle/2+u*Math.cos(an)),zb+r*sz-u*Math.sin(an),side*an)}
   }else for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const side=c<half?-1:1,k=c<half?half-1-c:c-half;seat(side*(aisle/2+sx*(k+.5)),z0+r*sz,0)}
+  G.tnum=tableNums(tabs,lay==='round'?(+S.seats.tableD||1.8)*.9:.44,lay==='round'?1.25:2.4);
   // 놓은 비품
   const tl=[...tl0,`데크 <b>${a.n+b.n}장</b>`,`객석 의자(${sc?sc.name:'기본'}) <b>${seatN}개</b>`];if(tableN)tl.push(`객석 ${lay==='round'?'원탁':'책상'} <b>${tableN}개</b>`);
   S.items.forEach((it,ii)=>{tagTo('item:'+ii);const c=CAT[it.id];if(!c||!c.ok)return;
@@ -1400,16 +1416,67 @@ function applyView(){
   if(controls.enableDamping){controls.enableDamping=false;controls.update();controls.enableDamping=true}
   const {w,d,h}=S.venue,inside=view==='seat'||view.startsWith('cam');
   roof.visible=inside;helpers.visible=!inside&&view!=='stage';controls.enabled=!inside;
-  const asp=el.clientWidth/el.clientHeight;
+  const asp=el.clientWidth/el.clientHeight;camera.clearViewOffset();camera.near=.1;camera.far=300;
   const hfov=deg=>camera.fov=2*Math.atan(Math.tan(deg*Math.PI/360)/asp)*180/Math.PI;
+  if(view!=='top'){dimClear();topTags(0);dimBtn();tnumFit(0,inside)}
   if(view==='3d'){camera.fov=45;camera.position.set(w*.9,h*1.5,d*.75);controls.target.set(0,1,-d*.15)}
   else if(view==='stage'){camera.fov=40;camera.position.set(5.5,3.2,G.frontZ+6);controls.target.set(0,1,G.stageMidZ)}
-  else if(view==='top'){camera.fov=45;camera.position.set(0,Math.max(d,w/asp)*1.25,.01);controls.target.set(0,0,0)}
+  else if(view==='top')topFit(w,d);
   else if(view==='seat'){hfov(70);camera.position.set(0,1.5,Math.min(d/2-1,G.frontZ+8));controls.target.copy(G.aim)}
   else{const c=S.cams[+view.slice(3)];if(!c){view='3d';return applyView()}const fv=camFov(c);$('#frame').style.borderColor=camCol(c,+view.slice(3));if(asp>16/9)camera.fov=2*Math.atan(Math.tan(fv*Math.PI/360)/(16/9))*180/Math.PI;else hfov(fv);camera.position.copy(camPos(c));controls.target.copy(camAim(c));
     {const D=camPos(c).distanceTo(camAim(c));$('#framecap').textContent=`${c.name} · ${(BODIES[c.body]||BODIES.g2_4k).n} · ${lensR(c)[2].n}${c.ext?' ×2':''} · ${Math.round(camF(c))}mm · 거리 ${r1(D)}m · ${shotName(D*camSH(c)/camF(c))}`}}
   {const fr=$('#frame'),on=view.startsWith('cam'),W=el.clientWidth,H=el.clientHeight,fw=asp>16/9?H*16/9:W,fh=asp>16/9?H:W*9/16;fr.style.display=on?'block':'none';Object.assign(fr.style,{width:fw+'px',height:fh+'px',left:(W-fw)/2+'px',top:(H-fh)/2+'px'})}
   camera.updateProjectionMatrix();camera.lookAt(controls.target);controls.update();
+}
+// 「위에서」 = 평면도(2026-12-10): 멀리서 좁은 화각(14°)으로 내려다봐 높은 무대·LED·트러스가 바깥으로 기울어 보이지 않고,
+// 위쪽 단추 줄·오른쪽 항목 목록(또는 AI 도우미)이 덮는 자리를 뺀 빈 칸 한가운데에 홀 전체가 들어온다. 카메라 자리는 홀 한가운데 그대로 두고 보이는 창만 민다(setViewOffset — 누르기·끌기 셈은 그대로 맞음)
+let SNAP=false,TOPX=0;   // SNAP = 그림으로 뽑는 중(카메라 배치표·이미지 저장) — 덮는 단추가 없으니 한가운데에 둔다 · TOPX = 그때 창을 미는 값(치수선 오른쪽 여백이 더 넓음)
+function topFit(w,d){
+  const W=el.clientWidth,H=el.clientHeight,R=el.getBoundingClientRect();let t=0,r=0;
+  if(!SNAP){const b=$('#bar');if(b&&b.offsetHeight)t=b.offsetTop+b.offsetHeight;
+    if(innerWidth>1000)for(const q of['#palette.open','#aidock.open']){const e=document.querySelector(q),x=e&&e.getBoundingClientRect();if(x&&x.width&&x.left>R.left+W*.4)r=Math.max(r,R.right-x.left)}}
+  // 홀 둘레 여백(점): 치수선이 있으면 오른쪽(무대~객석 줄치수)·왼쪽(세로)을 넓게. 휴대폰 폭은 이름표가 작은 만큼(15/24) 좁게
+  const k=tagH()/24,[ml,mr,mv]=DIMS?[84*k,118*k,40*k]:[38*k,38*k,38*k];
+  const aw=Math.max(80,W-r-ml-mr),ah=Math.max(80,H-t-2*mv),px=Math.min(aw/w,ah/d);   // px = 바닥 1m 가 화면에서 몇 점인가
+  const cx=ml+aw/2,cy=t+mv+ah/2;   // 홀 한가운데가 놓일 화면 자리
+  camera.fov=14;const dist=H/px/2/Math.tan(7*Math.PI/180);camera.near=1;camera.far=Math.max(300,dist*2);
+  camera.position.set(0,dist,.01);controls.target.set(0,0,0);TOPX=(mr-ml)/2;camera.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);
+  dimClear();if(DIMS)dimDraw(w,d,px,k);dimBtn();
+  tnumFit(px);topTags(px,[-cx/px,(W-r-cx)/px,-(cy-t)/px,(H-cy)/px])}
+// 이름표: 「위에서」에서는 화면에서 24점 높이(글자 11점, 휴대폰 폭은 도면을 덮지 않게 15점) 아래로 작아지지 않게 키우고, 서로 겹치면 가장 가까운 빈자리로 비켜선다
+// (바닥 높이로 내려 놓아 원근으로 안 밀림, 치수 숫자는 제자리, 이름표만 비킴. 보이는 칸 F=[왼쪽 x·오른쪽 x·위 z·아래 z](m) 밖으로는 안 나감). 다른 보기로 가면 원래 크기·자리
+function tagH(){return innerWidth<=800?15:24}
+function topTags(px,F){const L=[];helpers.children.forEach(s=>{const q=s.userData.tag;if(!q)return;const h=px?Math.max(q[0],tagH()/px):q[0];s.scale.set(h*q[1],h,1);s.position.set(q[2],px?.05:q[4],q[3]);L.push({p:s.position,w:h*q[1],h,fix:!!s.userData.dim})});
+  if(!px)return;const g=2/px,cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v)),set=L.filter(o=>o.fix);   // g = 이름표 사이 틈(2점) · set = 이미 자리 잡은 것(치수 숫자·테이블 번호)
+  if(G.tnum){const c=G.tnum.userData.cap;G.tnum.children.forEach(o=>set.push({p:o.position,w:c*o.scale.x*1.3,h:c*o.scale.x}))}
+  L.forEach(o=>{if(o.fix)return;const bx=cl(o.p.x,F[0]+o.w/2+g,F[1]-o.w/2-g),bz=cl(o.p.z,F[2]+o.h/2+g,F[3]-o.h/2-g);
+    for(const[a,b]of TAGSPOT){const x=bx+a*o.w,z=bz+b*o.h;if(x-o.w/2<F[0]||x+o.w/2>F[1]||z-o.h/2<F[2]||z+o.h/2>F[3])continue;
+      if(set.some(q=>Math.abs(q.p.x-x)<(q.w+o.w)/2+g&&Math.abs(q.p.z-z)<(q.h+o.h)/2+g))continue;o.p.x=x;o.p.z=z;set.push(o);return}
+    o.p.x=bx;o.p.z=bz;set.push(o)})}
+const TAGSPOT=[];for(let a=-4;a<=4;a++)for(let b=-48;b<=48;b++)TAGSPOT.push([a/4,b/4]);TAGSPOT.sort((p,q)=>Math.abs(p[0])*3+Math.abs(p[1])-Math.abs(q[0])*3-Math.abs(q[1]));   // 비켜설 자리 후보 [글자 폭의 몇 배, 높이의 몇 배] — 가까운 것부터
+// 치수선(2026-12-10, 「위에서」만 · 단추 「치수」로 끄고 켬): 위 = 홀 가로, 왼쪽 = 홀 세로, 오른쪽 = 앞벽~무대~객석~뒷벽 줄치수, 아래 = 객석 좌우 줄치수, 무대 앞 = 무대 폭. 홀 밖 여백에 그려 배치를 안 가린다
+function dimClear(){for(const o of helpers.children.filter(o=>o.userData.dim)){helpers.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}}}
+function dimBtn(){let b=$('#dimbtn');if(view!=='top'){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='dimbtn';b.title='홀·무대·객석 치수 보이기 · 숨기기';b.textContent='치수';$('#main').append(b)}b.classList.toggle('on',DIMS)}
+function seatBox(){const b=new THREE.Box3();dyn.children.forEach(o=>{if(o.userData.sel==='seats'&&!o.isLight)b.expandByObject(o)});return b.isEmpty()?null:b}   // 객석(의자·책상)이 실제로 차지한 자리
+function dimDraw(w,d,px,k){
+  const ln=[],ex=[],y=.05,q=5*k/px,m=v=>r2(v)+'m',X=w/2,Z=d/2,st=G.st,cl=(v,a)=>Math.max(-a,Math.min(a,v)),sb=seatBox(),s=sb?{x0:cl(sb.min.x,X),x1:cl(sb.max.x,X),z0:Math.max(st?st.z1:-Z,cl(sb.min.z,Z)),z1:cl(sb.max.z,Z)}:null,guess=S.venue.status==='추정'?' 약':'';
+  const tick=(x,z)=>ln.push([x-q,z+q,x+q,z-q]),put=(t,x,z)=>{const o=label(t,x,y,z,.1,'#ffffff');o.userData.dim=1;o.renderOrder=10};
+  // 줄치수: at 자리의 세로(v)·가로 줄 위에 ps 점마다 빗금, 사이마다 「이름 ○m」. 좁아서 숫자끼리 닿으면 줄을 따라 벌린다
+  const chain=(v,at,ps,ns)=>{ln.push(v?[at,ps[0],at,ps[ps.length-1]]:[ps[0],at,ps[ps.length-1],at]);ps.forEach(p=>v?tick(at,p):tick(p,at));
+    const T=[];for(let i=0;i<ns.length;i++){const len=ps[i+1]-ps[i];if(len<.05)continue;const t=`${ns[i]} ${m(len)}`,size=(v?26:26+t.length*9)*k/px;T.push({t,c:(ps[i]+ps[i+1])/2,size})}
+    for(let n=0;n<40;n++){let hit=false;for(let i=1;i<T.length;i++){const o=(T[i].size+T[i-1].size)/2-(T[i].c-T[i-1].c);if(o>1e-6){hit=true;T[i].c+=o/2;T[i-1].c-=o/2}}if(!hit)break}
+    T.forEach(o=>v?put(o.t,at,o.c):put(o.t,o.c,at))};
+  const oT=-Z-20*k/px,oB=Z+20*k/px,oL=-X-42*k/px,oR=X+60*k/px;
+  chain(false,oT,[-X,X],['가로'+guess]);chain(true,oL,[-Z,Z],['세로'+guess]);
+  for(const x of[-X,X]){ex.push([x,-Z,x,oT])}for(const z of[-Z,Z])ex.push([-X,z,oL,z],[X,z,oR,z]);
+  {const ps=[-Z],ns=[];   // 오른쪽: 앞벽 → 무대 → 객석 → 뒷벽
+    if(st){ps.push(st.z0,st.z1);ns.push('무대 뒤','무대 깊이');ex.push([st.w/2,st.z0,oR,st.z0],[st.w/2,st.z1,oR,st.z1])}
+    if(s){ps.push(s.z0,s.z1);ns.push(st?'무대~객석':'앞벽~객석','객석');ex.push([s.x1,s.z0,oR,s.z0],[s.x1,s.z1,oR,s.z1])}
+    ps.push(Z);ns.push(s?'객석 뒤':st?'무대 앞':'세로');if(st||s)chain(true,oR,ps,ns)}
+  if(s){chain(false,oB,[-X,s.x0,s.x1,X],['왼쪽','객석 폭','오른쪽']);ex.push([s.x0,s.z1,s.x0,oB],[s.x1,s.z1,s.x1,oB],[-X,Z,-X,oB],[X,Z,X,oB])}
+  if(st){const z=st.z1+.35;chain(false,z,[-st.w/2,st.w/2],['무대 폭'])}
+  const seg=(a,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.flatMap(v=>[v[0],y,v[1],v[2],y,v[3]]),3));const o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:op,depthTest:false,toneMapped:false}));o.renderOrder=8;o.userData.dim=1;helpers.add(o)};
+  seg(ln,.95);seg(ex,.28);
 }
 function resize(){const W=el.clientWidth,H=el.clientHeight;renderer.setSize(W,H);camera.aspect=W/H;applyView()}
 addEventListener('resize',resize);
@@ -1536,7 +1603,7 @@ if (!document.body.classList.contains('viewer')) fetch('/api/portal-shell').then
 </script>
 <script>
 // 글꼴(사내 파일 vendor/fonts)이 3D 화면보다 늦게 오면 이름표·현수막 글자가 기본 글꼴로 그려진 채 남는다 — 다 받았을 때 한 번 다시 그린다
-if(document.fonts&&document.fonts.addEventListener){let ft=0;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(ft);ft=setTimeout(()=>{try{if(typeof build==='function')build()}catch(e){}},200)})}
+if(document.fonts&&document.fonts.addEventListener){let ft=0;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(ft);ft=setTimeout(()=>{try{TNUM={};if(typeof build==='function')build()}catch(e){}},200)})}
 </script>
 </body>
 </html>
