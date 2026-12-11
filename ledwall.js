@@ -49,7 +49,7 @@ function lwFace(o,x,y,z,rot,map,uv){const grp=new THREE.Group();grp.position.set
     bi.push(q,q+1,q+2,q,q+2,q+3,q+5,q+4,q+7,q+5,q+7,q+6,q+3,q+2,q+6,q+3,q+6,q+7,q+1,q,q+4,q+1,q+4,q+5,q,q+3,q+7,q,q+7,q+4,q+2,q+1,q+5,q+2,q+5,q+6)});
   const mk=(v,i,t)=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(v,3));if(t)ge.setAttribute('uv',new THREE.Float32BufferAttribute(t,2));ge.setIndex(i);ge.computeVertexNormals();return ge};
   const body=new THREE.Mesh(mk(bp,bi),LWBODY||(LWBODY=M(0x0c0d12,{roughness:.7,envMapIntensity:.1})));body.castShadow=true;grp.add(body);
-  grp.add(new THREE.Mesh(mk(pos,idx,uvs),new THREE.MeshBasicMaterial({map,toneMapped:false,fog:false})));dyn.add(grp);return grp}
+  {const fm=new THREE.MeshBasicMaterial({map,toneMapped:false,fog:false});fxLed.push(fm);grp.add(new THREE.Mesh(mk(pos,idx,uvs),fm))}dyn.add(grp);return grp}
 let LWBODY=null;
 // 바닥에 비친 LED 빛(더하기 섞기)
 const LWG={};function lwGlowTex(col){if(LWG[col])return LWG[col];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256),n=parseInt(col.slice(1),16);
