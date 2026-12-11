@@ -118,22 +118,22 @@ function fxStep(dt){if(!fxS.on&&!fxS.em.length&&!fxPool.hot.a.length&&!fxPool.ai
 // ── 아래쪽 「쇼 시작」 막대
 let fxBarKey='';
 function fxBar(){let e=document.querySelector('#showbar');const host=document.querySelector('#main');if(!host)return;if(!e){e=document.createElement('div');e.id='showbar';host.append(e)}
-  const has=fxHas(),types=Object.keys(FXT).filter(k=>(S.fx||[]).some(f=>f.type===k)),c=fxS.on?fxS.list[fxS.i]:null,key=[has,types,c&&fxS.i+c.name,fxS.on&&fxS.list.length].join('|');e.style.display=fxS.on||has&&view!=='top'?'':'none';if(key===fxBarKey)return;fxBarKey=key;
+  const has=fxHas(),types=VIEW||fxS.on||uiTab==='show'?Object.keys(FXT).filter(k=>(S.fx||[]).some(f=>f.type===k)):[],c=fxS.on?fxS.list[fxS.i]:null,key=[has,types,c&&fxS.i+c.name,fxS.on&&fxS.list.length].join('|');e.style.display=fxS.on||has&&view!=='top'?'':'none';if(key===fxBarKey)return;fxBarKey=key;
   e.innerHTML=`<button id="showbtn" class="${fxS.on?'':'go'}">${fxS.on?'■ 멈춤':'▶ 쇼 시작'}</button>${fxS.on?`<span class="now"><b>${fxEsc(c.name)}</b> ${fxS.list.length>1?`${fxS.i+1}/${fxS.list.length}`:''}</span>`:''}${types.length?`<span class="fx">${types.map(k=>`<button data-fxfire="${k}" title="${FXT[k].n} 터뜨려 보기"><i style="background:${FXT[k].c}"></i>${FXT[k].n}</button>`).join('')}</span>`:''}${fxS.on?'<em><u id="showprog"></u></em>':''}`}
 const fxEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ── 왼쪽 「연출」 칸
 function fxPanelHtml(){if(VIEW)return '';const cs=(S.show&&S.show.cues)||[],opt=(o,v,f)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${f?f(n):n}</option>`).join(''),cnt=k=>(S.fx||[]).filter(f=>f.type===k).length;
   return `<h2 data-sec="show">쇼 순서</h2>
-  <div class="sub" style="margin:0 0 8px">${cs.length?'위에서부터 차례로 재생됩니다.':'아직 정하지 않아 「공연」 순서로 재생됩니다. 아래에서 하나를 고르면 내 순서로 고칠 수 있습니다.'}</div>
+  <div class="sub" style="margin:0 0 8px">${cs.length?'위에서부터 차례로 재생됩니다. 줄을 누르면 고칠 수 있습니다.':'아직 정하지 않아 「공연」 순서로 재생됩니다. 아래에서 하나를 고르면 내 순서로 고칠 수 있습니다.'}</div>
   <div class="lwchips" style="margin:0 0 10px">${Object.entries(FXSET).map(([k,v])=>`<button data-fxset="${k}">${v[0]}</button>`).join('')}</div>
   ${(S.lights||[]).length?'':'<button class="wide on" id="fxrig" style="margin-bottom:8px">조명 세트 놓기 (트러스 2줄 + 무빙)</button>'}${(S.fx||[]).length?'':'<button class="wide on" id="fxkit" style="margin-bottom:8px">특수효과 세트 놓기</button>'}
-  ${cs.map((c,i)=>`<div class="cam fxcue"><div class="top"><b>${i+1}</b><input data-p="show.cues.${i}.name" data-str value="${fxEsc(c.name)}" aria-label="장면 이름"><button class="x" data-fxplay="${i}" title="이 장면만 보기">▶</button><button class="x" data-fxup="${i}" title="위로" ${i?'':'disabled'}>↑</button><button class="x" data-fxdel="${i}">빼기</button></div>
+  ${cs.map((c,i)=>`<div class="cam fxcue" data-sec="cue"><div class="top"><b>${i+1}</b><input data-p="show.cues.${i}.name" data-str value="${fxEsc(c.name)}" aria-label="장면 이름"><button class="x" data-fxplay="${i}" title="이 장면만 보기">▶</button><button class="x" data-fxup="${i}" title="위로" ${i?'':'disabled'}>↑</button><button class="x" data-fxdel="${i}">빼기</button></div>
   <div class="row"><label>조명 움직임<select data-p="show.cues.${i}.look" data-str>${opt(FXLOOK,c.look)}</select></label><label>색<select data-p="show.cues.${i}.pal" data-str>${opt(FXPAL,c.pal,n=>n[0])}</select></label></div>
   <div class="row"><label>길이(초)<input type="number" min="0.5" step="0.5" data-p="show.cues.${i}.dur" value="${c.dur}"></label><label>LED 화면<select data-p="show.cues.${i}.led"><option value="1" ${c.led?'selected':''}>켬</option><option value="0" ${c.led?'':'selected'}>끔</option></select></label></div>
   <div class="fxchips">${Object.entries(FXT).map(([k,v])=>`<button data-fxcue="${i},${k}" class="${c.fx.includes(k)?'on':''}" ${c.fx.includes(k)&&!cnt(k)?'style="opacity:.55" title="무대에 놓인 장비가 없습니다"':''}>${v.n}</button>`).join('')}</div></div>`).join('')}
   ${cs.length?`<div class="row two"><button id="fxadd">+ 장면 더하기</button><label>빠르기(BPM)<input type="number" min="40" max="200" step="1" data-p="show.bpm" value="${S.show.bpm}"></label></div>`:''}
   <h2 data-sec="fx">특수효과 장비</h2>
-  <div class="sub" style="margin:0 0 8px">누르면 무대 앞에 놓입니다. 놓은 뒤 끌어서 옮기세요.</div>
+  <div class="sub" style="margin:0 0 8px">누르면 무대에 놓입니다. 화면에서 끌어 옮기세요.</div>
   <div class="fxchips">${Object.entries(FXT).map(([k,v])=>`<button data-fxnew="${k}"><i style="background:${v.c}"></i>${v.n}${cnt(k)?` <b>${cnt(k)}</b>`:''}</button>`).join('')}</div>
   ${(S.fx||[]).map((f,i)=>`<div class="cam" data-sec="fx:${i}" style="border-left:3px solid ${FXT[f.type].c}"><div class="top"><b>${FXT[f.type].n} ${i+1}</b><span><button class="x" data-fxtry="${i}">▶</button> <button class="x" data-delfx="${i}">빼기</button></span></div><div class="row">${num(`fx.${i}.x`,'좌우 m',.1)}${num(`fx.${i}.z`,'무대에서 m',.1)}${num(`fx.${i}.h`,'효과 높이 m',.5)}</div></div>`).join('')}`}
 // ── 3D 안의 장비 모양 (build 에서 — 고를 수 있게 tagTo 로 이름을 단다)

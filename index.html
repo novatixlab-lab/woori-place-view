@@ -443,7 +443,7 @@ function bomHeadShow(){const e=$('#bomhead');if(e)e.innerHTML=bomHeadHtml();cons
 async function bomSave(kind){const list=(G.bom||[]).slice(),rows=bomRows(list);if(!rows.length)return say('놓인 비품이 없습니다.');const nm=sceneName.trim(),info=bomInfo(nm,S.venue.name,whenTxt()),extras=await bomMedia(),opt={info,extras};
   if(kind==='xlsx')bomDown(bomFile(nm,'비품수량표','xlsx'),bomXlsx(bomTable(list),'비품 수량표',opt),XLSX_TYPE);else bomDown(bomFile(nm,'비품수량표','csv'),bomCsv(list,opt),'text/csv;charset=utf-8');
   say(`비품 수량표를 받았습니다 (${rows.length}줄${extras.length?', 미디어월 LED '+extras.length+'건 포함':''}${kind==='xlsx'?', 엑셀 파일':''}).`)}
-function say(m){smsg=m;const e=$('#smsg');if(e)e.textContent=m}
+function say(m){smsg=m;const e=$('#smsg');if(e)e.textContent=m;uiToast(m)}
 let ME={tenant:'',team:'',admin:false,agreed:true},SD=[],HIST=[],histFor=null;
 // 「저장된 행사」 불러오기 칸의 검색(t125): 저장된 행사가 8개 이상일 때만(evSearchOn) 검색 칸(#loadq)이 뜬다 — 옮기기 칸과 같은 evFind(bom.js, 이름 일부·날짜). 치면 고르는 칸(#loadscene)만 줄이고(칸 전체를 다시 그리지 않아 치던 자리가 남는다),
 // 비우면 전체. Enter 는 맞는 행사가 하나뿐일 때 바로 불러오고 여럿이면 고르는 칸으로 옮겨 간다, Esc 는 검색어 지우기. 보기 전용 화면에는 없다(bom.js 를 싣지 않음)
@@ -493,47 +493,48 @@ function get(p){return p.split('.').reduce((o,k)=>o[k],S)}
 function set(p,v){const k=p.split('.');const last=k.pop();k.reduce((o,x)=>o[x],S)[last]=v}
 function panel(){
   valSync();$('#panel').innerHTML=`
-  <h1><span style="font-family:Unbounded,sans-serif;letter-spacing:.02em"><span style="color:var(--lime)">W</span> PLACE</span> <span style="font-size:13px;color:var(--dim)">W플레이스</span></h1>
+  <h1><span style="font-family:Unbounded,sans-serif;letter-spacing:.02em"><span style="color:var(--lime)">W</span> PLACE</span> <button id="evname" data-ptab="event" title="지금 열려 있는 행사 — 누르면 「행사」 칸으로">${esc(sceneName.trim()||'이름 없는 행사')}</button></h1>
   <div class="sub">행사장 3D 시안 · 숫자를 바꾸면 그림이 바로 바뀝니다.</div>
-  <h2>행사 저장</h2>
+  <h2 data-sec="event">행사 열기 · 저장</h2>
+  ${scenes===null?'<div class="note">저장 서버가 꺼져 있어 저장·불러오기를 쓸 수 없습니다.</div>':`<label>저장된 행사 열기 (<span id="loadcount">${loadCount()}</span>)${loadOn()?`<input id="loadq" type="search" value="${esc(LOADQ)}" placeholder="행사 이름·날짜·행사장으로 찾기" title="행사 이름 일부나 날짜, 행사장 이름(예: 벡스코)을 치면 아래 목록이 줄어듭니다 · Enter 하나뿐이면 바로 불러오기 · Esc 지우기" autocomplete="off" maxlength="60">`:''}<select id="loadscene">${loadOpts()}</select></label>${loadOn()?`<div class="note" id="loadvenues" style="font-size:11px${loadVenueNote()?'':';display:none'}">${loadVenueNote()}</div>`:''}`}
   <label>행사 이름<input id="sname" placeholder="예: 11월 OO 행사" value="${sceneName.replace(/"/g,'&quot;')}"></label>${ME.tenant?'':'<button class="wide" id="gwbtn" style="margin:4px 0 2px">그룹웨어 프로젝트·일정에서 고르기</button>'}
   <div class="row two" style="margin-top:6px"><label>행사 날짜<input type="date" data-p="when.date" data-str value="${esc((S.when||{}).date||'')}"></label><label>시간 · 메모<input data-p="when.note" data-str placeholder="예: 14:00 리허설 11:00" value="${esc((S.when||{}).note||'')}"></label></div>
   <div class="row two" style="margin-top:6px"><button id="savescene">저장</button><button id="newscene">새로 시작</button></div>${testHtml()}
-  ${scenes===null?'<div class="note">저장 서버가 꺼져 있어 저장·불러오기를 쓸 수 없습니다.</div>':`<label>저장된 행사 (<span id="loadcount">${loadCount()}</span>)${loadOn()?`<input id="loadq" type="search" value="${esc(LOADQ)}" placeholder="행사 이름·날짜·행사장으로 찾기" title="행사 이름 일부나 날짜, 행사장 이름(예: 벡스코)을 치면 아래 목록이 줄어듭니다 · Enter 하나뿐이면 바로 불러오기 · Esc 지우기" autocomplete="off" maxlength="60">`:''}<select id="loadscene">${loadOpts()}</select></label>${loadSortOn()?`<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--dim)">순서<select id="loadsort" title="저장된 행사 목록의 순서 — 고른 순서는 이 브라우저에 기억됩니다" style="flex:1;font-size:11px;padding:3px 6px">${EV_SORTS.map(([k,n])=>`<option value="${k}" ${k===LOADSORT?'selected':''}>${n}</option>`).join('')}</select></label>`:''}${loadOn()?`<div class="note" id="loadvenues" style="font-size:11px${loadVenueNote()?'':';display:none'}">${loadVenueNote()}</div>`:''}
-  <button class="wide" id="delscene" style="margin-top:6px;color:var(--dim)">고른 행사 지우기</button>`}
-  ${ME.admin?'<button class="wide" id="adminbtn" style="margin-top:6px">사용 키 · 다른 팀이 저장한 자료</button>':''}${ME.tenant?`<div class="sub" style="margin:6px 0 0">${esc(ME.team)} 사용 키로 쓰는 중 · 저장 자료는 우리미디어 서버에 보관됩니다.</div>`:''}
+  ${scenes===null&&!ME.admin?'':`<details class="more" data-more="event"><summary>행사 정리 (순서 · 지우기${ME.admin?' · 다른 팀':''})</summary>${scenes===null?'':`${loadSortOn()?`<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--dim)">순서<select id="loadsort" title="저장된 행사 목록의 순서 — 고른 순서는 이 브라우저에 기억됩니다" style="flex:1;font-size:11px;padding:3px 6px">${EV_SORTS.map(([k,n])=>`<option value="${k}" ${k===LOADSORT?'selected':''}>${n}</option>`).join('')}</select></label>`:''}<button class="wide" id="delscene" style="margin-top:6px">지금 이름의 저장 행사 지우기</button>`}${ME.admin?'<button class="wide" id="adminbtn" style="margin-top:6px">사용 키 · 다른 팀이 저장한 자료</button>':''}</details>`}${ME.tenant?`<div class="sub" style="margin:6px 0 0">${esc(ME.team)} 사용 키로 쓰는 중 · 저장 자료는 우리미디어 서버에 보관됩니다.</div>`:''}
   <div class="sub" id="smsg" style="margin:6px 0 0;color:var(--lime)">${smsg}</div>
-  <h2>행사장</h2>
+  <h2 data-sec="venue">행사장 크기</h2>
   <label>공간 느낌<select data-p="venue.style" data-str>${[['','기본 (밝은 공간)'],['hall','호텔 홀'],['show','공연장 (어둡게)']].map(o=>`<option value="${o[0]}" ${(S.venue.style||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
   <button class="wide" id="findvenue" style="margin-top:8px">행사장 찾기 (호텔 · 컨벤션 홀)</button>
   ${S.venue.name?`<div class="note" style="margin-top:8px"><b>${esc(S.venue.name)}</b><br>${S.venue.status==='확인'?'공식 자료로 확인한 크기':S.venue.status==='추정'?'<span style="color:#ffb347">사진으로 어림한 크기 · 실측 필요</span>':'<span style="color:#9fd0ff">검색값 · 재확인 필요</span>'}${S.venue.noH?'<br><span style="color:#ffb347">천장 높이가 안 나와 4m로 가정</span>':''}${S.venue.plan?`<br><a href="${esc(S.venue.plan)}" target="_blank" rel="noopener">도면 보기</a>`:''}${S.venue.src?` · <a href="${esc(S.venue.src)}" target="_blank" rel="noopener">출처</a>`:''}</div>`:'<div style="height:8px"></div>'}
   <div class="note" id="vhist" style="display:none"></div>
   <div class="row">${num('venue.w','가로 m')}${num('venue.d','세로 m')}${num('venue.h','높이 m')}</div>
   <div class="row two"><label>행사장 이름 (홀은 「 · 」 뒤에)<input data-p="venue.name" data-str placeholder="예: OO문화회관 · 대강당" value="${esc(S.venue.name||'')}"></label><label>이 크기는<select data-p="venue.measured"><option value="0" ${+S.venue.measured?'':'selected'}>어림값</option><option value="1" ${+S.venue.measured?'selected':''}>현장에서 잰 값</option></select></label></div>
-  <div class="row two"><label>영문 이름 (없으면 비워 둠)<input id="venen" maxlength="60" placeholder="예: OO Culture Center" title="「행사장 찾기」와 「저장된 행사」 검색에서 이 영문 이름으로도 찾아집니다" value="${esc(VAL.en)}"></label><label>별칭 (쉼표로 여러 개)<input id="venalias" maxlength="300" placeholder="예: OO회관, OCC" title="흔히 부르는 다른 이름·줄임말 — 쉼표로 나눠 적습니다" value="${esc(VAL.alias)}"></label></div>
+  <details class="more" data-more="venue"><summary>행사장 목록에 저장해 두기</summary><div class="row two"><label>영문 이름 (없으면 비워 둠)<input id="venen" maxlength="60" placeholder="예: OO Culture Center" title="「행사장 찾기」와 「저장된 행사」 검색에서 이 영문 이름으로도 찾아집니다" value="${esc(VAL.en)}"></label><label>별칭 (쉼표로 여러 개)<input id="venalias" maxlength="300" placeholder="예: OO회관, OCC" title="흔히 부르는 다른 이름·줄임말 — 쉼표로 나눠 적습니다" value="${esc(VAL.alias)}"></label></div>
   <div class="note" id="valclash" style="margin:0 0 8px${valClashHtml()?'':';display:none'}">${valClashHtml()}</div>
-  <button class="wide" id="savevenue" style="margin-bottom:6px">이 행사장을 자료로 쌓기 (다음에 「행사장 찾기」에 나옴)</button>
-  <button class="wide" id="swapwd">무대 놓는 벽 바꾸기 (가로 ↔ 세로)</button>
+  <button class="wide" id="savevenue" style="margin-bottom:6px">이 행사장 저장 (다음에 「행사장 찾기」에 나옴)</button></details>
+  <button class="wide" id="swapwd">무대 놓을 벽 바꾸기 (가로 ↔ 세로)</button>
   <button class="wide" id="lookbtn" style="margin-top:6px">현장 사진으로 공간 맞추기 (여러 장 가능)</button><input type="file" id="lookfile" multiple accept="image/jpeg,image/png,image/webp" hidden>
   ${S.venue.look?(L=>`<div class="note" style="margin-top:8px"><b>사진 느낌 적용됨</b> · ${esc(L.space)}<br>${esc(L.summary)}${L.estimate&&L.estimate.w?`<br>사진으로 어림한 크기 약 ${L.estimate.w} × ${L.estimate.d}m · 높이 ${L.estimate.h}m <span style="color:#ffb347">(정확하지 않음)</span>`:''}
 ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽은 시설:</span> ${L.features.map(f=>`${esc(f.where)} ${esc(f.type)}${f.count>1?' '+f.count+'개':''}`).join(' · ')} <span style="color:#ffb347">(위치는 대략)</span>`:''}
   <div class="row two" style="margin:6px 0 0">${L.estimate&&L.estimate.w?'<button id="lookdims">이 크기로 바꾸기</button>':'<span></span>'}<button id="lookclear">느낌 지우기</button></div></div>`)(S.venue.look):''}
   <div class="sub" id="lookmsg" style="margin:6px 0 0;color:var(--lime)"></div>
   <h2 data-sec="openings">문 · 창</h2>
-  <div class="sub" style="margin:0 0 8px">벽: 무대 벽 · 왼쪽 · 오른쪽 · 뒤(객석 뒤). 위치는 왼쪽·오른쪽 벽은 무대 벽에서, 무대·뒤 벽은 (무대를 볼 때) 왼쪽 끝에서 문 가운데까지 m.</div>
+  <div class="sub" style="margin:0 0 8px">위치는 벽 끝(무대 쪽 · 무대를 볼 때 왼쪽)에서 문 가운데까지 거리입니다.</div>
   ${(S.venue.openings||[]).map((o,i)=>`<div class="cam" data-sec="openings" style="border-left:3px solid ${(OPK[o.kind]||OPK.door).c}"><div class="top"><b>${esc(o.name||(OPK[o.kind]||OPK.door).n)}</b><button class="x" data-delopen="${i}">빼기</button></div>
   <div class="row two"><label>종류<select data-p="venue.openings.${i}.kind" data-str>${Object.entries(OPK).map(([k,v])=>`<option value="${k}" ${(o.kind||'door')===k?'selected':''}>${v.n}</option>`).join('')}</select></label><label>이름<input data-p="venue.openings.${i}.name" data-str value="${esc(o.name||'')}"></label></div>
   <div class="row two"><label>벽<select data-p="venue.openings.${i}.wall" data-str>${OPW.map(w=>`<option value="${w[0]}" ${o.wall===w[0]?'selected':''}>${w[1]}</option>`).join('')}</select></label>${num(`venue.openings.${i}.at`,'위치 m')}</div>
   <div class="row">${num(`venue.openings.${i}.w`,'폭 m',0.1)}${num(`venue.openings.${i}.h`,'높이 m',0.1)}${o.kind==='window'?num(`venue.openings.${i}.y`,'바닥에서 m',0.1):''}</div>
   ${o.kind==='window'?`<label>창 밖 풍경<input data-p="venue.openings.${i}.view" data-str value="${esc(o.view||'')}" placeholder="예: 바다, 도시, 정원"></label>`:''}</div>`).join('')}
-  <div class="row two" style="margin-bottom:8px"><button data-addopen="door">문 더하기</button><button data-addopen="window">창 더하기</button></div>
+  <div class="row two" style="margin-bottom:8px"><button data-addopen="door">+ 문</button><button data-addopen="window">+ 창</button></div>
   <h2 data-sec="stage">무대 (덧마루 조립)</h2>
   <label>덧마루 한 장 크기<select data-p="unit" data-str>${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${S.unit===k?'selected':''}>${v[2]}</option>`).join('')}</select></label>
   ${S.tiers.map((t,i)=>`<div style="margin-top:8px;font-size:12.5px">${t.name}</div>
   <div class="row">${num(`tiers.${i}.cols`,'가로 장 수',1)}${num(`tiers.${i}.rows`,'세로 장 수',1)}<label>높이<select data-p="tiers.${i}.h">${HEIGHTS.map(x=>`<option value="${x[0]}" ${t.h==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label></div>`).join('')}
   <div class="note" id="count"></div>
+  <h2 data-sec="pa">음향 (스피커)</h2>
   <div class="row two">${num('pa.n','라인어레이 한쪽 통 수',1)}${num('pa.sub','서브우퍼 한쪽 대 수',1)}</div>
   <h2 data-sec="led">LED 화면</h2>${lwPanelHtml()}
+  <details class="more" data-more="led0"><summary>가운데 LED (CENTER) 크기 · 위치 · 글자</summary>
   <div class="row two"><label>종류<select data-p="screen.kind" data-str>${[['fold','폴딩 LED (1대 1,280mm)'],['c55','캐비닛 500 × 500'],['c510','캐비닛 500 × 1000']].map(o=>`<option value="${o[0]}" ${(S.screen.kind||'fold')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
   ${num('screen.off','뒤 벽에서 m')}</div>
   <div class="row two">${num('screen.x','LED만 좌우로 m (왼쪽 −)',.1)}${num('screen.z','LED만 앞으로 m (뒤 −)',.1)}</div>
@@ -541,12 +542,12 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   ${S.screen.kind==='c510'?`<label style="margin-bottom:6px">캐비닛 방향<select data-p="screen.orient" data-str><option value="v" ${S.screen.orient!=='h'?'selected':''}>세로로 세움 (가로 500 × 세로 1000)</option><option value="h" ${S.screen.orient==='h'?'selected':''}>가로로 눕힘 (가로 1000 × 세로 500)</option></select></label>`:''}
   <div class="row">${S.screen.kind==='fold'?num('screen.n','폴딩 대 수',1):'<label>캐비닛 장 수<input disabled id="cabn"></label>'}${num('screen.cw','LED 가로 m',0.5)}${num('screen.h','LED 세로(높이) m',0.5)}</div>
   <div class="row two">${num('screen.lift','바닥에서 띄우는 높이 m',0.1)}<label>LED 맨 아래 · 맨 위<input disabled id="ledtop"></label></div>
-  <div class="sub" style="margin:0 0 6px">가로·세로는 LED 화면 자체 크기, 「띄우는 높이」는 LED가 서는 바닥(무대가 있으면 무대 윗면)에서 LED 아랫변까지입니다. 폴딩은 대 수로, 캐비닛은 가로·세로 m를 넣으면 장 수에 맞게 맞춰집니다.</div>
+  <div class="sub" style="margin:0 0 6px">띄우는 높이는 무대(없으면 바닥)에서 LED 아래까지입니다. 크기는 캐비닛 장 수에 맞게 맞춰집니다.</div>
   <label>화면에 띄울 글자<input data-p="screen.text" data-str value="${esc(S.screen.text||'')}"></label>
-  <div class="note" id="ledn"></div>
+  <div class="note" id="ledn"></div></details>
   <h2 data-sec="presenter">발표자 · 사회자</h2>
-  <div class="row two">${num('presenter.dist','LED 앞 거리 m')}<label>포디움 글자<input disabled value="LED 「화면에 띄울 글자」와 같음"></label></div>
-  <div class="sub" style="margin:0 0 8px">무대(데크)가 있으면 무대 위에, 없으면 LED 앞 거리만큼 떨어진 바닥에 섭니다. 포디움 앞 보드에는 행사 타이틀이 그대로 들어갑니다.</div>
+  <div class="row two">${num('presenter.dist','LED 앞 거리 m')}<span></span></div>
+  <div class="sub" style="margin:0 0 8px">무대가 있으면 무대 위에 섭니다. 포디움 글자는 LED 화면 글자와 같습니다.</div>
   ${S.people.map((q,i)=>`<div class="cam" data-sec="ppl:${i}" style="border-left:3px solid ${ROLEC[q.role]||'#fff'}"><div class="top"><b>${pName(q,i)}</b><button class="x" data-delppl="${i}">빼기</button></div>
   <div class="row two"><label>역할<select data-p="people.${i}.role" data-str>${['사회자','발표자'].map(r=>`<option ${q.role===r?'selected':''}>${r}</option>`).join('')}</select></label>${num(`people.${i}.x`,'좌우 m (왼쪽 −)')}</div>
   <div class="row two"><label>모습<select data-p="people.${i}.mode" data-str>${PMODES.map(o=>`<option value="${o[0]}" ${q.mode===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
@@ -561,7 +562,7 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   :`<div class="row ${S.seats.layout==='chevron'?'':'two'}" style="margin-top:6px">${num('seats.rows','줄 수',1)}${num('seats.cols','한 줄 의자 수',1)}${S.seats.layout==='chevron'?num('seats.angle','꺾는 각도 °',5):''}</div>`)(S.seats.layout==='round'||S.seats.layout==='class')}
   ${S.seats.layout==='tier'?'':`<div class="row two" style="margin-top:6px">${num('seats.x','객석 좌우로 m (왼쪽 −)',.1)}${num('seats.z','객석 뒤로 m (앞 −)',.1)}</div>`}
   <label>의자 종류<select data-p="seats.chair"><option value="-1">기본 의자 (440×440)</option>${CHAIRS.map(c=>`<option value="${c.id}" ${S.seats.chair==c.id?'selected':''}>${c.name} · ${c.w}×${c.d}</option>`).join('')}</select></label>
-  <h2 data-sec="items">비품 놓기</h2>
+  <h2 data-sec="items">비품 (테이블 · 의자 등)</h2>
   <div class="row two"><label>분류<select id="pcat">${CATS.map(c=>`<option ${c===pickCat?'selected':''}>${c}</option>`).join('')}</select></label>
   <label>품목<select id="pitem">${CAT.filter(c=>c.cat===pickCat).map(c=>`<option value="${c.id}" ${c.ok?'':'disabled'}>${c.name} — ${c.ok?(c.sure?'':c.status==='없음'?'추정 ':'통상값 '):''}${dims(c)}</option>`).join('')}</select></label></div>
   <button class="wide" id="additem">+ 이 비품 놓기</button>
@@ -570,17 +571,16 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <div class="sub" style="margin:0 0 6px">${dims(c)} · <span style="color:${bcol(c)}">${badge(c)}</span></div>
   <div class="row">${num(`items.${i}.x`,'좌우 m')}${num(`items.${i}.z`,'무대 앞에서 m')}${num(`items.${i}.rot`,'회전 °',15)}</div>
   <div class="row">${num(`items.${i}.nx`,'가로 개수',1)}${num(`items.${i}.nz`,'세로 개수',1)}${num(`items.${i}.gap`,'간격 m',0.1)}</div></div>`}).join('')}
-  <h2>필요 수량 확인</h2>
+  <h2 data-sec="bom">필요 수량</h2>
   ${VIEW?'':`<div class="note" id="bomhead" style="margin:0 0 6px">${bomHeadHtml()}</div>`}
-  ${VIEW?'':'<div class="row two" style="margin-bottom:8px"><button id="bomx" title="지금 놓인 것을 구분·분류·이름·규격(가로·세로·높이)·수량 표로 받기 — 분류별 소계·합계·LED 면적 포함. 엑셀 파일(.xlsx): 칸 너비·굵은 머리줄·숫자 칸">비품 수량표 받기 (엑셀 .xlsx)</button><button id="bom" title="같은 표를 CSV로 받기 (엑셀·구글 시트·한셀에서 열림)">CSV로 받기</button></div>'}
+  ${VIEW?'':'<div class="row two" style="margin-bottom:8px"><button id="bomx" title="지금 놓인 것을 구분·분류·이름·규격(가로·세로·높이)·수량 표로 받기 — 분류별 소계·합계·LED 면적 포함. 엑셀 파일(.xlsx): 칸 너비·굵은 머리줄·숫자 칸">수량표 받기 (엑셀)</button><button id="bom" title="같은 표를 CSV로 받기 (엑셀·구글 시트·한셀에서 열림)">CSV 받기</button></div>'}
   ${VIEW?'':`<div class="note" id="medialist" style="margin:0 0 8px${mediaListHtml()?'':';display:none'}">${mediaListHtml()}</div>`}
   <div class="note" id="tally"></div>
-  <h2 data-sec="safety">구조 · 안전 점검 (참고용)</h2>
+  <h2 data-sec="safety">고칠 것 · 확인할 것</h2>
   <div class="note" id="safety" style="line-height:1.6"></div>
   <div class="sub" style="margin:0">무게·전력·하중 한도는 통상값으로 잡은 사전 점검입니다. 실제 설치는 제조사 하중표, 행사장 리깅 허용 하중과 전기 용량, 자격 있는 담당자의 확인을 따르세요.</div>
   <button class="wide" id="showcat">비품 목록 · 치수 확인표 보기</button>
-  <h2 data-sec="lights">조명 · 구조물</h2>
-  <div class="sub" style="margin:0 0 8px">위쪽 「조명·구조물」을 눌러 종류를 끌어다 화면에 놓으세요. 놓은 뒤에는 화면에서 끌어서 옮깁니다. 조명을 바턴·트러스·레이어 가까이에 놓으면 거기에 걸립니다.</div>
+  <h2 data-sec="rigs">구조물 (트러스 · 바턴)</h2>
   ${S.rigs.map((r,i)=>`<div class="cam" data-sec="rig:${i}"><div class="top"><b>${RIGS[r.kind].n} ${i+1}</b><button class="x" data-delrig="${i}">빼기</button></div>
   ${r.kind==='frame'?(()=>{const f=FR[r.sys]||FR.layher,o=(k,arr,u)=>`<select data-p="rigs.${i}.${k}">${arr.map(v=>`<option value="${v}" ${+r[k]===v?'selected':''}>${v}${u}</option>`).join('')}</select>`,q=frDim(r),nb=+r.bays||1,nl=+r.lifts||1;
     return `<label>종류<select data-p="rigs.${i}.sys" data-str>${Object.entries(FR).map(([k,v])=>`<option value="${k}" ${r.sys===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
@@ -591,6 +591,8 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <div class="note" style="margin:0"><b>${q.nd}폭 ${nl}단</b> · 전체 <b>가로 ${q.W}m × 폭 ${q.D}m × 높이 ${q.Hh}m</b><br>수직재(${r.lift}m) ${(nb+1)*(q.nd+1)*nl}개 · 가로 수평재(${r.bay}m) ${nb*(q.nd+1)*(nl+1)}개 · 폭 수평재(${r.dep}m) ${(nb+1)*q.nd*(nl+1)}개<br><span style="color:var(--dim)">대각 가새·발판·베이스는 따로 계산</span></div>`})()
   :`<div class="row">${num(`rigs.${i}.x`,'좌우 m')}${num(`rigs.${i}.z`,'무대에서 m')}${num(`rigs.${i}.h`,'높이 m')}</div>
   ${r.kind==='layher'?'':`<div class="row two">${num(`rigs.${i}.len`,'길이 m')}${num(`rigs.${i}.rot`,'회전 °',15)}</div>`}`}</div>`).join('')}
+  <h2 data-sec="lights">조명</h2>
+  <div class="sub" style="margin:0 0 8px">트러스 가까이로 끌면 거기에 걸립니다.</div>
   ${S.lights.map((l,i)=>`<div class="cam" data-sec="light:${i}" style="border-left:3px solid ${l.color||'#fff'}"><div class="top"><b>${LIGHTS[l.type].n} ${i+1}</b><button class="x" data-dellight="${i}">빼기</button></div>
   <div class="sws">${LCOL.map(k=>`<i data-lcol="${i},${k}" title="빛 색" style="background:${k}" class="${(l.color||'#ffffff')===k?'on':''}"></i>`).join('')}</div>
   <div class="sub" style="margin:0 0 6px">${S.rigs[l.rig]?`걸린 곳: <b style="color:var(--lime)">${RIGS[S.rigs[l.rig].kind].n} ${l.rig+1}</b>`:'바닥 · 스탠드'}</div>
@@ -598,22 +600,21 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <label>비추는 곳<select data-p="lights.${i}.aim" data-str>${AIMS.map(o=>`<option value="${o[0]}" ${l.aim===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>`).join('')}
   ${fxPanelHtml()}
   <h2 data-sec="beams">빔 스크린 (천장 하강)</h2>
-  <div class="sub" style="margin:0 0 8px">홀에 달린 빔 프로젝터 스크린. 화면에 보낼 것(예: 현장 PGM)을 적어 두면 3D 화면에 글자로 보입니다.</div>
+  <div class="sub" style="margin:0 0 8px">적어 둔 글자(예: 현장 PGM)가 스크린에 보입니다.</div>
   ${(S.beams||[]).map((b,i)=>`<div class="cam" data-sec="beams" style="border-left:3px solid #7fd0ff"><div class="top"><b>빔 ${i+1}</b><button class="x" data-delbeam="${i}">빼기</button></div>
   <label>화면 내용<input data-p="beams.${i}.text" data-str value="${esc(b.text||'')}"></label>
   <div class="row">${num(`beams.${i}.w`,'폭 m',0.5)}${num(`beams.${i}.h`,'높이 m',0.5)}${num(`beams.${i}.y`,'바닥에서 m',0.5)}</div>
   <div class="row">${num(`beams.${i}.x`,'좌우 m')}${num(`beams.${i}.z`,'무대에서 m')}${num(`beams.${i}.rot`,'회전 °',15)}</div></div>`).join('')}
-  <button class="wide" data-addbeam="1" style="margin-bottom:8px">빔 스크린 더하기</button>
+  <button class="wide" data-addbeam="1" style="margin-bottom:8px">+ 빔 스크린</button>
   <h2 data-sec="power">전기 · 동선</h2>
-  <div class="sub" style="margin:0 0 8px">「조명·구조물」 목록의 전기·동선에서 끌어다 놓으세요. 케이블 라인이 입장 동선을 가로지르면 화면에 경고가 뜹니다.</div>
+  <div class="sub" style="margin:0 0 8px">케이블이 입장 동선을 가로지르면 알려 줍니다.</div>
   ${S.boards.map((b,i)=>`<div class="cam" data-sec="board:${i}" style="border-left:3px solid #ffd23d"><div class="top"><b>배전반 ${i+1}</b><button class="x" data-delboard="${i}">빼기</button></div>
   <div class="row two">${num(`boards.${i}.x`,'좌우 m')}${num(`boards.${i}.z`,'무대에서 m')}</div></div>`).join('')}
   ${S.lines.map((l,i)=>`<div class="cam" data-sec="line:${i}" style="border-left:3px solid ${LINES[l.kind].c}"><div class="top"><b>${LINES[l.kind].n} ${i+1}</b><button class="x" data-delline="${i}">빼기</button></div>
   <div class="sub" style="margin:0 0 6px">길이 약 <b style="color:var(--text)">${r1(lineLen(l))}m</b> · 점 ${l.pts.length}개</div>
   ${RT(l.kind)?'':`<label>바닥 마감<select data-p="lines.${i}.cover" data-str>${COVERS.map(o=>`<option value="${o[0]}" ${(l.cover||'none')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`}
   <button class="wide" data-bend="${i}" style="margin-top:6px">꺾는 점 추가</button></div>`).join('')}
-  <h2 data-sec="consoles">콘솔 · 운영</h2>
-  ${S.consoles.length?'':'<div class="sub" style="margin:0 0 8px">항목 목록의 「콘솔 · 운영」에서 끌어다 놓으면 팀 이름표가 붙은 콘솔 테이블이 생깁니다.</div>'}
+  <h2 data-sec="consoles">콘솔 (팀 테이블)</h2>
   ${S.consoles.map((c,i)=>`<div class="cam" data-sec="con:${i}" style="border-left:3px solid ${TEAMC[c.team]||'#fff'}"><div class="top"><b>콘솔 ${i+1}</b><button class="x" data-delcon="${i}">빼기</button></div>
   <div class="row two"><label>팀 이름<input data-p="consoles.${i}.team" data-str value="${esc(c.team||'')}"></label><label>테이블 크기<select data-p="consoles.${i}.w">${[900,1200,1500,1800,2100].map(v=>`<option value="${v}" ${(+c.w||1800)===v?'selected':''}>${v} × 750</option>`).join('')}</select></label></div>
   <div class="row two">${num(`consoles.${i}.n`,'테이블 수',1)}<label>차지하는 자리<input disabled value="가로 ${r2(Math.max(1,Math.round(+c.n||1))*((+c.w||1800)/1000+.05))}m × 깊이 1.6m"></label></div>
@@ -645,7 +646,7 @@ function bar(){
   const b=(k,n,tt)=>`<button data-v="${k}" class="${view===k?'on':''}" title="${tt||n}">${n}</button>`;
   $('#bar').innerHTML=`<div class="seg">${[['3d','입체'],['stage','무대'],['top','위에서'],['seat','객석']].map(v=>b(...v)).join('')}</div><div class="seg">${S.cams.map((c,i)=>b('cam'+i,esc(c.name),c.name+' 화면')).join('')}</div><span class="sp"></span>`
     +(VIEW?'<div class="seg"><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button></div>'
-    :`<div class="seg"><button id="palbtn" title="구조물·조명·카메라를 끌어다 놓기">+ 놓기</button>${ME.tenant?'':'<button id="aibtn" title="자료(한글·PPT·PDF·사진)를 올리고 말·글로 도면 만들기">AI 도우미</button>'}<button id="morebtn" title="카메라 배치표 · 이미지 저장 · 미디어월">더보기</button></div><button id="share" class="pri">공유하기</button><div id="moremenu" hidden><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button><a href="media.html" target="_blank" rel="noopener"><button>미디어월 미리보기</button></a></div>`);
+    :`<div class="seg"><button id="palbtn" title="구조물·조명·카메라를 끌어다 놓기">+ 놓기</button>${ME.tenant?'':'<button id="aibtn" title="자료(한글·PPT·PDF·사진)를 올리고 말·글로 도면 만들기">AI 도우미</button>'}<button id="morebtn" title="카메라 배치표 · 이미지 저장 · 미디어월">더보기</button></div><button id="topsave" title="지금 행사 저장 (⌘S · Ctrl+S)">저장</button><button id="share" class="pri">공유하기</button><div id="moremenu" hidden><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button><a href="media.html" target="_blank" rel="noopener"><button>미디어월 미리보기</button></a></div>`);
 }
 document.addEventListener('focusin',e=>{if(e.target.id==='sname'&&e.target.value===TESTNAME)e.target.select()});   // 테스트 행사 이름은 바로 덮어 적게
 document.addEventListener('input',e=>{
@@ -707,17 +708,8 @@ async function showShare(){
 }
 // 항목 목록: 큰 분류가 항상 보이고, 끌어다 놓거나(●) 설정 칸으로 이동(→)한다
 function renderPalette(){
-  const PAL=[['무대',[['go:stage','무대 데크 설정'],['go:presenter','발표자 · 사회자 · 포디움'],['go:seats','객석 배치']]],
-    ['LED',[['go:led','LED 화면 설정'],['rig:frame','LED 뒤 구조물','#b9bcc2'],['open:media.html','미디어월 미리보기 (따로 열기)']]],
-    ['구조물',[['rig:truss','트러스 290각','#b9bcc2'],['rig:batten','바턴 (파이프)','#b9bcc2'],['rig:layher','레이어 타워','#b9bcc2'],['rig:frame','레이어 · 아시바 구조물','#b9bcc2']]],
-    ['조명',[...Object.entries(LIGHTS).map(([k,l])=>['light:'+k,l.n,'#ffffff',1]),['rig:tbar','T바 스탠드 (세워서 쏘는 조명대)','#b9bcc2']]],
-    ['특수효과',[...Object.entries(FXT).map(([k,f])=>['fx:'+k,f.n,f.c,1]),['go:show','쇼 순서 설정']]],
-    ['전기',[['board:main','배전반','#ffd23d'],['line:power','전원 간선',LINES.power.c],['line:signal','신호 · 영상 라인',LINES.signal.c]]],
-    ['중계',[['cam:xa20','카메라 (스탠다드 20배)','#D4F53C',1],['cam:xa55','카메라 (박스 렌즈 55배)','#D4F53C',1],['cam:x30','카메라 (대포 렌즈 30배)','#D4F53C',1],['cam:mft14','카메라 (광각 · 스튜디오 4K)','#D4F53C',1],['go:cams','카메라 단 · 오퍼레이터 설정']]],
-    ['콘솔 · 운영',Object.keys(TEAMC).map(k=>['con:'+k,k==='진행'?'진행(PD) 테이블':k+' 콘솔',TEAMC[k]])],
-    ['동선',[['line:path','입·퇴장 동선',LINES.path.c],['line:staff','스탭 동선',LINES.staff.c]]],
-    ['비품 · 점검',[['go:items','의자 · 테이블 등 비품'],['go:power','전기 · 동선 목록'],['go:safety','구조 · 안전 점검']]]];
-  $('#palette').innerHTML='<div class="sub" style="margin:0 0 6px">● 끌어다 화면에 놓기 · → 설정 칸으로</div>'+PAL.map(([n,its])=>`<details open><summary>${n}</summary>${its.map(([k,t,c,rd])=>k.startsWith('open:')?`<a href="${k.slice(5)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="pi lk"><span>↗</span>${t}</div></a>`:k.startsWith('go:')?`<div class="pi lk" data-go="${k.slice(3)}"><span>→</span>${t}</div>`:`<div class="pi" data-new="${k}"><i class="${rd?'':'sq'}" style="background:${c||'#9aa0a8'}"></i>${t}</div>`).join('')}</details>`).join('');
+  const PAL=uiAdd().map(([,n,tab,its])=>[n,tab,its]);
+  $('#palette').innerHTML='<div class="sub" style="margin:0 0 6px">끌어서 화면에 놓으세요</div>'+PAL.map(([n,tab,its])=>`<details data-tab="${tab}"><summary>${n}</summary>${its.map(([k,t,c])=>`<div class="pi" data-new="${k}"><i style="background:${c||'#9aa0a8'}"></i>${t}</div>`).join('')}</details>`).join('');uiPalette()
 }
 async function showAdmin(){
   let lic=[],ten=[];try{lic=await (await fetch('api/licenses')).json();ten=await (await fetch('api/tenants')).json()}catch(e){}
@@ -795,7 +787,7 @@ document.addEventListener('click',async e=>{
     const L2=G.led;f.z=r2(L2.z-.1-f.dep/2-G.frontZ);f.stuck=1;S.rigs.push(f);panel();build();selectTag('rig:'+(S.rigs.length-1))}
   if(t.id==='warnchip')selectTag('safety');
   if(t.id==='dimbtn'){DIMS=!DIMS;try{localStorage.setItem('wplace-dims',DIMS?'1':'0')}catch(x){}applyView()}
-  if(t.id==='palbtn'){$('#palette').classList.toggle('open');if(view==='top')applyView()}
+  if(t.id==='palbtn'){uiPalette();$('#palette').classList.toggle('open');if(view==='top')applyView()}
   if(t.dataset.go){selectTag(t.dataset.go)}
   if(t.dataset.delrig!==undefined){const k=+t.dataset.delrig;S.rigs.splice(k,1);S.lights.forEach(l=>{if(l.rig===k)l.rig=-1;else if(l.rig>k)l.rig--});selectTag('');panel();build()}
   if(t.dataset.delopen!==undefined){S.venue.openings.splice(+t.dataset.delopen,1);panel();build()}
@@ -1028,7 +1020,7 @@ let _ti=[0,0],_tt='',selTag='';const ray=new THREE.Raycaster();
 const HITM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 function hitBox(p,w,h,d,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),HITM);o.position.set(x,y,z);o.userData.hit=true;p.add(o)}   // 가는 물체도 잘 눌리게 하는 보이지 않는 손잡이
 function tagTo(next){[dyn,helpers].forEach((g,k)=>{for(let i=_ti[k];i<g.children.length;i++)g.children[i].userData.sel=_tt;_ti[k]=g.children.length});_tt=next}
-const SECN={stage:'무대',led:'LED 화면',presenter:'발표자 · 사회자',seats:'객석',items:'비품',cams:'카메라',lights:'조명 · 구조물',power:'전기 · 동선',consoles:'콘솔 · 운영',safety:'구조 · 안전 점검',fx:'특수효과',show:'쇼 순서'};
+const SECN={stage:'무대',led:'LED 화면',presenter:'발표자 · 사회자',seats:'객석',items:'비품',cams:'카메라',lights:'조명',rigs:'구조물',pa:'음향',power:'전기 · 동선',consoles:'콘솔 · 운영',safety:'구조 · 안전 점검',fx:'특수효과',show:'쇼 순서'};
 const SELNAME=t=>SECN[t]?SECN[t]:t.startsWith('fx:')?((FXT[(S.fx[+t.slice(3)]||{}).type]||{}).n||''):t.startsWith('lw:')?'LED '+((S.leds[+t.slice(3)]||{}).name||''):t.startsWith('ppl:')?(S.people[+t.slice(4)]?pName(S.people[+t.slice(4)]):''):t.startsWith('con:')?((S.consoles[+t.slice(4)]||{}).team||'')+' 콘솔':t.startsWith('board:')?'배전반 '+(+t.slice(6)+1):t.startsWith('line:')?(S.lines[+t.slice(5)]?LINES[S.lines[+t.slice(5)].kind].n+' '+(+t.slice(5)+1):''):t==='safety'?'구조 · 안전 점검':t.startsWith('rig:')?(S.rigs[+t.slice(4)]?RIGS[S.rigs[+t.slice(4)].kind].n+' '+(+t.slice(4)+1):''):t.startsWith('light:')?(S.lights[+t.slice(6)]?LIGHTS[S.lights[+t.slice(6)].type].n+' '+(+t.slice(6)+1):''):t.startsWith('cam:')?(S.cams[+t.slice(4)]||{}).name:t.startsWith('item:')?(CAT[(S.items[+t.slice(5)]||{}).id]||{}).name:({stage:'무대',led:'LED 화면',presenter:'발표자',seats:'객석'})[t];
 // 선택 표시(#selchip) 안 글자 — 옮길 수 있는 것이면 단축키 안내와 「복제」「지우기」 단추(t258·t273, 좁은 화면·손가락 화면에서는 44px 로 커짐). 폭 시험(tests/tablet_check.js)도 이 함수로 그려 본다
 function selChipHtml(name,mov,n){return '선택: '+(n>1?'<b id="selcount">'+n+'개 고름</b>':esc(name))+(mov?'<span class="selkeys"> · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm) · Shift+끌기로 여러 개 (⌥+끌기는 빼기)</span> <span class="selacts"><button id="addsel"'+(SELADD?' class="on"':'')+' title="켜 두면 누르는 것마다 더 골라집니다 — 다시 누르면 빠짐, 켠 채 빈 곳을 끌면 네모로 여러 개 (PC 는 Shift+클릭 · ⌘+클릭 · Shift+끌기)">더 고르기'+(SELADD?' ✓':'')+'</button>'+(n>1&&!ALIGN_OPEN?'<button id="subsel"'+(SELSUB?' class="on"':'')+' title="켜 두고 빈 곳을 끌면 네모 안에 든 것이 고른 것에서 빠집니다 (PC 는 ⌥(Alt)+끌기)">네모로 빼기'+(SELSUB?' ✓':'')+'</button>':'')+(n>1?'<button id="alignsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 것들을 한 줄로 맞추거나 같은 간격으로 벌리기 — ⌘Z 로 되돌리기">줄 맞추기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':!(n>1)&&WALL_ON()&&selAll().length===1?'<button id="wallsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 것을 벽에서 정한 거리(cm)만큼 띄워 놓기 — ⌘Z 로 되돌리기">벽에서 띄우기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':'')+(ALIGN_OPEN?'':''+'<button id="copysel" title="고른 것을 복사 (⌘C · Ctrl+C) — 같은 수량·배치 그대로, 「붙이기」(⌘V)로 놓기">복사</button>'+(CLIP?'<button id="pastesel" title="복사한 것을 붙이기 (⌘V · Ctrl+V) — 3D 화면 위에 마우스를 둔 채 ⌘V 면 그 자리에">붙이기</button>':'')+'<button id="mirrorsel" title="무대 가운데 선을 기준으로 반대편(좌우 대칭)에 똑같이 하나 더 — ⌘Z 로 되돌리기">반대편에 복사</button>')+'<button id="dupsel" title="같은 것을 하나 더 놓기 (⌘D · Ctrl+D) — ⌘Z 로 되돌리기">복제<span class="selkeys"> ⌘D</span></button><button id="delsel" title="고른 것 지우기 (Delete · Backspace) — ⌘Z 로 되돌리기">지우기<span class="selkeys"> Del</span></button></span>'+(n>1&&ALIGN_OPEN?alignMenuHtml(n):!(n>1)&&ALIGN_OPEN&&WALL_ON()&&selAll().length===1?'<div class="selalign">'+wallRowHtml()+'</div><div class="selnote" id="alignnote"></div>':''):'')}
@@ -1127,7 +1119,7 @@ function selMark(){while(selMarks.children.length)selMarks.remove(selMarks.child
 function selShow(){if(SELS.length<2)SELSUB=false;const t=selTag,n=SELS.length,chip=$('#selchip');chip.innerHTML=t?selChipHtml(SELNAME(t)||'',MOVABLE.test(t)&&!VIEW,n)+(soloOk(t)?' · 끌어서 옮기기<span class="selkeys"> · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm)</span>':''):'';chip.style.display=t?'block':'none';
   document.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));selMark();alignPre('');if(!t||VIEW)return null;
   let e=null;(n>1?SELS:[t]).forEach(x=>{const q=document.querySelector(`[data-sec="${x}"]`);if(q){q.classList.add('pick');e=q}});return e}
-function selectTag(t){t=selNorm(t);selTag=t;SELS=[];ALIGN_OPEN=false;WALL_UNFOLD=false;if(!t)SELADD=false;const e=selShow();if(e)uiReveal(e);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+function selectTag(t){t=selNorm(t);selTag=t;SELS=[];ALIGN_OPEN=false;WALL_UNFOLD=false;if(!t)SELADD=false;const e=selShow();if(e)uiReveal(e);if(e)e.scrollIntoView({behavior:'smooth',block:e.offsetHeight>320?'start':'center'})}
 // Shift(⌘)+클릭 · 「더 고르기」: 고른 것에 더하거나 빼기. 옮길 수 없는 것(무대·객석…)은 더해지지 않는다
 function selToggle(t){t=selNorm(t);if(VIEW||!selOk(t))return;const a=selAll(),k=a.indexOf(t),add=SELADD;if(k>=0)a.splice(k,1);else a.push(t);
   if(a.length<2){selectTag(a[0]||'');if(add&&a.length){SELADD=true;selShow()}return}SELS=a;selTag=a[a.length-1];selShow()}
@@ -1344,6 +1336,7 @@ function build(){
     const lens=new THREE.Mesh(l.type==='bar'?new THREE.PlaneGeometry(.96,.07):l.type==='blinder'?new THREE.PlaneGeometry(.44,.22):new THREE.CircleGeometry(.085,20),new THREE.MeshBasicMaterial({color:col,toneMapped:false}));lens.position.z=l.type==='profile'?.26:.17;g.add(lens);
     if(P.hang)box(.03,.24,.03,mat.dark,P.x,P.y+.22,P.z,dyn,false);else if(P.y>.5&&!(topH>.1&&P.y<topH+.6&&Math.abs(P.x)<stW/2))box(.04,P.y,.04,mat.dark,P.x,P.y/2,P.z,dyn,false)});   // 빛줄기는 showfx.js
   fxBuild({back:zBack,fz:frontZ,top:topH,sw:G.st?G.st.w/2:Math.min(w/2-1,5),dep:a.d+b.d,mz:stageMidZ,aim:lightAim});fxDevices();
+  {const X=(S.leds||[]).filter(o=>+o.w>0&&+o.h>0);if(X.length){const n=X.reduce((q,o)=>{const [cw,ch]=lwCell(o);return q+Math.round(o.w/cw)*Math.round(o.h/ch)},0),T=lwTotal();tl.push(`추가 LED ${X.length}면 캐비닛 <b>${n}장</b>`,`LED 모두 <b>${T.n}면 · ${T.area}㎡</b>`)}const p=S.pa||{};if(+p.n>0)tl.push(`라인어레이 <b>${Math.round(p.n)*2}통</b>`);if(+p.sub>0)tl.push(`서브우퍼 <b>${Math.round(p.sub)*2}대</b>`);Object.entries(FXT).forEach(([k,f])=>{const n=(S.fx||[]).filter(q=>q.type===k).length;if(n)tl.push(`${f.n} <b>${n}대</b>`)})}
   Object.entries(lightN).forEach(([n,k])=>tl.push(`${n} <b>${k}대</b>`));
   if(S.rigs.length){const rn={};S.rigs.forEach(r=>{const k=RIGS[r.kind].n;rn[k]=rn[k]||[0,0];rn[k][0]++;rn[k][1]+=r.kind==='layher'||r.kind==='frame'?0:(+r.len||0)});Object.entries(rn).forEach(([n,v])=>tl.push(`${n} <b>${v[0]}개</b>${v[1]?` (합 ${r1(v[1])}m)`:''}`))}
   // 배전반·케이블 라인·입장 동선
@@ -1418,7 +1411,9 @@ function build(){
   fxNotes(note);
   if(topH>=.6)note('warn',`무대 높이 ${Math.round(topH*1000)}mm — 계단이 필요하고, 뒤·옆 가장자리에 추락 방지(난간이나 막음)를 두세요.`);else if(topH>=.4)note('info',`무대 높이 ${Math.round(topH*1000)}mm — 오르내릴 계단을 두세요.`);
   {const IC={ok:['✓','#D4F53C'],info:['·','#9fd0ff'],warn:['!','#ffb347'],stop:['✕','#ff6b6b']},ord={stop:0,warn:1,info:2,ok:3},e=$('#safety');
-    if(e)e.innerHTML=notes.length?notes.sort((x,y)=>ord[x[0]]-ord[y[0]]).map(([lv,t])=>`<div style="display:flex;gap:8px;margin-bottom:6px"><b style="color:${IC[lv][1]};flex:none;width:12px">${IC[lv][0]}</b><span>${t}</span></div>`).join(''):'점검할 구조물·전기·동선이 아직 없습니다.';
+    {const M=[];notes.forEach(q=>{const m=/^(.{1,14}?) (\d+): ([\s\S]*)$/.exec(q[1]),k=m?q[0]+m[1]+m[3]:'',o=k&&M.find(x=>x.k===k);if(o)o.n.push(m[2]);else M.push({q,k,m,n:m?[m[2]]:[]})});notes.splice(0,notes.length,...M.map(x=>[x.q[0],x.n.length>1?`${x.m[1]} ${x.n.join('·')}: ${x.m[3]}`:x.q[1]]))}
+    const row=([lv,t])=>`<div style="display:flex;gap:8px;margin-bottom:8px"><b style="color:${IC[lv][1]};flex:none;width:12px">${IC[lv][0]}</b><span>${t}</span></div>`,by=(...k)=>notes.filter(q=>k.includes(q[0])),grp=(n,c,l)=>l.length?`<div class="chkh" style="color:${c}">${n} <b>${l.length}</b></div>`+l.map(row).join(''):'',ref=by('info','ok').sort((x,y)=>ord[x[0]]-ord[y[0]]);
+    if(e)e.innerHTML=notes.length?(by('stop').length?'':'<div class="chkh" style="color:#D4F53C">✓ 꼭 고칠 것은 없습니다</div>')+grp('꼭 고칠 것','#ff6b6b',by('stop'))+grp('확인할 것','#ffb347',by('warn'))+(ref.length?`<details class="more" data-more="notes" ${uiMore.has('notes')?'open':''}><summary>참고 ${ref.length}</summary>${ref.map(row).join('')}</details>`:''):'점검할 구조물·전기·동선이 아직 없습니다.';
     const nb=notes.filter(n=>n[0]==='stop').length,nw=notes.filter(n=>n[0]==='warn').length,ch=$('#warnchip');if(ch){ch.style.display=nb||nw?'block':'none';ch.textContent=(nb?`✕ 꼭 고칠 것 ${nb}`:'')+(nb&&nw?' · ':'')+(nw?`! 확인할 것 ${nw}`:'');ch.style.background=nb?'#ff6b6b':'#ffb347'}}
   $('#tally').innerHTML=tl.join('<br>');if(!VIEW)bomHeadShow();
   // 카메라
@@ -1623,7 +1618,7 @@ addEventListener('keydown',e=>{if(VIEW||e.isComposing||e.keyCode===229)return;co
   document.addEventListener('pointermove',e=>{if(!nd)return;if(!nd.ghost&&Math.abs(e.clientX-nd.x)+Math.abs(e.clientY-nd.y)>5){nd.ghost=document.createElement('div');nd.ghost.id='ghost';nd.ghost.textContent=nd.el.textContent+' 놓기';document.body.appendChild(nd.ghost)}
     if(nd.ghost){nd.ghost.style.left=e.clientX+'px';nd.ghost.style.top=e.clientY+'px'}});
   document.addEventListener('pointerup',e=>{const d=nd;nd=null;if(!d)return;if(d.ghost){d.ghost.remove();const hp=floorHit(e.clientX,e.clientY);if(hp&&!view.startsWith('cam')&&view!=='seat')addNew(d.spec,hp);return}
-    document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(armed===d.spec){armed='';return}armed=d.spec;d.el.classList.add('armed')});}
+    document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(d.el.dataset.quick!==undefined){if(d.el.contains(e.target))uiQuick(d.spec);return}if(armed===d.spec){armed='';return}armed=d.spec;d.el.classList.add('armed')});}
 (function loop(now){requestAnimationFrame(loop);if(controls.enabled)controls.update();fxTick(now||0);renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(MVS.length)mvPlace()})();
 if(!VIEW&&!window.PLACE_PUBLIC){for(const f of ['aidock.js?v=20261211','minimap.js?v=20261208']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
 </script>

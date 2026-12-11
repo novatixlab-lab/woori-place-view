@@ -107,7 +107,7 @@ function lwCard(o){const t=o.main?'led':'lw:'+o.i,k=o.main?-1:o.i,D=lwDens(),n=M
 function lwPanelHtml(){if(VIEW)return '';const A=lwAll(),T=lwTotal();return `<div class="seg lwview"><button data-lwview="grid" class="${S.ledview==='grid'?'on':''}">격자 무늬</button><button data-lwview="title" class="${S.ledview!=='grid'?'on':''}">행사 화면</button></div>
   <div class="lwtot"><span>LED <b>${T.n}</b>면</span><span><b>${T.area}</b>㎡</span><label>픽셀 간격<select data-p="pitch">${Object.keys(LWPITCH).map(p=>`<option value="${p}" ${+p===(+S.pitch||3.9)?'selected':''}>P${p}</option>`).join('')}</select></label></div>
   <div id="lwlist">${A.map(lwCard).join('')}</div>
-  <div class="row two"><button id="lwadd">+ LED 더하기</button><button id="lwwings">+ 좌우 날개 3단</button></div><button class="wide" id="lwmap" style="margin:0 0 10px">픽셀 지도 보기 · 받기</button><div class="sub" style="margin:4px 0 8px">아래는 가운데(CENTER) LED 설정입니다.</div>`}
+  <div class="row two"><button id="lwadd">+ LED 더하기</button><button id="lwwings">+ 좌우 날개 3단</button></div><button class="wide" id="lwmap" style="margin:0 0 10px">픽셀 지도 보기 · 받기</button>`}
 // ── 휨 조정 창
 let LWE=null;
 const lwTarget=()=>LWE&&(LWE.t<0?lwMain():Object.assign({},S.leds[LWE.t]));
