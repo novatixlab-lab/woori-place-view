@@ -324,7 +324,7 @@ function applyView(keep){const v=viewPos(view);camera.aspect=el.clientWidth/Math
   anim={from:{p:camera.position.clone(),t:controls.target.clone()},to,s:performance.now()}}
 function bar(){$('#bar').innerHTML=VIEWS.map(([k,n])=>`<button data-v="${k}" class="${view===k?'on':''}">${n}</button>`).join('')+`<button id="spin" class="${controls.autoRotate?'on':''}">자동 회전</button>`+
   S.surfaces.map((s,i)=>(s.alts||[]).length>1?`<span style="display:inline-flex;gap:4px;align-items:center;background:rgba(11,13,30,.7);border:1px solid var(--line);border-radius:10px;padding:3px 6px"><span style="font-size:12px;color:var(--dim)">${esc(s.name||MKIND[s.kind])}</span>${s.alts.map((a,k)=>`<button data-alt="${i},${k}" class="${s.src==='img'&&+s.pick===k?'on':''}" style="padding:4px 9px">${k+1}</button>`).join('')}</span>`:'').join('')+`<span class="sp"></span>`+
-  (VIEW?'':`<a href="./" target="_blank" rel="noopener"><button>W플레이스 도면</button></a><button id="share">공유하기</button>`)+`<button id="snap">이미지 저장</button>`}
+  (VIEW?'':`<a href="./#keep" target="_blank" rel="noopener"><button>W플레이스 도면</button></a><button id="share">공유하기</button>`)+`<button id="snap">이미지 저장</button>`}
 
 // ───────── 왼쪽 설정 칸 ─────────
 const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S),set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
