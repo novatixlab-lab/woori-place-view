@@ -1097,20 +1097,20 @@ window.CATALOG=[
 "name": "지미집(Jimmy Jib Triangle) 6ft~30ft",
 "w": 9100,
 "d": 1500,
-"h": null,
+"h": 1800,
 "status": "검색",
 "src": "https://www.expresswaycine.com/products/jimmy-jib-triangle-jib-arm-and-four-wheel-dolly-12-base-version",
-"note": "검색 발췌. 길이 1.8m~9.1m, 확장 18/24/30ft. 40ft·필요 공간(회전 반경+뒤쪽 약 2m)은 통상값"
+"note": "검색 발췌. 길이 1.8m~9.1m, 확장 18/24/30ft. 40ft·필요 공간(회전 반경+뒤쪽 약 2m)은 통상값. 높이 1800은 팔 회전축(받침 기둥) 통상값 — 3D 모양은 받침·팔·무게추·카메라로 그림"
 },
 {
 "cat": "방송",
 "name": "지미집 12m(40ft)급",
 "w": 12000,
 "d": 2000,
-"h": null,
+"h": 2000,
 "status": "미확인",
 "src": "",
-"note": "통상값. 페이지 확인 못 함"
+"note": "통상값. 페이지 확인 못 함. 높이 2000은 팔 회전축(받침 기둥) 통상값"
 },
 {
 "cat": "방송",
@@ -2154,5 +2154,15 @@ window.CATALOG=[
 "src": "https://www.gagasystem.co.kr/detail.htm?dano=416",
 "note": "백라이트 테이블 · 업체 수집 2026-11-28",
 "img": "https://www.gagasystem.co.kr/bs/data/product/1543386225/181128032800feewb.jpg"
+},
+{
+"cat": "의자",
+"name": "블랙 쉘 의자 (피아크 영도 현장 비치)",
+"w": 460,
+"d": 430,
+"h": 750,
+"status": "확인",
+"src": "",
+"note": "2026-12-12 피아크 6층 행사 자료 사진 치수(가로 46·깊이 43·높이 75cm). 검정 일체형 플라스틱 좌판, 철제 다리"
 }
 ];

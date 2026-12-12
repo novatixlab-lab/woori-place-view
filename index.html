@@ -67,14 +67,19 @@
   #alignmv{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#alignmv i{position:absolute;transform:translate(-50%,-170%);font-style:normal;white-space:nowrap;background:#0B0D1E;color:#D4F53C;border:1px solid #D4F53C;font-size:11.5px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:999px}body.viewer #alignmv{display:none!important}   /* 줄 맞추기 미리 보기 — 물체마다 움직일 거리(t336) */
   #main{overflow:hidden}
   input[type=range]{padding:0;accent-color:var(--lime)}
-  #catbox,#vbox,#sharebox{position:fixed;inset:0;background:rgba(5,6,15,.8);z-index:9;padding:20px;overflow:auto}
-  #catbox .in,#vbox .in,#sharebox .in{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-  #catbox .top,#vbox .top,#sharebox .top{display:flex;justify-content:space-between;align-items:center}
+  #catbox,#vbox,#sharebox,#texbox{position:fixed;inset:0;background:rgba(5,6,15,.8);z-index:9;padding:20px;overflow:auto}
+  #catbox .in,#vbox .in,#sharebox .in,#texbox .in{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  #catbox .top,#vbox .top,#sharebox .top,#texbox .top{display:flex;justify-content:space-between;align-items:center}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--dim);font-weight:500;position:sticky;top:0;background:var(--card)}
   td:nth-child(3),td:nth-child(4),td:nth-child(5){font-variant-numeric:tabular-nums;white-space:nowrap}
   a{color:var(--lime)}
+  #texbox .parts{display:flex;gap:6px;margin:10px 0 8px}#texbox .parts button{flex:1;min-height:40px}#texbox .parts button.on{background:var(--lime);color:#0B0D1E;border-color:var(--lime)}
+  #texbox .thumbs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}#texbox .thumbs canvas{height:56px;border-radius:6px;border:2px solid transparent;cursor:pointer;flex:none}#texbox .thumbs canvas.on{border-color:var(--lime)}
+  #texcv{width:100%;display:block;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+  #texbox .sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}#texbox .sw>div{background:#0B0D1E;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px}#texbox .sw .pv{width:100%;aspect-ratio:1;border-radius:6px;background:#22253d center/50% repeat;margin-bottom:4px}
+  .texsw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.texsw label{font-size:11px}.texsw img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;margin-bottom:3px}
   #sheetbox{position:fixed;inset:0;background:rgba(5,6,15,.85);z-index:20;overflow:auto;padding:20px}
   #sheetbox .paper{max-width:1000px;margin:0 auto;background:#fff;color:#16181f;border-radius:10px;padding:26px 30px}
   #sheetbox h1{font-size:24px;margin:6px 0}#sheetbox .meta{font-size:13px;color:#4a4f5f;line-height:1.6}
@@ -85,7 +90,7 @@
   @media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:55% 45%}#main{order:-1}#panel{border-right:0;border-top:1px solid var(--line)}}
   /* 태블릿·휴대폰 폭(t200): 위쪽 단추를 조금 작게(줄 수 줄이기), 「행사장 찾기」 줄은 좁으면 지역·홀 수를 아랫줄로 — PC 폭은 그대로. 시험 tests/test_tablet.py */
   @media(max-width:800px){#bar{gap:5px}#bar button{padding:6px 9px;font-size:12.5px}#selchip{max-width:calc(100% - 24px);z-index:4;padding-top:4px;padding-bottom:4px}#selchip button{margin-top:1px;margin-bottom:1px}#histbar{z-index:5}#palette{max-width:calc(100% - 24px)}   /* t330: 휴대폰 폭에서 줄 맞추기 메뉴가 되돌리기 단추를 덮지 않게(메뉴를 조금 낮추고, 겹쳐도 되돌리기 단추가 위) */
-    #catbox,#vbox,#sharebox,#sheetbox{padding:10px}#vbox .cam .top{flex-wrap:wrap;gap:2px 8px}#vbox .cam .top>b{min-width:0}}
+    #catbox,#vbox,#sharebox,#sheetbox,#texbox{padding:10px}#vbox .cam .top{flex-wrap:wrap;gap:2px 8px}#vbox .cam .top>b{min-width:0}}
 </style>
 <link rel="stylesheet" href="ui.css">
 </head>
@@ -316,10 +321,14 @@ function startTest(name,keep){if(!keep)recentCur();restore(SAMPLE);TESTSIG=canon
 function resumeRecent(i){const c=recents()[i];if(!c)return;recentCur();const miss=restore(c.s);histClear();sceneName=c.name;sceneId=c.id;view='3d';smsg=`「${c.name||'이름 없는 배치'}」을 이어서 합니다.`+(miss.length?` 목록에서 사라진 비품 ${miss.length}개는 빠졌습니다.`:'');histFor=null;panel();build()}
 const testHtml=()=>{if(VIEW||sceneId||!['',TESTNAME].includes(sceneName.trim()))return '';const a=recents();return `<div class="note" id="testnote" style="margin:6px 0 0">연습용 배치입니다. <b>LED·의자·카메라를 한 번 눌러 고른 뒤 끌면</b> 옮겨집니다. 행사 이름을 적고 저장하면 내 행사가 됩니다.</div>`+a.map((c,i)=>`<button class="wide" data-resume="${i}" style="margin-top:6px">이어서 하기 · ${esc(c.name||'이름 없는 배치')}</button>`).join('')};
 function keepCur(){if(VIEW)return;const tst=isTest();try{if(tst)sessionStorage.setItem('wplace-test','1');else sessionStorage.removeItem('wplace-test')}catch(e){}if(!tst)try{localStorage.setItem('stage3d-current',JSON.stringify({name:sceneName,id:sceneId,s:serialize()}))}catch(e){}}
-function serialize(){const o=JSON.parse(JSON.stringify(S));o.items.forEach(it=>{it.name=CAT[it.id]?CAT[it.id].name:''});o.seats.chairName=CAT[S.seats.chair]?CAT[S.seats.chair].name:'';return o}
+function serialize(){const o=JSON.parse(JSON.stringify(S));o.items.forEach(it=>{it.name=CAT[it.id]?CAT[it.id].name:''});o.seats.chairName=CAT[S.seats.chair]?CAT[S.seats.chair].name:'';
+  const tx=S.venue&&S.venue.tex,im={};if(tx)for(const p in TEXPART){const v=tx[p];if(v&&TEXIMG[v.k])im[v.k]=TEXIMG[v.k]}if(Object.keys(im).length)o.teximg=im;return o}   // 현장 사진 질감 그림은 저장·짧은 링크에만 같이
+const serializeLite=()=>{const o=serialize();delete o.teximg;return o};   // 긴 링크(#v=)는 주소에 그림까지 못 담으므로 뺀다
 function restore(o){const miss=[];o=JSON.parse(JSON.stringify(o));
   o.items=(o.items||[]).map(it=>{const c=CAT.find(c=>c.name===it.name&&c.ok);if(!c){miss.push(it.name);return null}it.id=c.id;return it}).filter(Boolean);
   const d=JSON.parse(DEFAULT);if(!Array.isArray(o.beams))o.beams=[];o.seats=Object.assign(d.seats,o.seats);o.screen=Object.assign(d.screen,o.screen);o.presenter=Object.assign(d.presenter,o.presenter);if(!Array.isArray(o.people))o.people=o.presenter.mode==='none'?[]:[{role:'발표자',mode:o.presenter.mode==='table'?'table':'stand',x:0,tw:1800}];o.when=Object.assign(d.when,o.when);o.rigs=o.rigs||[];o.boards=o.boards||[];o.consoles=o.consoles||[];o.lines=(o.lines||[]).filter(l=>LINES[l.kind]&&Array.isArray(l.pts)&&l.pts.length>1);o.lights=(o.lights||[]).filter(l=>LIGHTS[l.type]);(o.cams||[]).forEach(c=>{if(!c.lens){c.lens='xa20';c.f=c.fov?SW/(2*Math.tan(c.fov*Math.PI/360)):20;c.ext=0;c.shot=''}});const ch=CAT.find(c=>c.name===o.seats.chairName&&c.ok);o.seats.chair=ch?ch.id:-1;
+  if(o.teximg&&typeof o.teximg==='object')for(const k in o.teximg)if(/^t[a-z0-9]{2,20}$/.test(k)&&texOk(o.teximg[k]))TEXIMG[k]=o.teximg[k];delete o.teximg;
+  if(o.venue&&o.venue.tex){const t={};if(typeof o.venue.tex==='object')for(const p in TEXPART){const v=o.venue.tex[p];if(v&&typeof v.k==='string'&&TEXIMG[v.k])t[p]={k:v.k,m:Math.min(20,Math.max(.2,+v.m||TEXPART[p][1]))}}if(Object.keys(t).length)o.venue.tex=t;else delete o.venue.tex}
   o=cleanIn(o);o=fxClean(lwClean(o));Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d,o);return miss}
 // 되돌리기·다시 하기: build()가 끝날 때마다 배치(S)를 글자로 떠 두었다가, 달라졌으면 바로 앞 모습을 기록에 쌓는다 (최근 50단계)
 const HIST_MAX=50;let UNDO=[],REDO=[],hNow=null,hHold=false,hKey='',hAt=0;
@@ -353,7 +362,7 @@ function histGo(back){if(VIEW)return;const from=back?UNDO:REDO,to=back?REDO:UNDO
   hHold=true;try{selectTag('');panel();build()}finally{hHold=false}hNow=JSON.stringify(S);say(back?'되돌렸습니다.':'다시 했습니다.');histBtns();histSoon()}
 addEventListener('keydown',e=>{if(VIEW||!(e.metaKey||e.ctrlKey)||e.altKey)return;const k=(e.key||'').toLowerCase();if(k!=='z'&&k!=='y')return;
   const tg=e.target;if(tg&&(tg.isContentEditable||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&!/^(checkbox|radio|range|button|color)$/.test(tg.type))))return;   // 글 칸에서는 브라우저 기본 되돌리기 그대로
-  if(document.querySelector('#sharebox,#sheetbox,#vbox'))return;e.preventDefault();histGo(k==='z'&&!e.shiftKey)});
+  if(document.querySelector('#sharebox,#sheetbox,#vbox,#texbox'))return;e.preventDefault();histGo(k==='z'&&!e.shiftKey)});
 // 비품 수량표: 줄 묶기·소계·합계·CSV·엑셀(.xlsx) 만들기는 bom.js (미디어월 미리보기와 같이 쓴다). 여기서는 받기 단추만
 // 머리말(행사 이름·행사장·날짜)은 엑셀·CSV 맨 위와 화면 「필요 수량 확인」 맨 위(#bomhead)에 같이 적는다. 미디어월 화면에서 이 행사를 골라 둔 미디어월, 또는 (고르지 않은 예전 자료는) 이름이 맞는 미디어월이 있으면(mediaFor) 그 LED 수량을 같은 파일 아래 구역에 싣는다
 let MEDIA_LIST=[],MEDIA_OK=false;let SCENE_LIST=[],SCENE_OK=false;
@@ -521,6 +530,7 @@ function panel(){
   <button class="wide" id="savevenue" style="margin-bottom:6px">이 행사장 저장 (다음에 「행사장 찾기」에 나옴)</button></details>
   <button class="wide" id="swapwd">무대 놓을 벽 바꾸기 (가로 ↔ 세로)</button>
   <button class="wide" id="lookbtn" style="margin-top:6px">현장 사진으로 공간 맞추기 (여러 장 가능)</button><input type="file" id="lookfile" multiple accept="image/jpeg,image/png,image/webp" hidden>
+  <button class="wide" id="texbtn" style="margin-top:6px">현장 사진으로 바닥·벽·천장 질감 입히기</button><input type="file" id="texfile" multiple accept="image/jpeg,image/png,image/webp" hidden>${texPanelHtml()}
   ${S.venue.look?(L=>`<div class="note" style="margin-top:8px"><b>사진 느낌 적용됨</b> · ${esc(L.space)}<br>${esc(L.summary)}${L.estimate&&L.estimate.w?`<br>사진으로 어림한 크기 약 ${L.estimate.w} × ${L.estimate.d}m · 높이 ${L.estimate.h}m <span style="color:#ffb347">(정확하지 않음)</span>`:''}
 ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽은 시설:</span> ${L.features.map(f=>`${esc(f.where)} ${esc(f.type)}${f.count>1?' '+f.count+'개':''}`).join(' · ')} <span style="color:#ffb347">(위치는 대략)</span>`:''}
   <div class="row two" style="margin:6px 0 0">${L.estimate&&L.estimate.w?'<button id="lookdims">이 크기로 바꾸기</button>':'<span></span>'}<button id="lookclear">느낌 지우기</button></div></div>`)(S.venue.look):''}
@@ -676,6 +686,7 @@ document.addEventListener('change',async e=>{
   {const m=/^rigs\.(\d+)\.(x|z|rot|dep|deps|bay|bays)$/.exec(e.target.dataset.p||'');if(m&&S.rigs[+m[1]]&&S.rigs[+m[1]].kind==='frame'){stickFrame(S.rigs[+m[1]]);panel();build()}}
   if(e.target.id==='pcat'){pickCat=e.target.value;panel()}
   if(e.target.id==='lookfile'&&e.target.files[0])lookFromPhoto([...e.target.files].slice(0,8));
+  if(e.target.id==='texfile'&&e.target.files[0]){texOpen([...e.target.files].slice(0,8));e.target.value=''}
   if(e.target.id==='loadsort'||e.target.id==='histsort'){loadSortSet(e.target.value);return}
   if(e.target.dataset.p==='venue.name'&&!VIEW&&histFor!==(S.venue.name||''))fetchHist();   // 행사장 이름을 다 적으면 그 행사장의 지난 행사를 바로 보여 준다
   if(e.target.id==='loadscene'&&e.target.value){LOADQ='';loadScene(e.target.value)}
@@ -700,7 +711,7 @@ function showSheet(){
 async function showShare(){
   let base='';try{base=localStorage.getItem('place-share-base')||''}catch(e){}
   if(!base)base=SHARE_BASE;
-  const x0=shareX();let code=await packScene(x0?{n:sceneName.trim(),s:serialize(),x:x0}:{n:sceneName.trim(),s:serialize()});const here=location.origin+location.pathname,mk=b=>(b||here).replace(/#.*$/,'')+'#v='+code,local=/^(localhost|127\.|\[::1\])/.test(location.host);
+  const x0=shareX();let code=await packScene(x0?{n:sceneName.trim(),s:serializeLite(),x:x0}:{n:sceneName.trim(),s:serializeLite()});const here=location.origin+location.pathname,mk=b=>(b||here).replace(/#.*$/,'')+'#v='+code,local=/^(localhost|127\.|\[::1\])/.test(location.host);
   document.body.insertAdjacentHTML('beforeend',`<div id="sharebox"><div class="in" style="max-width:640px"><div class="top"><h1>공유하기 (보기 전용)</h1><button id="closeshare">닫기</button></div>
   <div class="sub">이 링크를 받은 사람은 입체·위에서·객석·카메라별 화면과 카메라 배치표를 눌러 볼 수 있고, 배치를 바꾸지는 못합니다. 지금 화면의 배치가 링크 안에 그대로 담깁니다(나중에 고치면 링크를 새로 만들어야 합니다).</div>
   <label>공유 링크<input id="sharelink" readonly value="${esc(mk(base))}"></label>
@@ -710,7 +721,7 @@ async function showShare(){
   <div class="row two" style="margin-top:8px"><button id="copyshare" class="on">링크 복사</button><a href="${esc(mk(base))}" target="_blank" rel="noopener" style="text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;text-decoration:none">보기 전용으로 열어 보기</a></div>
   ${local&&!base?'<div class="note" style="margin-top:10px;border-color:#ffb347"><b style="color:#ffb347">아직 이 맥 안에서만 열리는 주소입니다.</b><br>밖에 있는 사람에게 보내려면 W플레이스 보기 화면을 인터넷 주소에 올려야 합니다. 올린 뒤 아래 칸에 그 주소를 넣으면 링크가 그 주소로 만들어집니다.</div>':''}
   <label style="margin-top:10px">보기 화면이 올라가 있는 주소 (보통 그대로 두기)<input id="sharebase" placeholder="예: https://place.우리미디어주소" value="${esc(base)}"></label></div></div>`);
-  $('#sharedays').addEventListener('change',async()=>{$('#daytxt').textContent=dayTxt(shareX());const x=shareX();code=await packScene(x?{n:sceneName.trim(),s:serialize(),x}:{n:sceneName.trim(),s:serialize()});let b='';try{b=localStorage.getItem('place-share-base')||''}catch(e){}const u=mk(b||SHARE_BASE);$('#sharelink').value=u;const a=document.querySelector('#sharebox a[target=_blank]');if(a)a.href=u;$('#copyshare').textContent='링크 복사';const sb=$('#shortshare');if(sb)sb.disabled=false});
+  $('#sharedays').addEventListener('change',async()=>{$('#daytxt').textContent=dayTxt(shareX());const x=shareX();code=await packScene(x?{n:sceneName.trim(),s:serializeLite(),x}:{n:sceneName.trim(),s:serializeLite()});let b='';try{b=localStorage.getItem('place-share-base')||''}catch(e){}const u=mk(b||SHARE_BASE);$('#sharelink').value=u;const a=document.querySelector('#sharebox a[target=_blank]');if(a)a.href=u;$('#copyshare').textContent='링크 복사';const sb=$('#shortshare');if(sb)sb.disabled=false});
   $('#sharebase').addEventListener('input',e=>{const b=e.target.value.trim();try{localStorage.setItem('place-share-base',b)}catch(x){}$('#sharelink').value=mk(b);const a=document.querySelector('#sharebox a[target=_blank]');if(a)a.href=mk(b);$('#copyshare').textContent='링크 복사'});
 }
 // 항목 목록: 큰 분류가 항상 보이고, 끌어다 놓거나(●) 설정 칸으로 이동(→)한다
@@ -741,6 +752,47 @@ async function lookFromPhoto(files){
     S.venue.look=j.look;if(!S.venue.style)S.venue.style='hall';panel();build();msg(`사진 ${files.length}장으로 공간 느낌을 적용했습니다.`);
   }catch(e){msg('사진을 읽지 못했습니다. 다른 사진으로 해 보세요.')}
 }
+// 현장 사진 질감: 패널 줄 + 고르는 창(#texbox). 바닥·벽·천장마다 사진 한 곳을 눌러 고르고 「입히기」 → S.venue.tex (build 한 번 = ⌘Z 한 단계)
+function texPanelHtml(){const t=S.venue.tex;if(!t)return '';const ps=Object.keys(TEXPART).filter(p=>t[p]&&TEXIMG[t[p].k]);if(!ps.length)return '';
+  return `<div class="note" style="margin-top:8px"><b>현장 사진 질감</b>${lwShow()?' <span style="color:#ffb347">— 「공연장 (어둡게)」에서는 안 보입니다. 공간 느낌을 「호텔 홀」로 바꾸면 보여요</span>':''}<div class="texsw">${ps.map(p=>`<label><img src="${TEXIMG[t[p].k]}" alt="">${TEXPART[p][0]} 무늬 한 장 (m)<input type="number" step="0.1" min="0.2" max="20" data-p="venue.tex.${p}.m" value="${+t[p].m}"></label>`).join('')}</div><button id="texclear" style="margin-top:6px">질감 지우기</button></div>`}
+let TXB=null;
+const TXCOL={floor:'#D4F53C',wall:'#ff4fd8',ceil:'#4fd2ff'};
+async function texOpen(files){const imgs=[];
+  for(const f of files){try{const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);imgs.push(c)}catch(e){}}
+  if(!imgs.length)return say('사진을 읽지 못했습니다. JPG·PNG 사진으로 해 보세요.');
+  const old=S.venue.tex||{};TXB={imgs,cur:0,part:'floor',frac:.3,pick:{},out:{},m:{}};for(const p in TEXPART)TXB.m[p]=old[p]?+old[p].m:TEXPART[p][1];
+  for(const [p,y] of[['floor',.84],['ceil',.1]]){TXB.pick[p]={i:0,x:.5,y,f:.3};TXB.out[p]=texCut(imgs[0],.5,y,p,.3)}   // 바닥·천장은 처음에 가운데 아래·위를 골라 둠. 벽은 사진마다 달라 직접 누르기
+  texBox()}
+function texBox(){$('#texbox')&&$('#texbox').remove();const B=TXB;
+  document.body.insertAdjacentHTML('beforeend',`<div id="texbox"><div class="in" style="max-width:780px"><div class="top"><h1>현장 사진으로 질감 입히기</h1><button id="texclose">닫기</button></div>
+  <div class="sub">① 아래에서 <b>바닥 · 벽 · 천장</b> 중 하나를 고르고 ② 사진에서 그 부분을 누르세요. 누른 자리 둘레를 잘라 이음매 없는 무늬로 만듭니다. 바닥은 휴대폰을 내려 <b>바로 위에서</b>, 벽은 <b>정면에서</b> 찍은 사진이 가장 비슷하게 나옵니다.</div>
+  <div class="parts">${Object.keys(TEXPART).map(p=>`<button data-texpart="${p}" class="${B.part===p?'on':''}"><span style="color:${B.part===p?'#0B0D1E':TXCOL[p]}">■</span> ${TEXPART[p][0]}${B.out[p]?' ✓':''}</button>`).join('')}</div>
+  ${B.imgs.length>1?`<div class="thumbs">${B.imgs.map((c,i)=>`<canvas data-texi="${i}" class="${i===B.cur?'on':''}"></canvas>`).join('')}</div>`:''}
+  <canvas id="texcv"></canvas>
+  <label style="margin-top:8px">자를 크기 (작게 ↔ 크게)<input type="range" id="texfrac" min="10" max="70" value="${Math.round(((B.pick[B.part]||{}).f||B.frac)*100)}"></label>
+  <div class="sw">${Object.keys(TEXPART).map(p=>`<div><div class="pv" id="texpv-${p}"></div><b style="color:${TXCOL[p]}">${TEXPART[p][0]}</b> 무늬 한 장<br><input type="number" step="0.1" min="0.2" max="20" id="texm-${p}" value="${B.m[p]}" style="width:70px"> m</div>`).join('')}</div>
+  <div class="sub" style="margin:0 0 8px">「무늬 한 장」은 잘라 낸 부분이 실제로 몇 m 쯤인지입니다. 바닥 타일이 커 보이면 숫자를 키우세요. 입힌 뒤에도 왼쪽 칸에서 고칠 수 있습니다.</div>
+  <div class="row two"><button id="texapply" class="on">입히기</button><button id="texcancel">취소</button></div></div></div>`);
+  B.imgs.forEach((c,i)=>{const t=document.querySelector(`#texbox [data-texi="${i}"]`);if(t){t.width=Math.round(56*c.width/c.height);t.height=56;t.getContext('2d').drawImage(c,0,0,t.width,56)}});
+  texDraw();
+  const box=$('#texbox');
+  box.addEventListener('click',e=>{const t=e.target.closest('button,canvas');if(!t)return;
+    if(t.id==='texclose'||t.id==='texcancel'){box.remove();TXB=null;return}
+    if(t.dataset.texpart){B.part=t.dataset.texpart;const pk=B.pick[B.part];if(pk&&pk.i!==B.cur)B.cur=pk.i;texBox();return}
+    if(t.dataset.texi!==undefined){B.cur=+t.dataset.texi;texBox();return}
+    if(t.id==='texcv'){const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,f=(B.pick[B.part]||{}).f||B.frac;
+      B.pick[B.part]={i:B.cur,x,y,f};B.out[B.part]=texCut(B.imgs[B.cur],x,y,B.part,f);texDraw();document.querySelectorAll('#texbox [data-texpart]').forEach(b=>{const p=b.dataset.texpart;b.innerHTML=`<span style="color:${B.part===p?'#0B0D1E':TXCOL[p]}">■</span> ${TEXPART[p][0]}${B.out[p]?' ✓':''}`});return}
+    if(t.id==='texapply')texApply()});
+  $('#texfrac').addEventListener('change',e=>{const f=+e.target.value/100;B.frac=f;const pk=B.pick[B.part];if(pk){pk.f=f;B.out[B.part]=texCut(B.imgs[pk.i],pk.x,pk.y,B.part,f)}texDraw()});
+  Object.keys(TEXPART).forEach(p=>$('#texm-'+p).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>0)B.m[p]=Math.min(20,Math.max(.2,v))}))}
+function texDraw(){const B=TXB,cv=$('#texcv');if(!B||!cv)return;const im=B.imgs[B.cur],W=Math.min(1400,im.width),k=W/im.width;cv.width=W;cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);
+  for(const p in B.pick){const q=B.pick[p];if(q.i!==B.cur)continue;const cw=Math.min(cv.width,cv.width*q.f),ch=Math.min(cv.height,p==='wall'?cw:cw*.5),x0=Math.min(cv.width-cw,Math.max(0,q.x*cv.width-cw/2)),y0=Math.min(cv.height-ch,Math.max(0,q.y*cv.height-ch/2));
+    g.lineWidth=Math.max(3,cv.width/260);g.strokeStyle=TXCOL[p];g.setLineDash(p===B.part?[]:[12,8]);g.strokeRect(x0,y0,cw,ch);g.setLineDash([]);g.font=`700 ${Math.round(cv.width/34)}px Pretendard,sans-serif`;g.fillStyle=TXCOL[p];g.fillText(TEXPART[p][0],x0+8,y0+Math.round(cv.width/30))}
+  for(const p in TEXPART){const e=$('#texpv-'+p);if(e)e.style.backgroundImage=B.out[p]?`url(${B.out[p]})`:'none'}}
+function texApply(){const B=TXB;if(!B)return;const ps=Object.keys(B.out);if(!ps.length)return say('사진에서 바닥·벽·천장 중 한 곳 이상을 눌러 주세요.');
+  const t=Object.assign({},S.venue.tex||{});for(const p of ps){const d=B.out[p],k=texKey(d);TEXIMG[k]=d;t[p]={k,m:B.m[p]}}
+  const dark=lwShow();S.venue.tex=t;if(dark)S.venue.style='hall';$('#texbox').remove();TXB=null;panel();build();
+  say(`현장 사진 질감을 입혔습니다 (${ps.map(p=>TEXPART[p][0]).join('·')})${dark?' — 공연장(어둡게)에서는 안 보여서 공간 느낌을 「호텔 홀」로 바꿨습니다':''}. ⌘Z 로 되돌릴 수 있어요.`)}
 async function sceneAction(id){
   const name=sceneName.trim();
   if(id==='newscene'){if(!confirm('지금 배치를 비우고 처음 상태로 돌아갈까요? (저장해 둔 행사는 그대로 남습니다)'))return;startTest('');histFlush();smsg='새로 시작했습니다.';panel();build();return}
@@ -810,6 +862,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.col){const [i,k]=t.dataset.col.split(',');S.cams[+i].color=k;panel();build()}
   if(t.dataset.shot){const [i,k]=t.dataset.shot.split(',');setShot(S.cams[+i],k);view='cam'+i;panel();build()}
   if(t.id==='lookbtn')$('#lookfile').click();
+  if(t.id==='texbtn')$('#texfile').click();
+  if(t.id==='texclear'){delete S.venue.tex;panel();build()}
   if(t.id==='lookclear'){delete S.venue.look;panel();build()}
   if(t.id==='lookdims'){const e=S.venue.look.estimate;Object.assign(S.venue,{w:e.w,d:e.d,h:e.h});delete S.venue.name;panel();build()}
   if(t.id==='closev')$('#vbox').remove();
@@ -877,6 +931,26 @@ const R=Math.random,TX={
   panel:tex(256,(g,s)=>{speck(g,s,'#cdc5b6',1800,.04);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,0,3,s);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(3,0,2,s)}),
   ceil:tex(256,(g,s)=>{speck(g,s,'#ebe8e1',1200,.03);g.strokeStyle='rgba(0,0,0,.13)';g.lineWidth=2;g.strokeRect(0,0,s,s)})};
 let tmpTex=[];const rp=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(Math.max(1,x),Math.max(1,y));tmpTex.push(c);return c};
+// ── 현장 사진 질감(2026-12-12): 현장 사진에서 바닥·벽·천장 한 부분을 잘라 이어 붙여도 이음매가 안 보이는 무늬로 만들어 입힌다
+// S.venue.tex={floor|wall|ceil:{k,m}} — k=그림 번호, m=그 무늬 한 장이 덮는 실제 길이(m). 그림(JPEG 글자)은 S 밖 TEXIMG 에 두고(되돌리기 기록이 무거워지지 않게) 저장·짧은 링크 때만 serialize()가 teximg 로 붙인다
+const TEXPART={floor:['바닥',1.2],wall:['벽',2.4],ceil:['천장',2.4]};let TEXIMG={};const TEXDEC={};
+const texKey=d=>{let h=5381;for(let i=0;i<d.length;i+=3)h=(h*33^d.charCodeAt(i))>>>0;return 't'+d.length.toString(36)+h.toString(36)};
+const texOk=d=>typeof d==='string'&&d.length<600000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
+function texPhoto(part){if(lwShow())return null;const v=S.venue&&S.venue.tex&&S.venue.tex[part];if(!v||!TEXIMG[v.k])return null;let e=TEXDEC[v.k];
+  if(!e){e=TEXDEC[v.k]={t:null};const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;e.t=t;build()};im.src=TEXIMG[v.k]}
+  return e.t?{t:e.t,m:Math.min(20,Math.max(.2,+v.m||TEXPART[part][1]))}:null}
+const rpx=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(Math.max(.05,x),Math.max(.05,y));tmpTex.push(c);return c};
+// 사진 한 장의 (cx,cy)(0~1) 둘레를 잘라 무늬로: 바닥·천장은 비스듬히 찍혀 납작하므로 가로 2 : 세로 1 로 잘라 정사각으로 편다 → 밝기 고르게 → 이음매 지우기
+function texCut(img,cx,cy,part,frac){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,cw=Math.min(W,Math.max(16,W*frac)),ch=Math.min(H,part==='wall'?cw:cw*.5),
+    x0=Math.min(W-cw,Math.max(0,cx*W-cw/2)),y0=Math.min(H-ch,Math.max(0,cy*H-ch/2)),N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+  g.imageSmoothingQuality='high';g.drawImage(img,x0,y0,cw,ch,0,0,N,N);
+  {const lo=document.createElement('canvas');lo.width=lo.height=6;const lg=lo.getContext('2d');lg.drawImage(c,0,0,6,6);const big=document.createElement('canvas');big.width=big.height=N;const bg=big.getContext('2d');bg.imageSmoothingQuality='high';bg.drawImage(lo,0,0,N,N);
+    const a=g.getImageData(0,0,N,N),b=bg.getImageData(0,0,N,N).data,d=a.data,mean=[0,0,0];for(let i=0;i<b.length;i+=4)for(let k=0;k<3;k++)mean[k]+=b[i+k];for(let k=0;k<3;k++)mean[k]/=N*N;
+    for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,d[i+k]*Math.pow(mean[k]/Math.max(8,b[i+k]),.85)));g.putImageData(a,0,0)}
+  const seam=(src,horiz)=>{const n=horiz?src.width:src.height,bw=Math.round(n*.25),o=document.createElement('canvas');o.width=horiz?n-bw:src.width;o.height=horiz?src.height:n-bw;const og=o.getContext('2d');og.drawImage(src,0,0);
+    const t=document.createElement('canvas');t.width=horiz?bw:src.width;t.height=horiz?src.height:bw;const tg=t.getContext('2d');tg.drawImage(src,horiz?-(n-bw):0,horiz?0:-(n-bw));
+    const gr=tg.createLinearGradient(0,0,horiz?bw:0,horiz?0:bw);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');tg.globalCompositeOperation='destination-in';tg.fillStyle=gr;tg.fillRect(0,0,t.width,t.height);og.drawImage(t,0,0);return o};
+  const done=seam(seam(c,true),false),out=document.createElement('canvas');out.width=out.height=N;const og=out.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(done,0,0,N,N);return out.toDataURL('image/jpeg',.85)}
 function boardTex(text,ratio){const W=512,H=Math.round(W/ratio),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#0B0D1E';g.fillRect(0,0,W,H*.16);g.fillStyle='#D4F53C';g.fillRect(0,H*.16,W,H*.03);
   g.fillStyle='#16181f';g.textAlign='center';g.textBaseline='middle';const t=text||'행사 타이틀';let fs=Math.round(H*.3);g.font=`700 ${fs}px Pretendard,sans-serif`;while(g.measureText(t).width>W*.9&&fs>18){fs-=4;g.font=`700 ${fs}px Pretendard,sans-serif`}g.fillText(t,W/2,H*.6);
@@ -886,7 +960,7 @@ function ledTex(text,ratio){const W=1024,H=Math.max(128,Math.round(W*ratio)),c=d
   const rg=g.createRadialGradient(W*.8,H*.15,0,W*.8,H*.15,W*.5);rg.addColorStop(0,'rgba(212,245,60,.35)');rg.addColorStop(1,'rgba(212,245,60,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
   if(text){g.fillStyle='#fff';g.font=`700 ${Math.round(H*.17)}px Pretendard,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2,W*.9)}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;tmpTex.push(t);return t}
-const cloth0=M(0x20232e,{roughness:1});const CHM={};function chairMat(n=''){const k=/연회|방켓/.test(n)?0x7d2f38:/플라스틱|사출/.test(n)?0xeeeeea:/접이식/.test(n)?0x3b3e46:/키아바리/.test(n)?0xc9a45c:0x9a6b3d;return CHM[k]||(CHM[k]=M(k,{roughness:/플라스틱|사출/.test(n)?.45:.9}))}
+const cloth0=M(0x20232e,{roughness:1});const CHM={};function chairMat(n=''){const k=/블랙|검정|\(검\)/.test(n)?0x24262d:/연회|방켓/.test(n)?0x7d2f38:/플라스틱|사출/.test(n)?0xeeeeea:/접이식/.test(n)?0x3b3e46:/키아바리/.test(n)?0xc9a45c:0x9a6b3d;return CHM[k]||(CHM[k]=M(k,{roughness:/플라스틱|사출/.test(n)?.45:.9}))}
 let LEGS=true;
 // 사진 느낌용: 색을 받아 그리는 질감
 const TC={},hx=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#bdb7ab';
@@ -960,10 +1034,28 @@ function drawItem(p,c,x,y,z){
   if(c.cat==='테이블'){
     if(round){const t=new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2,.04,40),M(0xd8d2c4));t.position.set(x,y+h-.02,z);t.castShadow=true;p.add(t);box(.08,h-.04,.08,mat.dark,x,y+(h-.04)/2,z,p);return}
     box(w,.04,d,M(0xd8d2c4),x,y+h-.02,z,p);for(const a of[-1,1])for(const b of[-1,1])box(.04,h-.04,.04,mat.dark,x+a*(w/2-.05),y+(h-.04)/2,z+b*(d/2-.05),p);return}
+  if(/지미집/.test(c.name))return jib(p,x,y,z,w,h);
   const key=Object.keys(CCOL).find(k=>c.cat.includes(k)),m=M(key?CCOL[key]:0x9aa0b5);
   const o=box(w,h,d,m,x,y+h/2,z,p);
   o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry),new THREE.LineBasicMaterial({color:c.sure?0xD4F53C:0xffb347})));
 }
+// 지미집(크레인 카메라): 바퀴 달린 받침·기둥(높이 h) → 삼각 트러스 팔(길이 w, 뒤 28%·앞 72%, 앞이 12° 들림) → 뒤 무게추, 앞 끝 원격 헤드 + 카메라.
+// 팔은 비품의 +x 쪽(「돌리기」로 방향을 정함). 받침 기둥 자리는 비품 네모의 뒤쪽 28% 지점
+function jib(p,x,y,z,w,h){
+  const V=(a,b,c)=>new THREE.Vector3(a,b,c),rod=(a,b,t,m)=>{const dv=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(t,t,dv.length(),8),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),dv.normalize());o.castShadow=true;p.add(o);return o};
+  const L=w,H=Math.max(1.2,h),back=L*.28,fwd=L-back,px=x-L/2+back,ti=12*Math.PI/180,ca=Math.cos(ti),sa=Math.sin(ti),steel=M(0xa7adb8),blk=mat.dark;
+  const P=(s,oy,oz)=>{const k=s>0?1-.55*s/fwd:1;return V(px+s*ca-oy*k*sa,y+H+.16+s*sa+oy*k*ca,z+oz*k)};
+  for(let k=0;k<3;k++){const an=k*Math.PI*2/3+Math.PI/6,f=V(px+Math.cos(an)*.8,y+.14,z+Math.sin(an)*.8);rod(V(px,y+H*.42,z),f,.024,blk);rod(f,V(f.x,y+.07,f.z),.02,blk);
+    const wh=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.05,16),blk);wh.rotation.x=Math.PI/2;wh.position.set(f.x,y+.075,f.z);wh.castShadow=true;p.add(wh)}
+  rod(V(px,y+H*.42,z),V(px,y+H,z),.055,steel);box(.24,.18,.24,blk,px,y+H+.02,z,p);
+  const R=[[.11,.11],[.11,-.11],[-.11,0]];
+  for(const [oy,oz] of R){rod(P(-back,oy,oz),P(0,oy,oz),.022,steel);rod(P(0,oy,oz),P(fwd,oy,oz),.02,steel)}
+  for(let s=-back+.2;s<fwd-.1;s+=.75){rod(P(s,-.11,0),P(s+.37,.11,.11),.008,steel);rod(P(s,-.11,0),P(s+.37,.11,-.11),.008,steel);rod(P(s,.11,.11),P(s,.11,-.11),.008,steel)}
+  const kp=V(px,y+H+.9,z);rod(P(0,.11,0),kp,.016,steel);rod(kp,P(fwd*.85,.11,0),.005,blk);rod(kp,P(-back+.1,.11,0),.005,blk);   // 위 기둥과 당김 줄
+  const cw=P(-back+.18,-.05,0);box(.34,.42,.4,blk,cw.x,cw.y-.1,cw.z,p);box(.3,.06,.44,M(0xe0a020),cw.x,cw.y+.13,cw.z,p);
+  const tip=P(fwd,0,0),hd=V(tip.x,tip.y-.36,tip.z);rod(tip,hd,.03,blk);box(.06,.3,.34,blk,hd.x,hd.y-.02,hd.z,p);
+  box(.36,.2,.17,blk,hd.x+.04,hd.y-.12,hd.z,p);const ln=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.22,16),blk);ln.rotation.z=Math.PI/2;ln.position.set(hd.x+.32,hd.y-.12,hd.z);ln.castShadow=true;p.add(ln);
+  box(.03,.03,.03,M(0xff3030),hd.x-.12,hd.y-.0,hd.z,p)}
 // ── 조명 위치: 구조물에 걸려 있으면 그 구조물을 따라간다
 function rigAxis(r){const f=-(+r.rot||0)*Math.PI/180;return [Math.cos(f),-Math.sin(f)]}
 function lightPos(l){const fz=G.frontZ||0,r=S.rigs[l.rig];let x=+l.x||0,z=fz+(+l.z||0),y=Math.max(.15,+l.h||.3),hang=false;
@@ -1159,14 +1251,15 @@ function build(){
   const L=show?null:S.venue.look;
   if(L){const m={bright:[.46,.42],warm:[.27,.24],dim:[.13,.12]}[L.mood]||[.3,.28];hemi.intensity=m[0];sun.intensity=m[1]}
   hemi.color.set(show?0x9fb2ff:L&&L.mood==='warm'?0xffdcae:0xfff6ea);
+  const PF=texPhoto('floor'),PW=texPhoto('wall'),PC=texPhoto('ceil');   // 현장 사진 질감(있으면 AI 느낌·기본 무늬보다 먼저)
   const floorM=L?M(0xffffff,{map:rp(ttex(L.floor.material,L.floor.color),w/(FREP[L.floor.material]||3),d/(FREP[L.floor.material]||3)),roughness:L.floor.material==='carpet'?1:.55}):null;
-  const wm=len=>{if(L){const r=WREP[L.wall.material]||[4,4];return M(0xffffff,{map:rp(ttex(L.wall.material,L.wall.color),len/r[0],r[1]?h/r[1]:1),roughness:L.wall.material==='glass'?.15:.9,metalness:L.wall.material==='glass'?.3:0})}
+  const wm=len=>{if(PW)return M(0xffffff,{map:rpx(PW.t,len/PW.m,h/PW.m),roughness:.85});if(L){const r=WREP[L.wall.material]||[4,4];return M(0xffffff,{map:rp(ttex(L.wall.material,L.wall.color),len/r[0],r[1]?h/r[1]:1),roughness:L.wall.material==='glass'?.15:.9,metalness:L.wall.material==='glass'?.3:0})}
     return show?M(0x121420,{roughness:.95}):hall?M(0xffffff,{map:rp(TX.panel,len/1.2,1),roughness:.9}):mat.wall};
   // 바닥·벽 (안쪽에서만 보이게 해서 밖에서 들여다볼 수 있음)
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),L?floorM:show?M(0x1d2030,{roughness:.6}):hall?M(0xffffff,{map:rp(TX.carpet,w/3,d/3),roughness:1}):M(0xffffff,{map:rp(TX.concrete,w/5,d/5),roughness:.6,metalness:.05}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;dyn.add(f);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),PF?M(0xffffff,{map:rpx(PF.t,w/PF.m,d/PF.m),roughness:.45}):L?floorM:show?M(0x1d2030,{roughness:.6}):hall?M(0xffffff,{map:rp(TX.carpet,w/3,d/3),roughness:1}):M(0xffffff,{map:rp(TX.concrete,w/5,d/5),roughness:.6,metalness:.05}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;dyn.add(f);
   wall(w,h,wm(w),0,h/2,-d/2,0);wall(d,h,wm(d),-w/2,h/2,0,Math.PI/2);wall(d,h,wm(d),w/2,h/2,0,-Math.PI/2);
   if(hall||L){box(w,.14,.03,mat.dark,0,.07,-d/2+.015,dyn,false);for(const sd of[-1,1])box(.03,.14,d,mat.dark,sd*(w/2-.015),.07,0,dyn,false)}
-  if(!hall&&!L&&!show){wall(w,2.6,mat.wood,0,1.3,-d/2+.01,0);box(w,.1,.6,mat.wall,0,2.65,-d/2+.3);
+  if(!hall&&!L&&!show&&!PW){wall(w,2.6,mat.wood,0,1.3,-d/2+.01,0);box(w,.1,.6,mat.wall,0,2.65,-d/2+.3);
   box(3.4,2.2,.04,mat.dark,0,4-.0,-d/2+.03);const ps=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2),new THREE.MeshBasicMaterial({color:0xdfe3ea}));ps.position.set(0,4,-d/2+.06);dyn.add(ps);
   for(const sx of[-1,1])box(.4,.65,.35,mat.dark,sx*2.6,3.03,-d/2+.3);}
   wall(w,h,wm(w),0,h/2,d/2,Math.PI,roof);
@@ -1181,9 +1274,9 @@ function build(){
       box(ow+.14,.1,.06,fr,0,oh+.05,.04,g,false);for(const sx of[-1,1])box(.07,oh,.06,fr,sx*(ow/2+.035),oh/2,.04,g,false);if(ow>1.2)box(.03,oh-.1,.05,fr,0,oh/2,.05,g,false)}
     const lp=new THREE.Vector3(0,oy+oh+.55,.3).applyMatrix4(new THREE.Matrix4().makeRotationY(ry)).add(g.position);label((o.name||K.n)+(win&&o.view?' · '+o.view+' 뷰':''),lp.x,lp.y,lp.z,.55,K.c)});
   // 지붕 (객석·카메라 화면에서만 보임)
-  if(hall||L){const cl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),L?new THREE.MeshStandardMaterial({color:new THREE.Color(hx(L.ceiling.color)).convertSRGBToLinear(),side:THREE.DoubleSide,roughness:1}):new THREE.MeshStandardMaterial({map:rp(TX.ceil,w/1.2,d/1.2),side:THREE.DoubleSide,roughness:1}));cl.rotation.x=Math.PI/2;cl.position.y=h;roof.add(cl);
+  if(hall||L||PC){const cl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),PC?new THREE.MeshStandardMaterial({map:rpx(PC.t,w/PC.m,d/PC.m),side:THREE.DoubleSide,roughness:1}):L?new THREE.MeshStandardMaterial({color:new THREE.Color(hx(L.ceiling.color)).convertSRGBToLinear(),side:THREE.DoubleSide,roughness:1}):new THREE.MeshStandardMaterial({map:rp(TX.ceil,w/1.2,d/1.2),side:THREE.DoubleSide,roughness:1}));cl.rotation.x=Math.PI/2;cl.position.y=h;roof.add(cl);
     const st=Math.max(2.4,span/12),nxL=Math.floor(w/st),nzL=Math.floor(d/st),dl=new THREE.InstancedMesh(new THREE.CircleGeometry(.14,16),new THREE.MeshBasicMaterial({color:0xfff3d6,toneMapped:false}),Math.max(1,nxL*nzL)),mx=new THREE.Matrix4(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));let k=0;
-    for(let i=0;i<nxL;i++)for(let j=0;j<nzL;j++){mx.compose(new THREE.Vector3(-w/2+st*(i+.5)+(w-nxL*st)/2,h-.02,-d/2+st*(j+.5)+(d-nzL*st)/2),q,new THREE.Vector3(1,1,1));dl.setMatrixAt(k++,mx)}roof.add(dl);
+    for(let i=0;i<nxL;i++)for(let j=0;j<nzL;j++){mx.compose(new THREE.Vector3(-w/2+st*(i+.5)+(w-nxL*st)/2,h-.02,-d/2+st*(j+.5)+(d-nzL*st)/2),q,new THREE.Vector3(1,1,1));dl.setMatrixAt(k++,mx)}if(!PC)roof.add(dl);
     if(L){const lamp=new THREE.MeshBasicMaterial({color:L.mood==='bright'?0xffffff:0xffe0a8,toneMapped:false});dl.visible=L.ceiling.lights==='downlight';
       if(L.ceiling.type==='exposed_truss')for(let z=-d/2+1.5;z<d/2;z+=3){box(w,.22,.16,mat.beam,0,h-.35,z,roof,false);box(.12,.35,.12,mat.beam,-w/4,h-.17,z,roof,false);box(.12,.35,.12,mat.beam,w/4,h-.17,z,roof,false)}
       if(L.ceiling.lights==='chandelier')for(let z=-d/2+Math.min(5,d/2);z<d/2-2;z+=Math.max(7,d/4)){const c=new THREE.Mesh(new THREE.SphereGeometry(Math.min(.7,h*.12),20,14),lamp);c.scale.y=.6;c.position.set(0,h-Math.min(1,h*.2),z);roof.add(c);box(.03,Math.min(1,h*.2),.03,mat.dark,0,h-Math.min(1,h*.2)/2,z,roof,false)}
@@ -1233,8 +1326,8 @@ function build(){
   if(b.n)label(`${S.tiers[1].name} ${b.w}×${b.d}m · 높이 ${S.tiers[1].h*10}mm`,0,b.h+.45,frontZ+.5,.8);
   tagTo('led');
   // 뒤 화면
+  if(lift>.02&&sw>0&&scrH>0&&!S.rigs.some(r=>r.kind==='frame'))for(const ax of[-1,1])box(.1,lift,.4,mat.dark,lx+ax*sw*.4,lh+lift/2,lz,dyn,false);   /* 뒤 구조물이 없으면 받침으로 띄움 */
   if(!lwDrawMain(lx,base0,lz+.06,sw,scrH)&&sw>0&&scrH>0){const sy=base0+scrH/2,n=Math.max(1,Math.round(sw/UW));
-    if(lift>.02&&!S.rigs.some(r=>r.kind==='frame'))for(const ax of[-1,1])box(.1,lift,.4,mat.dark,lx+ax*sw*.4,lh+lift/2,lz,dyn,false);   /* 뒤 구조물이 없으면 받침으로 띄움 */
     box(sw,scrH,.1,mat.dark,lx,sy,lz);
     for(let i=1;i<n;i++)box(.012,scrH,.01,mat.dark,lx-sw/2+UW*i,sy,lz+.062,dyn,false);
     if(cab)for(let j=1;j<Math.round(scrH/UH);j++)box(sw,.012,.01,mat.dark,lx,base0+UH*j,lz+.062,dyn,false);
@@ -1568,6 +1661,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>{const b=$('#bar');if(b&&b.offse
     if(!done){if(!again)recentPush(c);startTest(TESTNAME,true)}}
   renderPalette();loadMe();
   panel();build();resize();refreshScenes();loadVenues();
+  if(!VIEW&&location.hash.startsWith('#open=')){let n='';try{n=decodeURIComponent(location.hash.slice(6))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(n)loadScene(n)}   // #open=<저장된 행사 이름> = 직원 휴대폰·메신저용 짧은 주소로 그 행사를 바로 연다(2026-12-12)
 })();
 addEventListener('hashchange',()=>location.reload());
 // 고른 물체를 방향키로 조금씩: 기본 10cm, Shift 50cm, Alt(⌥) 1cm. 위쪽 키 = 무대 쪽

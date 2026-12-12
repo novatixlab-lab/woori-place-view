@@ -69,7 +69,8 @@ function lwSync(){const now={};(S.leds||[]).forEach((o,i)=>{if(o.pair)(now[o.pai
   LWPREV=now}
 // ── 그리기 (build 에서 부른다)
 function lwMap(o,ti){if(LWLIVE)return LWLIVE.tex;if(S.ledview==='grid')return lwTex(o);const key='t|'+ti+'|'+(o.main?1:0)+'|'+r2(o.h/o.w);let t=LWT.get(key);if(!t){const keep=tmpTex;tmpTex=[];t=ledTex(o.main?ti:'',o.h/o.w);tmpTex=keep;LWT.set(key,t)}return t}
-function lwDrawMain(x,y,z,w,h){G.lw={x,y,z,w,h};if(!(w>0&&h>0))return false;const o=lwMain();if(!LWLIVE&&S.ledview!=='grid'&&!(S.screen.segs||[]).length)return false;
+function lwDrawMain(x,y,z,w,h){G.lw={x,y,z,w,h};if(!(w>0&&h>0))return false;const o=lwMain();   // 2026-12-12: 행사 화면(title)도 새 LED 모양(lwFace)으로 — 옛 판 그리기는 안 씀
+
   lwFace(o,x,y,z,0,lwMap(o,S.screen.text||''),LWLIVE?lwUV(-1):null);return true}
 function lwDrawAll(frontZ,floorY){(S.leds||[]).forEach((o,i)=>{tagTo('lw:'+i);if(!(+o.w>0&&+o.h>0))return;const x=+o.x||0,z=frontZ+(+o.z||0),y=Math.max(0,+o.y||0);lwFace(o,x,y,z,+o.rot||0,lwMap(Object.assign({},o),S.screen.text||''),LWLIVE?lwUV(i):null);label(`${o.name||'LED'} · ${r2(o.w)}×${r2(o.h)}m`,x,y+(+o.h)+.45,z,.5)});tagTo('')}
 // 어두운 공연장 빛: LED 앞바닥 빛 번짐, 배경·안개
