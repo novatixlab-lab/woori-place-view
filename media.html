@@ -81,8 +81,15 @@ const cleanIn=(v,dep=0)=>{if(typeof v==='string'){if(/^data:image\/(png|jpe?g|we
   if(!v||typeof v!=='object')return v;if(dep>12)return null;if(Array.isArray(v))return v.map(x=>cleanIn(x,dep+1));
   const o={};for(const k of Object.keys(v))if(k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=cleanIn(v[k],dep+1);return o};
 // 공유 링크의 보는 기한 (x = 끝나는 시각). 지났으면 열지 않는다
-const DAYOPT='<label style="margin-top:8px">보는 기한<select id="sharedays"><option value="0">기한 없음</option><option value="7">7일</option><option value="30">30일</option><option value="90">90일</option></select></label>';
-const shareDays=()=>{const e=document.getElementById('sharedays');return e?+e.value||0:0},shareX=()=>shareDays()?Date.now()+shareDays()*864e5:0;
+// 처음 값(2026-12-12): 행사 날짜가 앞으로 있으면 「행사 끝나고 7일까지」, 없거나 지났으면 30일. 「기한 없음」은 맨 아래에 직접 골라야 한다
+const evEnd=()=>{const s=typeof S!=='undefined'&&S&&S.when&&S.when.date,d=s?new Date(s+'T23:59:59'):null;return d&&!isNaN(d)?+d:0};
+const dayEv=()=>{const e=evEnd();return e>Date.now()?Math.min(365,Math.ceil((e+7*864e5-Date.now())/864e5)):0},dayDef=()=>dayEv()||30;
+const xTxt=x=>{const d=new Date(+x);return `${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`};
+const dayTxt=x=>x?xTxt(x)+'까지 볼 수 있습니다':'기한 없이 계속 열립니다 — 고객 자료라면 기한을 정해 주세요';
+const DAYOPT=()=>{const e=dayEv(),def=dayDef();let on=0;const o=[...(e?[[e,'행사 끝나고 7일까지',1]]:[]),[1,'하루'],[7,'7일'],[30,'30일'],[90,'90일'],[0,'기한 없음']];
+  return `<label style="margin-top:8px">보는 기한<select id="sharedays">${o.map(([v,t,ev])=>`<option value="${v}"${ev?' data-ev="1"':''}${v===def&&!on++?' selected':''}>${t}</option>`).join('')}</select></label><div class="sub" id="daytxt" style="margin:4px 0 0;color:var(--lime)">${dayTxt(shareX())}</div>`};
+const shareDays=()=>{const e=document.getElementById('sharedays');return e?+e.value||0:dayDef()},shareX=()=>{const e=document.getElementById('sharedays'),o=e&&e.selectedOptions[0];if(e?o&&o.dataset.ev:dayEv())return evEnd()+7*864e5;return shareDays()?Date.now()+shareDays()*864e5:0};   // 「행사 끝나고 7일」은 행사 날 밤 + 7일 정확히
+let VX=0;   // 보기 화면: 연 링크의 끝나는 시각(없으면 0)
 const checkX=o=>{if(o&&o.x&&Date.now()>+o.x)throw 'old';return o};
 const openFail=e=>e==='old'?'이 링크는 보는 기한이 지났습니다. 보낸 분에게 새 링크를 받아 주세요.':e===404?'방금 만든 링크라면 1분쯤 뒤에 다시 열어 주세요. 기한이 지나 지워진 링크일 수도 있습니다.':'주소가 중간에 잘렸을 수 있습니다. 보낸 분에게 링크를 다시 받아 주세요.';
 const SHARE_PAGE='https://novatixlab-lab.github.io/woori-place-view/media.html';   // 보기 전용 화면을 올려 둔 주소 (tools/build_public.py)
@@ -416,15 +423,15 @@ async function pixelMap(file){try{const bm=await createImageBitmap(file),k=bm.wi
 // ───────── 저장 · 공유 ─────────
 async function refresh(){try{const r=await fetch('api/scenes?kind=media&detail=1');if(!r.ok)throw 0;SD=await r.json()}catch(e){SD=null}
   try{const r=await fetch('api/scenes?detail=1');if(!r.ok)throw 0;EV=(await r.json()).map(x=>({name:String(x.name||''),date:String(x.date||''),venue:String(x.venue||''),vfind:String(x.vfind||'')})).filter(x=>x.name)}catch(e){EV=null}panel()}
-async function share(){let code=await packScene({n:S.name||sceneName,s:shareOut(true)});let long=SHARE_PAGE+'#v='+code;const hasImg=S.surfaces.some(s=>s.img||s.vimg);
+async function share(){const x0=shareX(),o0={n:S.name||sceneName,s:shareOut(true)};if(x0)o0.x=x0;let code=await packScene(o0);let long=SHARE_PAGE+'#v='+code;const hasImg=S.surfaces.some(s=>s.img||s.vimg);
   document.body.insertAdjacentHTML('beforeend',`<div id="box"><div class="in"><div class="top"><h1>공유하기 (보기 전용)</h1><button id="close">닫기</button></div>
   <div class="sub">받은 사람은 미디어월을 돌려 보고 시점을 바꿔 볼 수 있지만, 고치지는 못합니다. 지금 화면이 링크에 담기므로 나중에 고치면 링크를 새로 만들어야 합니다.</div>
   <label>공유 링크<input id="link" readonly value="${esc(long)}"></label>
-  ${DAYOPT}<div class="sub" style="margin:4px 0 0">기한을 정하면 그날이 지난 뒤에는 링크가 열리지 않습니다. 기한을 바꾼 뒤 링크를 다시 복사해 보내세요.</div>
+  ${DAYOPT()}<div class="sub" style="margin:2px 0 0">기한이 지나면 링크가 열리지 않습니다. 기한을 바꾸면 링크를 다시 복사해 보내세요.</div>
   <button class="wide" id="short" style="margin-top:8px">짧은 링크로 만들기 (카카오톡용 · 이미지 포함)</button>
   <div class="sub" id="smsg" style="margin:6px 0 0">${hasImg?'올린 이미지·영상 첫 장면은 <b style="color:var(--lime)">짧은 링크</b>에만 담깁니다. 위 긴 링크로 열면 그 면은 기본 애니메이션으로 보입니다.':'짧은 링크는 내용을 암호화해 깃허브 공개 저장소에 올려 두고, 열쇠는 링크에만 넣습니다.'}</div>
   <div class="row two" style="margin-top:10px"><button id="copy" class="on">링크 복사</button><a id="open" href="${esc(long)}" target="_blank" rel="noopener" style="text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text)">보기 전용으로 열어 보기</a></div></div></div>`);
-  $('#sharedays').addEventListener('change',async()=>{const x=shareX(),o={n:S.name||sceneName,s:shareOut(true)};if(x)o.x=x;long=SHARE_PAGE+'#v='+await packScene(o);$('#link').value=long;$('#open').href=long;$('#copy').textContent='링크 복사';const sb=$('#short');if(sb)sb.disabled=false})}
+  $('#sharedays').addEventListener('change',async()=>{$('#daytxt').textContent=dayTxt(shareX());const x=shareX(),o={n:S.name||sceneName,s:shareOut(true)};if(x)o.x=x;long=SHARE_PAGE+'#v='+await packScene(o);$('#link').value=long;$('#open').href=long;$('#copy').textContent='링크 복사';const sb=$('#short');if(sb)sb.disabled=false})}
 async function shortLink(btn){btn.disabled=true;const m=$('#smsg'),s2=t=>{if(m)m.textContent=t};s2('암호화해서 올리는 중입니다…');
   const so={n:S.name||sceneName,s:shareOut()};if(shareX())so.x=shareX();const sealed=await sealScene(so);if(!sealed){s2('이 브라우저에서는 짧은 링크를 만들 수 없습니다.');btn.disabled=false;return}
   if(sealed.blob.length>7900000){s2('올린 이미지가 너무 커서 짧은 링크에 담을 수 없습니다. 면 해상도를 줄이거나 이미지를 빼 주세요.');btn.disabled=false;return}
@@ -624,10 +631,10 @@ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 // ───────── 시작 ─────────
 (async()=>{
   if(VIEW){document.body.classList.add('viewer');
-    try{if(location.hash.startsWith('#s='))S=fixState(checkX(await openSealed(HPAY)).s);else if(location.hash.startsWith('#v=')){const o=checkX(await unpackScene(HPAY));S=fixState(o.s)}else useTpl('forest');
+    try{if(location.hash.startsWith('#s=')){const o=checkX(await openSealed(HPAY));VX=+o.x||0;S=fixState(o.s)}else if(location.hash.startsWith('#v=')){const o=checkX(await unpackScene(HPAY));VX=+o.x||0;S=fixState(o.s)}else useTpl('forest');
       view=HOPT.get('view')||(S.surfaces.length?'front':'out')}catch(e){useTpl('forest');document.body.insertAdjacentHTML('beforeend',`<div id="box"><div class="in" style="max-width:480px"><h1>링크를 열지 못했습니다</h1><div class="sub">${openFail(e)} 아래는 예시 화면입니다.</div><button id="close">닫기</button></div></div>`)}
     const d=S.when&&S.when.date?new Date(S.when.date+'T00:00:00'):null;
-    $('#vtitle').innerHTML=`<b>${esc(S.name||'미디어월 미리보기')}</b>${d&&!isNaN(d)?`<br><span style="color:var(--lime)">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</span>`:''}<br><span style="color:var(--dim)">${S.surfaces.map(s=>`${MKIND[s.kind]} ${s.w}×${s.h}m`).join(' · ')}</span><br><span style="color:var(--dim)">위 버튼으로 시점을 바꾸고, 끌어서 돌려 봅니다</span>`;
+    $('#vtitle').innerHTML=`<b>${esc(S.name||'미디어월 미리보기')}</b>${d&&!isNaN(d)?`<br><span style="color:var(--lime)">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</span>`:''}<br><span style="color:var(--dim)">${S.surfaces.map(s=>`${MKIND[s.kind]} ${s.w}×${s.h}m`).join(' · ')}</span>${VX?`<br><span id="vxtxt" style="color:var(--dim)">${xTxt(VX)}까지 볼 수 있는 링크입니다</span>`:''}<br><span style="color:var(--dim)">위 버튼으로 시점을 바꾸고, 끌어서 돌려 봅니다</span>`;
     build();resize();camera.position.set(0,0,0);applyView();bar();return}
   try{const c=JSON.parse(localStorage.getItem('place-media-current')||'null');if(c&&c.s&&c.s.surfaces&&c.s.surfaces.length){S=fixState(c.s);sceneName=c.name||'';if(sceneName){if(c.l&&typeof c.l==='object')EV0={event:typeof c.l.event==='string'?c.l.event:'',evoff:c.l.evoff===true};else evBase()}}else useTpl('forest')}catch(e){useTpl('forest')}
   // 도면 「이 행사의 미디어월」에서 넘어온 주소: #open=저장된 미디어월 이름 → 그것을 불러온다 / #ev=행사 이름 → 그 행사용 새 미디어월
