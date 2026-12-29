@@ -27,7 +27,7 @@ function thDraw(t){
   // 두 반지름 사이의 띠(평면이든 세운 면이든). 위에서 볼 때 윗면이 앞면
   const strip=(p,Ra,ya,Rb,yb)=>{for(let k=0;k<N;k++){const a=at(Ra,k),b=at(Ra,k+1),e=at(Rb,k),f=at(Rb,k+1);p.push(a[0],ya,a[1],e[0],yb,e[1],b[0],ya,b[1],b[0],ya,b[1],e[0],yb,e[1],f[0],yb,f[1])}};
   const show=Math.max(1,Math.min(t.levels.length,t.show||5)),seats=[];
-  t.levels.forEach((l,li)=>{if(li>=show||!l.rows.length)return;const rs=l.rows,A=t.arc,top=[],ris=[],bal=l.rail!==undefined,fst=rs[0],lst=rs[rs.length-1];
+  const n0=dyn.children.length;t.levels.forEach((l,li)=>{if(li>=show||!l.rows.length)return;const rs=l.rows,A=t.arc,top=[],ris=[],bal=l.rail!==undefined,fst=rs[0],lst=rs[rs.length-1];
     let Ra=A+(bal?l.rail:Math.max(t.stage.front,fst[0]-2)),y0=bal?fst[1]:0;
     rs.forEach((r,i)=>{const Rn=i<rs.length-1?A+rs[i+1][0]-.5:A+l.back,Rs=i?A+r[0]-.5:Ra;if(r[1]>y0)strip(ris,Rs,y0,Rs,r[1]);strip(top,Rs,r[1]+.01,Rn,r[1]+.01);y0=r[1]});
     mesh(top,m(li===2?c.upper:c.floor,Object.assign({roughness:.95},FS)));if(ris.length)mesh(ris,m(li===2?c.floor:c.upper,Object.assign({roughness:.9},FS)));
@@ -48,6 +48,7 @@ function thDraw(t){
   {const n=seats.length,cu=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.13,.44),m(c.seat,{roughness:.95}),Math.max(1,n)),bk=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.56,.1),m(c.seat,{roughness:.95}),Math.max(1,n)),sh=new THREE.InstancedMesh(new THREE.BoxGeometry(.48,.5,.05),dark,Math.max(1,n));
     const mx=new THREE.Matrix4(),lo=new THREE.Matrix4(),tl=new THREE.Matrix4().makeRotationX(.16);seats.forEach((s,i)=>{mx.makeRotationY(s[3]);mx.setPosition(s[0],s[1],s[2]);cu.setMatrixAt(i,lo.makeTranslation(0,.43,-.06).premultiply(mx));bk.setMatrixAt(i,lo.makeTranslation(0,.74,.2).multiply(tl).premultiply(mx));sh.setMatrixAt(i,lo.makeTranslation(0,.62,.27).multiply(tl).premultiply(mx))});
     for(const o of[cu,bk,sh]){o.count=n;o.frustumCulled=false;o.receiveShadow=true;dyn.add(o)}}
+  UNDER.push(...dyn.children.slice(n0).filter(o=>!o.isSprite));   // 밑에서 올려다볼 때 객석을 통째로 투명하게(underShow)
   // 무대 바닥(앞이 둥근 앞무대까지) · 무대 뒤 벽
   {const q=t.stage,sp=new THREE.Shape(),Z=u=>-(zP+u);sp.moveTo(-W,d/2);sp.lineTo(W,d/2);sp.lineTo(W,Z(0));sp.lineTo(t.splay.x,Z(0));sp.lineTo(q.w/2,Z(q.edge));for(let i=1;i<24;i++){const k=1-i/12;sp.lineTo(k*q.w/2,Z(q.front-(q.front-q.edge)*k*k))}sp.lineTo(-q.w/2,Z(q.edge));sp.lineTo(-t.splay.x,Z(0));sp.lineTo(-W,Z(0));sp.closePath();
     const g=new THREE.Mesh(new THREE.ExtrudeGeometry(sp,{depth:Math.max(.05,q.h),bevelEnabled:false}),stM);g.rotation.x=-Math.PI/2;g.receiveShadow=true;dyn.add(g);
