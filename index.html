@@ -1693,7 +1693,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>{const b=$('#bar');if(b&&b.offse
     if(!done){if(!again)recentPush(c);startTest(TESTNAME,true)}}
   renderPalette();loadMe();
   panel();build();resize();refreshScenes();loadVenues();
-  if(!VIEW&&location.hash.startsWith('#open=')){let n='';try{n=decodeURIComponent(location.hash.slice(6))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(n)loadScene(n)}   // #open=<저장된 행사 이름> = 직원 휴대폰·메신저용 짧은 주소로 그 행사를 바로 연다(2026-12-12)
+  if(!VIEW){let n='';const q=new URLSearchParams(location.search).get('open');if(q!==null)n=q;else if(location.hash.startsWith('#open=')){try{n=decodeURIComponent(location.hash.slice(6))}catch(e){}}if(q!==null||location.hash.startsWith('#open=')){try{history.replaceState(null,'',location.pathname)}catch(e){}if(n)loadScene(n)}}   // ?open=<이름> = 로그인 화면을 거쳐도 이름이 안 빠지는 직원용 주소(2026-12-29)   // #open=<저장된 행사 이름> = 직원 휴대폰·메신저용 짧은 주소로 그 행사를 바로 연다(2026-12-12)
 })();
 addEventListener('hashchange',()=>location.reload());
 // 고른 물체를 방향키로 조금씩: 기본 10cm, Shift 50cm, Alt(⌥) 1cm. 위쪽 키 = 무대 쪽
