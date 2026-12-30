@@ -143,3 +143,8 @@ body.memo #walkmap,body.clean #walkmap{display:none!important}
 .drrow{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:center;margin:0 0 6px;font-size:13px}.drrow button{min-width:62px}.drrow input[type=range]{width:100%;margin:0;accent-color:var(--lime)}
 @media(pointer:coarse){.drrow button{min-height:40px}.drrow input[type=range]{height:36px}}
 .gbrow{margin-top:10px;align-items:end}.gbrow>button{height:38px;padding:0 8px}
+/* 날기(fly.js) */
+#navpad .nvhi{display:none;margin-top:4px;font-size:12px;color:#fff;text-align:right;font-variant-numeric:tabular-nums}body.flying #navpad .nvhi{display:block}
+body.flying #navpad [data-hold^="zoom"],body.flying #navpad .nvcol span:nth-of-type(1){display:none}body.flying #navpad .nvcol{grid-template-columns:auto}body.flying #view canvas{cursor:grab}
+@media(max-width:600px){#bar .seg button{padding-left:4px!important;padding-right:4px!important}}@media(max-width:380px){#bar .seg button{padding-left:3px!important;padding-right:3px!important}}
+#histbar #drpop{position:absolute;left:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:13px;background:rgba(15,17,32,.94);min-width:180px}#histbar #drpop button{display:flex;justify-content:space-between;gap:16px;white-space:nowrap;text-align:left}@media(pointer:coarse){#histbar #drpop button{min-height:44px;align-items:center}}@media(max-width:800px){#histbar #drpop{left:auto;right:0}}

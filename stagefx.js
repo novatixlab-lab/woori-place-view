@@ -1,9 +1,11 @@
 // 무대 막·커튼 · 고보(무늬) 조명 (2026-12-30). 공유 보기 화면에도 싣는다
 // S.drape={main,subL,subR,leg1,leg2,leg3,black,white: 0(열림·올라감)~100(닫힘·내려옴), c:앞 막 색} — 칸이 없으면 아무 막도 안 그린다(옛 행사 그대로)
 // 조명 l.gobo=무늬 이름(GBT) 또는 올린 로고 번호(TEXIMG), l.gm='m'이면 조명 색 한 가지, l.gz 빛 퍼짐 °, l.gr 돌림 °, l.gs 1분에 몇 바퀴, l.aim='pt'+l.at=[x,y,무대 앞에서 z]
-const DRK={main:['앞 막 (무대 전체)','v'],subL:['왼쪽 서브무대 막','v'],subR:['오른쪽 서브무대 막','v'],leg1:['커튼 · 맨 앞 좌우','h'],leg2:['커튼 · 가운데 좌우','h'],leg3:['커튼 · 맨 뒤 좌우','h'],black:['흑막 (흰 막 앞)','v'],white:['흰 막 (맨 뒤)','v']},DRC={wine:['자주','#6e1022'],black:['검정','#15151a'],navy:['남색','#18234f'],gold:['금색','#8a6424']};
+// S.drape.bw = 흑막 폭 m(없으면 공연장 18m, 네모 홀은 무대 폭)
+const DRK={white:['흰 막 (맨 뒤, 배경 전체)','v'],black:['흑막 (흰 막 앞)','v'],main:['앞 막 (무대 전체)','v'],subL:['왼쪽 서브무대 막','v'],subR:['오른쪽 서브무대 막','v'],leg1:['커튼 · 맨 앞 좌우','h'],leg2:['커튼 · 가운데 좌우','h'],leg3:['커튼 · 맨 뒤 좌우','h']},DRC={wine:['자주','#6e1022'],black:['검정','#15151a'],navy:['남색','#18234f'],gold:['금색','#8a6424']};
 const DR={now:{},to:{},ms:[],px:[],ev:null,mv:0},SFX={dim:false,pick:-1,ver:0};
-function drClean(o){if(!o||typeof o!=='object')return null;const r={};for(const k in DRK){const v=+o[k];r[k]=isFinite(v)?Math.max(0,Math.min(100,v)):0}r.c=DRC[o.c]?o.c:'wine';return r}
+function drClean(o){if(!o||typeof o!=='object')return null;const r={};for(const k in DRK){const v=+o[k];r[k]=isFinite(v)?Math.max(0,Math.min(100,v)):0}r.c=DRC[o.c]?o.c:'wine';const w=parseFloat(o.bw);if(isFinite(w))r.bw=Math.max(3,Math.min(60,w));return r}
+const drKeep=o=>{const d=S.drape||{},r=Object.assign(drClean(o||{}),{c:d.c||'wine'});if(d.bw)r.bw=d.bw;return r},drBw=()=>(S.drape&&S.drape.bw)||r1(drSpots().black.w);
 function gbClean(l){const n=(v,a,b)=>Math.max(a,Math.min(b,+v));if(l.gobo!==undefined&&!(typeof l.gobo==='string'&&(GBT[l.gobo]||/^t[a-z0-9]{2,20}$/.test(l.gobo)&&TEXIMG[l.gobo])))delete l.gobo;if(l.gm!==undefined&&l.gm!=='m')delete l.gm;for(const [k,a,b] of[['gz',3,60],['gr',-360,360],['gs',-60,60]])if(l[k]!==undefined){if(isFinite(+l[k]))l[k]=n(l[k],a,b);else delete l[k]}
   if(Array.isArray(l.at)&&l.at.length===3&&l.at.every(v=>isFinite(+v)))l.at=l.at.map(v=>n(v,-200,200));else{delete l.at;if(l.aim==='pt')l.aim='led'}}
 const drHas=k=>{const t=thGet();return !/^sub/.test(k)||!!(t&&t.wing)};
@@ -11,12 +13,12 @@ const drHas=k=>{const t=thGet();return !/^sub/.test(k)||!!(t&&t.wing)};
 const DRG={};function drGeo(n){if(DRG[n])return DRG[n];const N=n*8,p=[],c=[],ix=[];for(let i=0;i<=N;i++){const a=i/8*Math.PI*2,z=Math.sin(a)*.5+Math.sin(a*.37+1)*.22,s=.5+.5*Math.min(1,Math.max(0,z*.9+.5));for(const y of[0,-1]){p.push(i/N-.5,y,z);const k=s*(y?.92:1);c.push(k,k,k)}if(i<N){const q=i*2;ix.push(q,q+1,q+2,q+2,q+1,q+3)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();g.userData.keep=1;return DRG[n]=g}
 // 막이 걸리는 자리. 공연장은 무대 액자(프로시니엄) 기준, 네모 홀은 무대 둘레
-function drSpots(){const t=thGet(),out={},h=S.venue.h;if(t){const x=typeof thExtra==='function'?thExtra(t):t,P=t.pros,b=t.stage.h,z=thZP(t),D=P.z,W=P.w,top=Math.min(h-.3,b+P.h+.35),fly=Math.min(h-.4,b+P.h*1.75);out.main={x:0,z:z-.55,w:W+1,y0:b,y1:top,min:x.house?.09:0};out.black={x:0,z:z-D*.8,w:W+1.5,y0:b,y1:fly};out.white={x:0,z:z-D*.86,w:W+1.5,y0:b,y1:fly,flat:1};
+function drSpots(){const t=thGet(),out={},h=S.venue.h;if(t){const x=typeof thExtra==='function'?thExtra(t):t,P=t.pros,b=t.stage.h,z=thZP(t),D=P.z,W=P.w,top=Math.min(h-.3,b+P.h+.35),fly=Math.min(h-.4,b+P.h*1.75);out.main={x:0,z:z-.55,w:W+1,y0:b,y1:top,min:x.house?.09:0};out.black={x:0,z:z-D*.8,w:x.house?18:W+1.5,y0:b,y1:fly};out.white={x:0,z:z-D*.86,w:W+(x.house?3.3:1.5),y0:b,y1:fly,flat:1};
     [.13,.42,.72].forEach((k,i)=>{out['leg'+(i+1)]={x:0,z:z-D*k,w:W+1.6,y0:b,y1:fly}});
     if(t.wing){const L=Math.hypot(S.venue.w/2-t.splay.x,t.splay.u),dx=(S.venue.w/2-t.splay.x)/L,du=t.splay.u/L,G=t.wing,m=(G.a0+G.a1)/2;for(const s of[-1,1]){const nx=-du*s,nz=dx;out[s<0?'subL':'subR']={x:s*(t.splay.x+dx*m)-nx*.3,z:z+du*m-nz*.3,w:G.a1-G.a0+.3,y0:b,y1:b+G.h+.1,ry:Math.atan2(nx,nz)}}}}
   else{const st=G.st,W=Math.min(S.venue.w-.4,(st?st.w:8)+2.4),fz=G.frontZ||0,bz=Math.max(-S.venue.d/2+.25,(st?st.z0:fz-4)-.6),y1=h-.25,D=fz-bz;out.main={x:0,z:fz+.25,w:W,y0:0,y1};out.black={x:0,z:bz+.3,w:W,y0:0,y1};out.white={x:0,z:bz,w:W,y0:0,y1,flat:1};[.1,.45,.8].forEach((k,i)=>{out['leg'+(i+1)]={x:0,z:fz-D*k,w:W,y0:0,y1}})}
-  return out}
-function drDraw(){DR.ms=[];DR.px=[];SFX.ver++;const d=S.drape,t=thGet(),hs=t&&typeof thExtra==='function'&&thExtra(t).house;if(!d&&!hs){DR.now={};DR.to={};DR.ev=null;return}
+  if(S.drape&&S.drape.bw)out.black.w=Math.min(S.drape.bw,S.venue.w-.4);return out}
+function drDraw(){drPop();DR.ms=[];DR.px=[];SFX.ver++;const d=S.drape,t=thGet(),hs=t&&typeof thExtra==='function'&&thExtra(t).house;if(!d&&!hs){DR.now={};DR.to={};DR.ev=null;return}
   const id=sceneName+'|'+S.venue.name,snap=DR.ev!==id;DR.ev=id;const Q=drSpots(),D=d||{},red=DRC[D.c]||DRC.wine,mk=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),vertexColors:true,side:THREE.DoubleSide,roughness:1,envMapIntensity:.55},o)),mR=mk(red[1]),mB=mk('#2a2a30'),mW=new THREE.MeshStandardMaterial({color:0xf1ede4,side:THREE.DoubleSide,roughness:1,envMapIntensity:.8});tagTo('drape');
   for(const k in Q){const q=Q[k],hz=DRK[k][1]==='h',W=q.w,H=q.y1-q.y0;DR.to[k]=(+D[k]||0)/100;if(snap||DR.now[k]===undefined)DR.now[k]=DR.to[k];if(!d&&(k==='black'||k==='white'||/^sub/.test(k)))continue;
     const m=q.flat?mW:hz||k==='black'?mB:mR,g=new THREE.Group();g.position.set(q.x,q.y1,q.z);g.rotation.y=q.ry||0;dyn.add(g);const parts=[];
@@ -28,6 +30,9 @@ function drPut(e){const v=DR.now[e.k]||0,ez=v<=0?0:v>=1?1:v*v*(3-2*v);for(const 
     px.visible=o.visible;px.position.copy(o.position);px.position.z+=e.q.flat?.01:o.scale.z*.72;px.scale.set(o.scale.x,o.scale.y,1);px.updateMatrix();e.g.updateMatrixWorld();px.matrixWorld.multiplyMatrices(e.g.matrixWorld,px.matrix)}}
 function drTick(dt){let mv=false;for(const e of DR.ms){const a=DR.now[e.k]||0,b=DR.to[e.k]||0;if(a===b)continue;mv=true;const s=dt*(FXCALM?9:e.hz?.34:.26);DR.now[e.k]=Math.abs(b-a)<=s?b:a+Math.sign(b-a)*s;drPut(e)}if(mv||DR.mv){SFX.ver++;DR.mv=mv?1:0}}
 function drSet(k,v,live){if(!S.drape)S.drape=drClean({});if(live){DR.to[k]=DR.now[k]=v/100;const e=DR.ms.find(q=>q.k===k);if(e){drPut(e);SFX.ver++}return}S.drape[k]=Math.round(v);panel();build()}
+// 3D 왼쪽 아래 「막」 단추: 누르면 흰 막·흑막·앞 막을 바로 내리고 올리는 작은 창(편집 화면, 공연장만)
+let drPopOn=false;function drPop(){const hb=document.querySelector('#histbar');if(!hb||VIEW)return;let b=document.querySelector('#drbtn'),p=document.querySelector('#drpop');const t=!!thGet();if(!t)drPopOn=false;if(!b){if(!t)return;b=document.createElement('button');b.id='drbtn';b.textContent='막';b.title='흰 막 · 흑막 · 앞 막 내리고 올리기';b.onclick=()=>{b.blur();drPopOn=!drPopOn;drPop()};hb.append(b);p=document.createElement('div');p.id='drpop';hb.append(p)}
+  b.style.display=t?'':'none';b.classList.toggle('on',drPopOn);p.style.display=drPopOn?'':'none';const d=S.drape||{};p.innerHTML=['white','black','main'].map(k=>{const v=+d[k]>50;return `<button data-dr="${k},${v?0:100}" class="${v?'on':''}"><b>${{white:'흰 막',black:'흑막 '+drBw()+'m',main:'앞 막'}[k]}</b> ${v?'올리기 ↑':'내리기 ↓'}</button>`}).join('')}
 
 // ── 고보: 무늬 그림. 흰 곳으로 빛이 나온다
 const gbCv=(f,s=512)=>{const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.save();g.beginPath();g.arc(s/2,s/2,s/2-2,0,7);g.clip();g.fillStyle='#fff';g.strokeStyle='#fff';f(g,s);g.restore();return c},gbR=q=>()=>(q=(q*16807)%2147483647)/2147483647;
@@ -84,6 +89,7 @@ let sfLast=0;function stageTick(now){const dt=Math.min(.05,Math.max(0,(now-sfLas
 function drPanelHtml(){const d=S.drape||{},v=k=>+d[k]||0,cls=k=>DRK[k][1]==='h';return `<h2 data-sec="drape">막 · 커튼</h2>
   <div class="row two" style="margin-bottom:8px"><button id="drall">모두 열기</button><button id="drshow">공연 전 모습</button></div>
   ${Object.keys(DRK).filter(drHas).map(k=>`<div class="drrow"><span>${DRK[k][0]}</span><button data-dr="${k},${v(k)>50?0:100}">${v(k)>50?(cls(k)?'열기':'올리기'):(cls(k)?'닫기':'내리기')}</button><input type="range" min="0" max="100" step="5" value="${v(k)}" data-drv="${k}" aria-label="${DRK[k][0]} 닫힌 정도"></div>`).join('')}
+  <label>흑막 폭 m<input type="number" id="drbw" min="3" max="60" step="0.5" value="${drBw()}"></label>
   <label>앞 막 색<select id="drcol">${Object.entries(DRC).map(([k,c])=>`<option value="${k}" ${(d.c||'wine')===k?'selected':''}>${c[0]}</option>`).join('')}</select></label>`}
 function gbBtnHtml(){return `<div class="row two" style="margin-bottom:8px"><button class="on" data-gbfile="-1">로고로 고보 만들기</button><button id="dimbtn2" class="${SFX.dim?'on':''}" aria-pressed="${SFX.dim}">${SFX.dim?'객석등 켜기':'어둡게 보기'}</button></div>`}
 function gbCardHtml(l,i){if(l.type!=='mspot'&&l.type!=='profile')return '';const k=gbOk(l),logos=[...new Set(S.lights.map(q=>q.gobo).filter(q=>q&&!GBT[q]&&TEXIMG[q]))];
@@ -92,11 +98,12 @@ function gbCardHtml(l,i){if(l.type!=='mspot'&&l.type!=='profile')return '';const
 Object.setPrototypeOf(GBT,null);Object.setPrototypeOf(DRC,null);
 if(!/^#[vs]=/.test(location.hash)){addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.drv)drSet(t.dataset.drv,+t.value,true)},true);
   addEventListener('change',e=>{const t=e.target,D=t.dataset||{};if(D.drv)drSet(D.drv,+t.value);else if(t.id==='drcol'){if(!S.drape)S.drape=drClean({});S.drape.c=t.value;build()}
+    else if(t.id==='drbw'){const w=parseFloat(t.value);if(!isFinite(w))return;S.drape=Object.assign(drKeep(S.drape),{bw:Math.max(3,Math.min(60,w))});panel();build()}
     else if(D.gb!==undefined){const l=S.lights[+D.gb];if(!l)return;if(t.value)l.gobo=t.value;else delete l.gobo;panel();build()}
     else if(D.gbm!==undefined){const l=S.lights[+D.gbm];if(!l)return;if(t.value)l.gm='m';else delete l.gm;build()}
     else if(D.gbn){const [i,k]=D.gbn.split(','),l=S.lights[+i];if(!l||!isFinite(parseFloat(t.value)))return;l[k]=parseFloat(t.value);gbClean(l);t.value=l[k];build()}},true);
   addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;if(D.dr){const [k,v]=D.dr.split(',');drSet(k,+v)}
-    else if(t.id==='drall'){S.drape=Object.assign(drClean({}),{c:(S.drape||{}).c||'wine'});panel();build()}else if(t.id==='drshow'){S.drape=Object.assign(drClean({main:100,subL:100,subR:100}),{c:(S.drape||{}).c||'wine'});panel();build()}
+    else if(t.id==='drall'){S.drape=drKeep();panel();build()}else if(t.id==='drshow'){S.drape=drKeep({main:100,subL:100,subR:100,black:(S.drape||{}).black,white:(S.drape||{}).white});panel();build()}
     else if(t.id==='dimbtn2'){SFX.dim=!SFX.dim;panel()}
     else if(D.gbpt!==undefined){SFX.pick=SFX.pick===+D.gbpt?-1:+D.gbpt;panel();if(SFX.pick>=0)say('3D 화면에서 빛을 비출 곳을 누르세요')}
     else if(D.gbfile!==undefined){const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp,image/svg+xml';f.id='gbfile';f.style.display='none';f.onchange=()=>{gbUse(f.files[0],+D.gbfile);f.remove()};document.querySelectorAll('#gbfile').forEach(q=>q.remove());document.body.append(f);f.click()}});

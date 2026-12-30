@@ -96,7 +96,7 @@
   @media(max-width:800px){#bar{gap:5px}#bar button{padding:6px 9px;font-size:12.5px}#selchip{max-width:calc(100% - 24px);z-index:4;padding-top:4px;padding-bottom:4px}#selchip button{margin-top:1px;margin-bottom:1px}#histbar{z-index:5}#palette{max-width:calc(100% - 24px)}   /* t330: 휴대폰 폭에서 줄 맞추기 메뉴가 되돌리기 단추를 덮지 않게(메뉴를 조금 낮추고, 겹쳐도 되돌리기 단추가 위) */
     #catbox,#vbox,#sharebox,#sheetbox,#texbox{padding:10px}#vbox .cam .top{flex-wrap:wrap;gap:2px 8px}#vbox .cam .top>b{min-width:0}}
 </style>
-<link rel="stylesheet" href="ui.css?v=20261230">
+<link rel="stylesheet" href="ui.css?v=20261241">
 </head>
 <body>
 <div id="app">
@@ -110,12 +110,13 @@
 <script src="vendor/three-0.128.0/OrbitControls.js"></script>
 <script src="vendor/three-0.128.0/RoomEnvironment.js"></script>
 <script src="ledwall.js"></script>
-<script src="theater.js?v=20261238"></script>
+<script src="theater.js?v=20261240"></script>
 <script src="showfx.js?v=20261230"></script>
-<script src="stagefx.js?v=20261231"></script>
+<script src="stagefx.js?v=20261241"></script>
 <script src="ui.js?v=20261230"></script>
 <script src="walk.js?v=20261234"></script>
-<script src="navpad.js?v=20261231"></script>
+<script src="fly.js?v=20261231"></script>
+<script src="navpad.js?v=20261232"></script>
 <script>
 // ───────── 설정값 (단위: m, 무대 높이만 cm) ─────────
 const S = {
@@ -707,8 +708,8 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   if(G.frontZ!==undefined&&!_pb){_pb=true;queueMicrotask(()=>{_pb=false;build()})}   // 칸을 다시 그리면 안내 글도 다시 채운다
 }
 function bar(){
-  const b=(k,n,tt)=>`<button data-v="${k}" class="${view===k?'on':''}" title="${tt||n}">${n}</button>`;
-  $('#bar').innerHTML=`<div class="seg">${[['3d','입체'],['stage','무대'],['top','위에서'],['seat','객석'],['walk','걷기','사람 키 높이로 행사장을 걸어 다니며 보기']].map(v=>b(...v)).join('')}</div><div class="seg">${S.cams.map((c,i)=>b('cam'+i,esc(c.name),c.name+' 화면')).join('')}</div><span class="sp"></span>`
+  const fl=FLY.on&&view==='3d',b=(k,n,tt)=>`<button data-v="${k}" class="${(k==='fly'?fl:view===k&&!fl)?'on':''}" title="${tt||n}">${n}</button>`;
+  $('#bar').innerHTML=`<div class="seg">${[['3d','입체'],['stage','무대'],['top','위에서'],['seat','객석'],['walk','걷기','사람 키 높이로 행사장을 걸어 다니며 보기'],['fly','날기','입체처럼 비치게 보면서 자유롭게 날아다니기']].map(v=>b(...v)).join('')}</div><div class="seg">${S.cams.map((c,i)=>b('cam'+i,esc(c.name),c.name+' 화면')).join('')}</div><span class="sp"></span>`
     +(VIEW?'<div class="seg"><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button></div>'
     :`<div class="seg"><button id="palbtn" title="구조물·조명·카메라를 끌어다 놓기">+ 놓기</button>${ME.tenant?'':'<button id="aibtn" title="자료(한글·PPT·PDF·사진)를 올리고 말·글로 도면 만들기">AI 도우미</button>'}<button id="memobtn" title="지금 보는 화면 위에 그리거나 적어 두기">메모</button><button id="morebtn" title="카메라 배치표 · 이미지 저장 · 미디어월">더보기</button></div><button id="topsave" title="지금 행사 저장 (⌘S · Ctrl+S)">저장</button>${EDIT?'<button id="endlink" title="다 고쳤으면 저장하고 이 편집 링크를 닫기">링크 끝내기</button>':''}<button id="share" class="pri">공유하기</button><div id="moremenu" hidden><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button><a href="media.html" target="_blank" rel="noopener"><button>미디어월 미리보기</button></a><a href="memo.html" target="_blank" rel="noopener"><button>메모 모음 보기</button></a><button id="memopins">메모 표시 숨기기</button></div>`);
 }
@@ -874,7 +875,8 @@ function showCat(){
 }
 document.addEventListener('click',async e=>{
   const t=e.target;
-  if(t.dataset.v){view=t.dataset.v;if(view==='walk')selectTag('');camHome();bar();applyView();if(view.startsWith('cam'))selectTag('cam:'+view.slice(3))}
+  if(t.dataset.v==='fly')return flyGo();
+  if(t.dataset.v){flyOff();view=t.dataset.v;if(view==='walk')selectTag('');camHome();bar();applyView();if(view.startsWith('cam'))selectTag('cam:'+view.slice(3))}
   if(t.closest&&t.closest('#copysel'))copySel();else if(t.closest&&t.closest('#pastesel'))pasteSel(false);else if(t.closest&&t.closest('#mirrorsel'))mirrorSel();else if(t.closest&&t.closest('#dupsel'))dupSel();else if(t.closest&&t.closest('#delsel'))delSel();else if(t.closest&&t.closest('#addsel')){SELADD=!SELADD;selShow()}else if(t.closest&&t.closest('#subsel')){SELSUB=!SELSUB;selShow()}else if(t.closest&&t.closest('#alignsel')){ALIGN_OPEN=!ALIGN_OPEN;WALL_UNFOLD=false;selShow()}else if(t.closest&&t.closest('#walltog')){WALL_UNFOLD=!WALL_UNFOLD;selShow()}else if(t.dataset.al&&t.closest&&t.closest('#selchip'))alignSel(t.dataset.al);else if(t.dataset.base&&t.closest&&t.closest('#selchip')){ALIGN_EDGE=t.dataset.base!=='center';selShow()}else if(t.dataset.gap&&t.closest&&t.closest('#selchip')){const g=$('#aligngap');alignGap(g?g.value:ALIGN_GAP,t.dataset.gap)}else if(t.closest&&t.closest('#wallsel')){ALIGN_OPEN=!ALIGN_OPEN;selShow()}else if(t.dataset.wall&&t.closest&&t.closest('#selchip')){const g=$('#alignwd');alignWall(g?g.value:ALIGN_WD,t.dataset.wall)}   // 선택 표시의 「복제」「지우기」 단추(t258·t273) — 단축키와 같은 함수
   if(t.dataset.del!==undefined){camGone(+t.dataset.del);S.cams.splice(+t.dataset.del,1);S.cams.forEach((c,i)=>c.name='CAM '+(i+1));if(view.startsWith('cam'))view='3d';panel();build()}
   if(t.dataset.delitem!==undefined){S.items.splice(+t.dataset.delitem,1);panel();build()}
@@ -1883,8 +1885,8 @@ function walkStep(){if(!WALK)return;const q=Math.min(1,(performance.now()-WALK.t
 {const cv=renderer.domElement;let a=null,last=null;cv.addEventListener('pointerdown',e=>{WALK=null;if(e.button||e.isPrimary===false){a=last=null;return}a={x:e.clientX,y:e.clientY,t:performance.now()}},true);
   cv.addEventListener('pointerup',e=>{const d=a,n=performance.now();a=null;if(!d||n-d.t>350||Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='mouse'?8:12)||armed||SELADD||SELSUB||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey){last=null;return}
     if(last&&n-last.t<420&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<28){last=null;walkTo(e.clientX,e.clientY)}else last={x:e.clientX,y:e.clientY,t:n}})}
-(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(window.NAVTICK)NAVTICK(now||0);if(controls.enabled){controls.update()}walkTick(now||0);underShow();fadeTick();fxTick(now||0);stageTick(now||0);thHouse(fxS.on||SFX.dim?.12:1);if(window.PHOTO3D)PHOTO3D.tick();renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
-if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261236','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261230','photofit.js?v=20261230','realdock.js?v=20261230','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
+(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(window.NAVTICK)NAVTICK(now||0);if(controls.enabled){controls.update()}flyTick(now||0);walkTick(now||0);underShow();fadeTick();fxTick(now||0);stageTick(now||0);thHouse(fxS.on||SFX.dim?.12:1);if(window.PHOTO3D)PHOTO3D.tick();renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
+if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261240','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261230','photofit.js?v=20261230','realdock.js?v=20261230','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
 </script>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <style>
