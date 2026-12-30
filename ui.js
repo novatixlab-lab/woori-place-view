@@ -1,7 +1,7 @@
 // 화면 배치(2026-12-11): 길던 왼쪽 칸을 주제별 탭 8개로, 위쪽 단추는 「보기 · 카메라 · 놓기/AI/더보기 · 공유」로 묶는다. 모양은 ui.css
 // 왼쪽 칸은 index.html 의 panel() 이 다시 그릴 때마다 uiPanel() 이 h2 단위로 접어 넣는다 — 새 h2 를 만들면 아래 표에 data-sec(또는 제목 글자)을 더한다(없으면 「행사」)
 const UITABS=[['event','행사 · 공간','M7 3v3M17 3v3M4 8h16M5 5h14v15H5z'],['stage','무대 · 음향','M3 17l9 4 9-4M3 13l9 4 9-4-9-4z'],['led','LED 화면','M3 5h18v11H3zM8 20h8M12 16v4'],['seat','객석 · 비품','M7 4v9h10M7 13v7M17 13v7M7 16h10'],['cam','카메라 · 운영','M3 7h11v10H3zM14 11l6-3v8l-6-3'],['light','조명 · 트러스','M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z'],['show','쇼 · 특수효과','M12 3l2.4 5.6 6 .5-4.6 4 1.4 6L12 16l-5.2 3.1 1.4-6-4.6-4 6-.5z'],['check','점검 · 수량','M4 12l5 5L20 6']];
-const UIORDER=[['event','event'],['venue','event'],['openings','event'],['stage','stage'],['presenter','stage'],['pa','stage'],['led','led'],['beams','led'],['seats','seat'],['items','seat'],['cams','cam'],['consoles','cam'],['power','cam'],['rigs','light'],['lights','light'],['show','show'],['fx','show'],['safety','check'],['bom','check']];
+const UIORDER=[['event','event'],['venue','event'],['openings','event'],['stage','stage'],['presenter','stage'],['drape','stage'],['pa','stage'],['led','led'],['beams','led'],['seats','seat'],['items','seat'],['cams','cam'],['consoles','cam'],['power','cam'],['rigs','light'],['lights','light'],['show','show'],['fx','show'],['safety','check'],['bom','check']];
 const UISEC=Object.fromEntries(UIORDER);
 // 놓을 수 있는 것: [어느 제목 아래, 이름, 어느 탭, [[종류, 이름, 색]…]] — 왼쪽 칸의 「+」 단추와 「+ 놓기」 목록이 같이 쓴다
 const UIADD=[['cams','카메라','cam',[['cam:xa20','스탠다드 20배','#D4F53C'],['cam:xa55','박스 렌즈 55배','#D4F53C'],['cam:x30','대포 렌즈 30배','#D4F53C'],['cam:mft14','광각 · 스튜디오','#D4F53C']]],

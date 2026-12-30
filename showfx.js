@@ -54,17 +54,17 @@ function fxCol(o,pal,b,out){const p=FXPAL[pal]||FXPAL.orig;if(pal==='rainbow')re
 // build() 에서: 조명 하나하나의 자리를 적어 둔다
 function fxBuild(a){Object.assign(FXR,a,{w:S.venue.w,d:S.venue.d,h:S.venue.h});if(!FXG.parent)scene.add(FXG);FXI=[];
   const order=S.lights.map((l,i)=>i).sort((p,q)=>lightPos(S.lights[p]).x-lightPos(S.lights[q]).x);
-  S.lights.forEach((l,i)=>{const P=lightPos(l).v,lt=LIGHTS[l.type];if(!lt)return;FXI.push({i,lt:l.type,beam:lt.beam,mv:l.type==='mspot'||l.type==='mwash',P,T0:a.aim(l,P),col:l.color||'#ffffff',u:Math.max(-1,Math.min(1,P.x/Math.max(2,a.sw))),k:order.indexOf(i)})});
+  S.lights.forEach((l,i)=>{const P=lightPos(l).v,lt=LIGHTS[l.type];if(!lt)return;FXI.push({i,lt:l.type,beam:(typeof gbBeam==='function'&&gbBeam(l))||lt.beam,gb:typeof gbOk==='function'&&!!gbOk(l),mv:l.type==='mspot'||l.type==='mwash',P,T0:a.aim(l,P),col:l.color||'#ffffff',u:Math.max(-1,Math.min(1,P.x/Math.max(2,a.sw))),k:order.indexOf(i)})});
   fxBase=[[hemi,hemi.intensity],[sun,sun.intensity]];dyn.children.forEach(o=>{if(o.isLight)fxBase.push([o,o.intensity])});if(fxS.on&&fxS.ev!==sceneName)fxStop();if(fxS.on)fxDark();fxLights(0,true);fxBar()}
 function fxDark(){scene.environment=null;scene.background.set(0x05060b)}
 const fxWash=[];function fxWashOn(on){if(!fxWash.length)for(const q of[-1,1]){const l=new THREE.SpotLight(0xffffff,0,0,Math.PI/5,.8,1);l.userData.q=q;fxWash.push(l)}fxWash.forEach(l=>{if(on){l.position.set(l.userData.q*FXR.sw*.9,Math.max(4,FXR.h-.6),FXR.fz+3);l.target.position.set(-l.userData.q*FXR.sw*.2,FXR.top,FXR.mz);scene.add(l,l.target)}else scene.remove(l,l.target)})}
 const fxTmp=new THREE.Color(),fxTo=new THREE.Vector3();
-function fxLights(dt,snap){const on=fxS.on,t=fxS.T,b=t*fxS.bpm/60,look=on?fxS.look:'base',pal=on?fxS.pal:'orig',dark=on||lwShow(),top=view==='top',gain=dark?(top?.16:1):.28;
-  FXG.visible=dark||helpers.visible;
+function fxLights(dt,snap){const on=fxS.on,t=fxS.T,b=t*fxS.bpm/60,look=on?fxS.look:'base',pal=on?fxS.pal:'orig',dark=on||lwShow()||(typeof SFX!=='undefined'&&SFX.dim),top=view==='top',gain=dark?(top?.16:1):.28;
+  FXG.visible=dark||helpers.visible||FXI.some(o=>o.gb);
   FXI.forEach((o,n)=>{const q=fxBeam(n);fxAim(o,look,b,fxTo);const I=fxInt(o,look,b,t);if(snap&&!on||!q.set){q.T.copy(fxTo);q.I=I;q.set=true}else{q.T.lerp(fxTo,1-Math.exp(-dt*4.5));q.I+=(I-q.I)*(look==='strobe'?1:1-Math.exp(-dt*9))}
     fxCol(o,pal,b,fxTmp);if(snap&&!on)q.C.copy(fxTmp);else q.C.lerp(fxTmp,1-Math.exp(-dt*6)+(dt?0:1));
     fxD.copy(q.T).sub(o.P).normalize();const H=fxHit(o.P,fxD),rad=Math.max(.05,Math.tan(o.beam*Math.PI/360)*H.t),lit=q.I>.005,k=o.lt==='blinder'?.16:o.beam>26?.24:.62;
-    q.cone.visible=q.flare.visible=lit;q.pool.visible=lit&&H.floor;if(!lit)return;
+    q.cone.visible=q.flare.visible=lit;q.pool.visible=lit&&H.floor&&!o.gb;if(!lit)return;
     q.cone.position.copy(o.P);q.cone.quaternion.setFromUnitVectors(fxUp,fxD);q.cone.scale.set(rad,H.t,rad);const u=q.cone.material.uniforms;u.uC.value.copy(q.C);const lum=.3*q.C.r+.59*q.C.g+.11*q.C.b;u.uI.value=q.I*k*gain*.8/(.35+lum);u.uT.value=t;
     q.pool.position.copy(o.P).addScaledVector(fxD,H.t);q.pool.position.y=H.y+.02+n*.0006;q.pool.rotation.y=Math.atan2(fxD.x,fxD.z);const pr=Math.min(rad*1.1,5);q.pool.scale.set(pr,Math.min(9,pr/Math.max(.3,-fxD.y)),1);q.pool.material.color.copy(q.C);q.pool.material.opacity=Math.min(1,q.I)*.3*(dark?(top?.4:1):.3);
     fxV.copy(camera.position).sub(o.P).normalize();const fc=Math.max(0,fxD.dot(fxV));q.flare.position.copy(o.P).addScaledVector(fxD,.2);q.flare.scale.setScalar(.4+1.2*Math.pow(fc,12)+.25*fc);q.flare.material.color.copy(q.C);q.flare.material.opacity=Math.min(1,q.I*(.35+.65*Math.pow(fc,3)))*(dark?.9:.4)});

@@ -52,7 +52,7 @@
     #selchip .selacts{display:inline-block;margin-left:6px}#selchip .selalign{font-size:13px;max-width:100%;overflow-x:auto}#selchip .selalign button{min-width:44px;padding:0 10px;margin-left:4px}#selchip .selalign input{width:72px;min-height:44px;font-size:16px;vertical-align:middle;box-sizing:border-box}#selchip .selacts{white-space:normal}#selchip button{min-width:64px;min-height:44px;padding:0 16px;margin:2px 0 2px 6px;font-size:14px;vertical-align:middle;touch-action:manipulation}#selchip .selpos{font-size:14px;margin-top:2px}#selchip .selpos button{min-width:44px;padding:0;margin-left:4px}#selchip .selpos label{margin-right:6px}#selchip .selpos input{width:58px;min-height:44px;font-size:16px;vertical-align:middle;box-sizing:border-box}}
   @media(max-width:600px){#selchip .selpos button{display:none}#selchip .selpos label{margin-right:8px}}
   #endlink{color:#ff8d8d}
-  body.edlink :is(#aibtn,#share,#findvenue,#gwbtn,#newscene,#planbtn,#webphotobtn,#lookbtn,#savevenue,#medialist,#mediarecent,details[data-more=event],details[data-more=venue],a[href^="media.html"]),body.edlink label:has(#loadscene){display:none!important}body.edlink #sname{pointer-events:none;opacity:.7}
+  body.edlink :is(#aibtn,#share,#findvenue,#gwbtn,#newscene,#planbtn,#realbtn,#webphotobtn,#lookbtn,#savevenue,#medialist,#mediarecent,details[data-more=event],details[data-more=venue],a[href^="media.html"]),body.edlink label:has(#loadscene){display:none!important}body.edlink #sname{pointer-events:none;opacity:.7}
   #selbox{display:none;position:fixed;z-index:5;border:2px dashed var(--lime);background:rgba(212,245,60,.1);border-radius:2px;pointer-events:none}   /* 빈 곳을 끌어 네모로 여러 개 고르기(t298) */
   @media(min-width:1101px){#selchip{max-width:calc(100% - 264px)}}   /* PC 폭: 안내 글이 길어져도 오른쪽 항목 목록(#palette) 밑으로 단추가 숨지 않게 줄을 바꾼다(t304) */
   #selbox.sub{border-color:#FF6FB5;background:rgba(255,111,181,.12)}   /* ⌥+끌기 · 「네모로 빼기」 — 빼는 네모는 자홍(t304) */
@@ -96,7 +96,7 @@
   @media(max-width:800px){#bar{gap:5px}#bar button{padding:6px 9px;font-size:12.5px}#selchip{max-width:calc(100% - 24px);z-index:4;padding-top:4px;padding-bottom:4px}#selchip button{margin-top:1px;margin-bottom:1px}#histbar{z-index:5}#palette{max-width:calc(100% - 24px)}   /* t330: 휴대폰 폭에서 줄 맞추기 메뉴가 되돌리기 단추를 덮지 않게(메뉴를 조금 낮추고, 겹쳐도 되돌리기 단추가 위) */
     #catbox,#vbox,#sharebox,#sheetbox,#texbox{padding:10px}#vbox .cam .top{flex-wrap:wrap;gap:2px 8px}#vbox .cam .top>b{min-width:0}}
 </style>
-<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="ui.css?v=20261230">
 </head>
 <body>
 <div id="app">
@@ -110,10 +110,11 @@
 <script src="vendor/three-0.128.0/OrbitControls.js"></script>
 <script src="vendor/three-0.128.0/RoomEnvironment.js"></script>
 <script src="ledwall.js"></script>
-<script src="theater.js?v=20261233"></script>
-<script src="showfx.js"></script>
-<script src="ui.js"></script>
-<script src="walk.js?v=20261233"></script>
+<script src="theater.js?v=20261238"></script>
+<script src="showfx.js?v=20261230"></script>
+<script src="stagefx.js?v=20261231"></script>
+<script src="ui.js?v=20261230"></script>
+<script src="walk.js?v=20261234"></script>
 <script src="navpad.js?v=20261231"></script>
 <script>
 // ───────── 설정값 (단위: m, 무대 높이만 cm) ─────────
@@ -179,7 +180,7 @@ function segBoxClip(x0,z0,x1,z1,b){let t0=0,t1=1;for(const [p,q] of [[x0-x1,x0-b
 function segX(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0],d[1]-c[1]],den=r[0]*q[1]-r[1]*q[0];if(Math.abs(den)<1e-9)return null;
   const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return t>=0&&t<=1&&u>=0&&u<=1?[a[0]+r[0]*t,a[1]+r[1]*t]:null}
 const LCOL=['#ffffff','#ffd9a0','#ff5fa2','#4fc3ff','#b388ff','#5ff0c0','#ff6b6b','#D4F53C'];
-const AIMS=[['stage','무대(발표자)'],['led','LED·뒤 벽'],['aud','객석'],['down','바로 아래'],['up','위로']];
+const AIMS=[['stage','무대(발표자)'],['led','LED·뒤 벽'],['aud','객석'],['down','바로 아래'],['up','위로'],['pt','직접 찍은 곳']];
 const CAMCOL=['#D4F53C','#ff5fa2','#4fc3ff','#ffb347','#b388ff','#5ff0c0','#ff6b6b','#ffffff'],camCol=(c,i)=>c.color||CAMCOL[i%CAMCOL.length];
 // 본체·해상도 설정에 따라 실제로 쓰는 센서 가로 폭(2/3형 환산, mm)
 const BODIES={g2_4k:{n:'URSA G2 · 4K 설정',sw:9.59,ok:1,m:'B4 렌즈 원래 화각(2/3형) · 공식 사양'},
@@ -344,12 +345,12 @@ function resumeRecent(i){const c=recents()[i];if(!c)return;recentCur();const mis
 const testHtml=()=>{if(VIEW||sceneId||!['',TESTNAME].includes(sceneName.trim()))return '';const a=recents();return `<div class="note" id="testnote" style="margin:6px 0 0">연습용 배치입니다. <b>LED·의자·카메라를 한 번 눌러 고른 뒤 끌면</b> 옮겨집니다. 행사 이름을 적고 저장하면 내 행사가 됩니다.</div>`+a.map((c,i)=>`<button class="wide" data-resume="${i}" style="margin-top:6px">이어서 하기 · ${esc(c.name||'이름 없는 배치')}</button>`).join('')};
 function keepCur(){if(VIEW)return;const tst=isTest();try{if(tst)sessionStorage.setItem('wplace-test','1');else sessionStorage.removeItem('wplace-test')}catch(e){}if(!tst)try{localStorage.setItem('stage3d-current',JSON.stringify({name:sceneName,id:sceneId,s:serialize()}))}catch(e){}}
 function serialize(){const o=JSON.parse(JSON.stringify(S));o.items.forEach(it=>{it.name=CAT[it.id]?CAT[it.id].name:''});o.seats.chairName=CAT[S.seats.chair]?CAT[S.seats.chair].name:'';
-  const tx=S.venue&&S.venue.tex,im={};if(tx)for(const p in TEXPART){const v=tx[p];if(v&&TEXIMG[v.k])im[v.k]=TEXIMG[v.k]}if(Object.keys(im).length)o.teximg=im;return o}   // 현장 사진 질감 그림은 저장·짧은 링크에만 같이
+  const tx=S.venue&&S.venue.tex,im={};if(tx)for(const p in TEXPART){const v=tx[p];if(v&&TEXIMG[v.k])im[v.k]=TEXIMG[v.k]}for(const l of S.lights||[])if(l.gobo&&TEXIMG[l.gobo])im[l.gobo]=TEXIMG[l.gobo];if(Object.keys(im).length)o.teximg=im;return o}   // 현장 사진 질감 그림은 저장·짧은 링크에만 같이
 const serializeLite=()=>{const o=serialize();delete o.teximg;return o};   // 긴 링크(#v=)는 주소에 그림까지 못 담으므로 뺀다
 function restore(o){const miss=[];o=JSON.parse(JSON.stringify(o));
   o.items=(o.items||[]).map(it=>{const c=CAT.find(c=>c.name===it.name&&c.ok);if(!c){miss.push(it.name);return null}it.id=c.id;return it}).filter(Boolean);
-  const d=JSON.parse(DEFAULT);if(!Array.isArray(o.beams))o.beams=[];o.seats=Object.assign(d.seats,o.seats);o.screen=Object.assign(d.screen,o.screen);o.presenter=Object.assign(d.presenter,o.presenter);if(!Array.isArray(o.people))o.people=o.presenter.mode==='none'?[]:[{role:'발표자',mode:o.presenter.mode==='table'?'table':'stand',x:0,tw:1800}];o.when=Object.assign(d.when,o.when);o.rigs=o.rigs||[];o.boards=o.boards||[];o.consoles=o.consoles||[];o.lines=(o.lines||[]).filter(l=>LINES[l.kind]&&Array.isArray(l.pts)&&l.pts.length>1);o.lights=(o.lights||[]).filter(l=>LIGHTS[l.type]);(o.cams||[]).forEach(c=>{if(!c.lens){c.lens='xa20';c.f=c.fov?SW/(2*Math.tan(c.fov*Math.PI/360)):20;c.ext=0;c.shot=''}});const ch=CAT.find(c=>c.name===o.seats.chairName&&c.ok);o.seats.chair=ch?ch.id:-1;
-  if(o.teximg&&typeof o.teximg==='object')for(const k in o.teximg)if(/^t[a-z0-9]{2,20}$/.test(k)&&texOk(o.teximg[k]))TEXIMG[k]=o.teximg[k];delete o.teximg;
+  const d=JSON.parse(DEFAULT);if(!Array.isArray(o.beams))o.beams=[];o.seats=Object.assign(d.seats,o.seats);o.screen=Object.assign(d.screen,o.screen);o.presenter=Object.assign(d.presenter,o.presenter);if(!Array.isArray(o.people))o.people=o.presenter.mode==='none'?[]:[{role:'발표자',mode:o.presenter.mode==='table'?'table':'stand',x:0,tw:1800}];o.when=Object.assign(d.when,o.when);o.rigs=o.rigs||[];o.boards=o.boards||[];o.consoles=o.consoles||[];o.lines=(o.lines||[]).filter(l=>LINES[l.kind]&&Array.isArray(l.pts)&&l.pts.length>1);o.lights=(o.lights||[]).filter(l=>LIGHTS[l.type]);if(o.drape){o.drape=drClean(o.drape);if(!o.drape)delete o.drape}(o.cams||[]).forEach(c=>{if(!c.lens){c.lens='xa20';c.f=c.fov?SW/(2*Math.tan(c.fov*Math.PI/360)):20;c.ext=0;c.shot=''}});const ch=CAT.find(c=>c.name===o.seats.chairName&&c.ok);o.seats.chair=ch?ch.id:-1;
+  if(o.teximg&&typeof o.teximg==='object')for(const k in o.teximg)if(/^t[a-z0-9]{2,20}$/.test(k)&&texOk(o.teximg[k]))TEXIMG[k]=o.teximg[k];delete o.teximg;o.lights.forEach(gbClean);
   if(o.venue&&o.venue.tex){const t={};if(typeof o.venue.tex==='object')for(const p in TEXPART){const v=o.venue.tex[p];if(v&&typeof v.k==='string'&&TEXIMG[v.k])t[p]={k:v.k,m:Math.min(20,Math.max(.2,+v.m||TEXPART[p][1]))}}if(Object.keys(t).length)o.venue.tex=t;else delete o.venue.tex}
   o=cleanIn(o);o=fxClean(lwClean(o));if(o.venue&&o.venue.theater!==undefined){const t=thClean(o.venue.theater);if(t)o.venue.theater=t;else delete o.venue.theater}Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d,o);return miss}
 // 되돌리기·다시 하기: build()가 끝날 때마다 배치(S)를 글자로 떠 두었다가, 달라졌으면 바로 앞 모습을 기록에 쌓는다 (최근 50단계)
@@ -573,7 +574,7 @@ function panel(){
   <div class="note" id="valclash" style="margin:0 0 8px${valClashHtml()?'':';display:none'}">${valClashHtml()}</div>
   <button class="wide" id="savevenue" style="margin-bottom:6px">이 행사장 저장 (다음에 「행사장 찾기」에 나옴)</button></details>
   <button class="wide" id="swapwd">무대 놓을 벽 바꾸기 (가로 ↔ 세로)</button>
-  <button class="wide" id="lookbtn" style="margin-top:6px">현장 사진으로 공간 맞추기 (여러 장 가능)</button><input type="file" id="lookfile" multiple accept="image/jpeg,image/png,image/webp" hidden>${window.VENUEAI?'<button class="wide" id="webphotobtn" style="margin-top:6px">인터넷에서 이 행사장 사진 찾아 디자인 (AI)</button><button class="wide" id="planbtn" style="margin-top:6px">받은 도면으로 공간 만들기 (AI)</button>':''}
+  <button class="wide" id="lookbtn" style="margin-top:6px">현장 사진으로 공간 맞추기 (여러 장 가능)</button><input type="file" id="lookfile" multiple accept="image/jpeg,image/png,image/webp" hidden>${window.VENUEAI?'<button class="wide" id="webphotobtn" style="margin-top:6px">인터넷에서 이 행사장 사진 찾아 디자인 (AI)</button><button class="wide" id="realbtn" style="margin-top:6px" title="인터넷에서 이 홀의 사진·도면·치수를 찾고, 사진을 도면 선에 맞춰 3D에 입힙니다. 직접 찍은 사진도 됩니다">자동 실사 — 사진·도면·치수 찾아 입히기 (AI)</button><button class="wide" id="planbtn" style="margin-top:6px">받은 도면으로 공간 만들기 (AI)</button>':''}
   <button class="wide" id="texbtn" style="margin-top:6px">현장 사진으로 바닥·벽·천장 질감 입히기</button><input type="file" id="texfile" multiple accept="image/jpeg,image/png,image/webp" hidden>${texPanelHtml()}
   ${S.venue.look?(L=>`<div class="note" style="margin-top:8px"><b>사진 느낌 적용됨</b> · ${esc(L.space)}<br>${esc(L.summary)}${L.estimate&&L.estimate.w?`<br>사진으로 어림한 크기 약 ${L.estimate.w} × ${L.estimate.d}m · 높이 ${L.estimate.h}m <span style="color:#ffb347">(정확하지 않음)</span>`:''}
 ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽은 시설:</span> ${L.features.map(f=>`${esc(f.where)} ${esc(f.type)}${f.count>1?' '+f.count+'개':''}`).join(' · ')} <span style="color:#ffb347">(위치는 대략)</span>`:''}
@@ -592,6 +593,7 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   ${S.tiers.map((t,i)=>`<div style="margin-top:8px;font-size:12.5px">${t.name}</div>
   <div class="row">${num(`tiers.${i}.cols`,'가로 장 수',1)}${num(`tiers.${i}.rows`,'세로 장 수',1)}<label>높이<select data-p="tiers.${i}.h">${HEIGHTS.map(x=>`<option value="${x[0]}" ${t.h==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label></div>`).join('')}
   <div class="note" id="count"></div>
+  ${drPanelHtml()}
   <h2 data-sec="pa">음향 (스피커)</h2>
   <div class="row two">${num('pa.n','라인어레이 한쪽 통 수',1)}${num('pa.sub','서브우퍼 한쪽 대 수',1)}</div>
   <h2 data-sec="led">LED 화면</h2>${lwPanelHtml()}
@@ -654,12 +656,12 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   :`<div class="row">${num(`rigs.${i}.x`,'좌우 m')}${num(`rigs.${i}.z`,'무대에서 m')}${num(`rigs.${i}.h`,'높이 m')}</div>
   ${r.kind==='layher'?'':`<div class="row two">${num(`rigs.${i}.len`,'길이 m')}${num(`rigs.${i}.rot`,'회전 °',15)}</div>`}`}</div>`).join('')}
   <h2 data-sec="lights">조명</h2>
-  <div class="sub" style="margin:0 0 8px">트러스 가까이로 끌면 거기에 걸립니다.</div>
+  <div class="sub" style="margin:0 0 8px">트러스 가까이로 끌면 거기에 걸립니다.</div>${gbBtnHtml()}
   ${S.lights.map((l,i)=>`<div class="cam" data-sec="light:${i}" style="border-left:3px solid ${l.color||'#fff'}"><div class="top"><b>${LIGHTS[l.type].n} ${i+1}</b><button class="x" data-dellight="${i}">빼기</button></div>
   <div class="sws">${LCOL.map(k=>`<i data-lcol="${i},${k}" title="빛 색" style="background:${k}" class="${(l.color||'#ffffff')===k?'on':''}"></i>`).join('')}</div>
   <div class="sub" style="margin:0 0 6px">${S.rigs[l.rig]?`걸린 곳: <b style="color:var(--lime)">${RIGS[S.rigs[l.rig].kind].n} ${l.rig+1}</b>`:'바닥 · 스탠드'}</div>
   <div class="row">${num(`lights.${i}.x`,'좌우 m')}${num(`lights.${i}.z`,'무대에서 m')}${num(`lights.${i}.h`,'높이 m',0.1)}</div>
-  <label>비추는 곳<select data-p="lights.${i}.aim" data-str>${AIMS.map(o=>`<option value="${o[0]}" ${l.aim===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>`).join('')}
+  <label>비추는 곳<select data-p="lights.${i}.aim" data-str>${AIMS.filter(o=>o[0]!=='pt'||l.at).map(o=>`<option value="${o[0]}" ${l.aim===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>${gbCardHtml(l,i)}</div>`).join('')}
   ${fxPanelHtml()}
   <h2 data-sec="beams">빔 스크린 (천장 하강)</h2>
   <div class="sub" style="margin:0 0 8px">적어 둔 글자(예: 현장 PGM)가 스크린에 보입니다.</div>
@@ -1176,7 +1178,7 @@ let _ti=[0,0],_tt='',selTag='';const ray=new THREE.Raycaster();
 const HITM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 function hitBox(p,w,h,d,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),HITM);o.position.set(x,y,z);o.userData.hit=true;p.add(o)}   // 가는 물체도 잘 눌리게 하는 보이지 않는 손잡이
 function tagTo(next){[dyn,helpers].forEach((g,k)=>{for(let i=_ti[k];i<g.children.length;i++)g.children[i].userData.sel=_tt;_ti[k]=g.children.length});_tt=next}
-const SECN={stage:'무대',led:'LED 화면',presenter:'발표자 · 사회자',seats:'객석',items:'비품',cams:'카메라',lights:'조명',rigs:'구조물',pa:'음향',power:'전기 · 동선',consoles:'콘솔 · 운영',safety:'구조 · 안전 점검',fx:'특수효과',show:'쇼 순서'};
+const SECN={stage:'무대',drape:'막 · 커튼',led:'LED 화면',presenter:'발표자 · 사회자',seats:'객석',items:'비품',cams:'카메라',lights:'조명',rigs:'구조물',pa:'음향',power:'전기 · 동선',consoles:'콘솔 · 운영',safety:'구조 · 안전 점검',fx:'특수효과',show:'쇼 순서'};
 const SELNAME=t=>SECN[t]?SECN[t]:t.startsWith('fx:')?((FXT[(S.fx[+t.slice(3)]||{}).type]||{}).n||''):t.startsWith('lw:')?'LED '+((S.leds[+t.slice(3)]||{}).name||''):t.startsWith('ppl:')?(S.people[+t.slice(4)]?pName(S.people[+t.slice(4)]):''):t.startsWith('con:')?((S.consoles[+t.slice(4)]||{}).team||'')+' 콘솔':t.startsWith('board:')?'배전반 '+(+t.slice(6)+1):t.startsWith('line:')?(S.lines[+t.slice(5)]?LINES[S.lines[+t.slice(5)].kind].n+' '+(+t.slice(5)+1):''):t==='safety'?'구조 · 안전 점검':t.startsWith('rig:')?(S.rigs[+t.slice(4)]?RIGS[S.rigs[+t.slice(4)].kind].n+' '+(+t.slice(4)+1):''):t.startsWith('light:')?(S.lights[+t.slice(6)]?LIGHTS[S.lights[+t.slice(6)].type].n+' '+(+t.slice(6)+1):''):t.startsWith('cam:')?(S.cams[+t.slice(4)]||{}).name:t.startsWith('item:')?(CAT[(S.items[+t.slice(5)]||{}).id]||{}).name:({stage:'무대',led:'LED 화면',presenter:'발표자',seats:'객석'})[t];
 // 선택 표시(#selchip) 안 글자 — 옮길 수 있는 것이면 단축키 안내와 「복제」「지우기」 단추(t258·t273, 좁은 화면·손가락 화면에서는 44px 로 커짐). 폭 시험(tests/tablet_check.js)도 이 함수로 그려 본다
 function selChipHtml(name,mov,n){return '선택: '+(n>1?'<b id="selcount">'+n+'개 고름</b>':esc(name))+(mov?'<span class="selkeys"> · 방향키로 10cm씩 (Shift 50cm, ⌥ 1cm) · Shift+끌기로 여러 개 (⌥+끌기는 빼기)</span> <span class="selacts"><button id="addsel"'+(SELADD?' class="on"':'')+' title="켜 두면 누르는 것마다 더 골라집니다 — 다시 누르면 빠짐, 켠 채 빈 곳을 끌면 네모로 여러 개 (PC 는 Shift+클릭 · ⌘+클릭 · Shift+끌기)">더 고르기'+(SELADD?' ✓':'')+'</button>'+(n>1&&!ALIGN_OPEN?'<button id="subsel"'+(SELSUB?' class="on"':'')+' title="켜 두고 빈 곳을 끌면 네모 안에 든 것이 고른 것에서 빠집니다 (PC 는 ⌥(Alt)+끌기)">네모로 빼기'+(SELSUB?' ✓':'')+'</button>':'')+(n>1?'<button id="alignsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 것들을 한 줄로 맞추거나 같은 간격으로 벌리기 — ⌘Z 로 되돌리기">줄 맞추기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':!(n>1)&&WALL_ON()&&selAll().length===1?'<button id="wallsel"'+(ALIGN_OPEN?' class="on"':'')+' title="고른 것을 벽에서 정한 거리(cm)만큼 띄워 놓기 — ⌘Z 로 되돌리기">벽에서 띄우기'+(ALIGN_OPEN?' ▴':' ▾')+'</button>':'')+(ALIGN_OPEN?'':''+'<button id="copysel" title="고른 것을 복사 (⌘C · Ctrl+C) — 같은 수량·배치 그대로, 「붙이기」(⌘V)로 놓기">복사</button>'+(CLIP?'<button id="pastesel" title="복사한 것을 붙이기 (⌘V · Ctrl+V) — 3D 화면 위에 마우스를 둔 채 ⌘V 면 그 자리에">붙이기</button>':'')+'<button id="mirrorsel" title="무대 가운데 선을 기준으로 반대편(좌우 대칭)에 똑같이 하나 더 — ⌘Z 로 되돌리기">반대편에 복사</button>')+'<button id="dupsel" title="같은 것을 하나 더 놓기 (⌘D · Ctrl+D) — ⌘Z 로 되돌리기">복제<span class="selkeys"> ⌘D</span></button><button id="delsel" title="고른 것 지우기 (Delete · Backspace) — ⌘Z 로 되돌리기">지우기<span class="selkeys"> Del</span></button></span>'+(n>1?'':posHtml())+(n>1&&ALIGN_OPEN?alignMenuHtml(n):!(n>1)&&ALIGN_OPEN&&WALL_ON()&&selAll().length===1?'<div class="selalign">'+wallRowHtml()+'</div><div class="selnote" id="alignnote"></div>':''):'')}
@@ -1346,7 +1348,7 @@ function build(){
   wall(w,h,wm(w),0,h/2,d/2,Math.PI,roof)}
   (S.venue.openings||[]).forEach(o=>{const k=OPK[o.kind]?o.kind:'door',K=OPK[k],ow=Math.max(.4,+o.w||1.8),oh=Math.max(.5,+o.h||2.4),win=k==='window',oy=win?Math.max(0,+o.y||0):0,at=+o.at||0,in_=.05;
     let x,z,ry;if(o.wall==='L'){x=-w/2+in_;z=-d/2+at;ry=Math.PI/2}else if(o.wall==='R'){x=w/2-in_;z=-d/2+at;ry=-Math.PI/2}else if(o.wall==='S'){x=-w/2+at;z=-d/2+in_;ry=0}else{x=-w/2+at;z=d/2-in_;ry=Math.PI}
-    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;dyn.add(g);
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.userData.door=1;dyn.add(g);
     if(win){const c=document.createElement('canvas');c.width=256;c.height=256;const x2=c.getContext('2d'),sea=/바다|해변|오션|sea|ocean/i.test(o.view||'');const gr=x2.createLinearGradient(0,0,0,256);
       gr.addColorStop(0,'#8fc4ff');gr.addColorStop(sea?.55:1,'#d8ecff');if(sea){gr.addColorStop(.56,'#2f7fc0');gr.addColorStop(1,'#14466e')}x2.fillStyle=gr;x2.fillRect(0,0,256,256);
       const pane=new THREE.Mesh(new THREE.PlaneGeometry(ow,oh),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),toneMapped:false}));pane.position.set(0,oy+oh/2,.01);g.add(pane);
@@ -1355,7 +1357,7 @@ function build(){
       box(ow+.14,.1,.06,fr,0,oh+.05,.04,g,false);for(const sx of[-1,1])box(.07,oh,.06,fr,sx*(ow/2+.035),oh/2,.04,g,false);if(ow>1.2)box(.03,oh-.1,.05,fr,0,oh/2,.05,g,false)}
     const lp=new THREE.Vector3(0,oy+oh+.55,.3).applyMatrix4(new THREE.Matrix4().makeRotationY(ry)).add(g.position);label((o.name||K.n)+(win&&o.view?' · '+o.view+' 뷰':''),lp.x,lp.y,lp.z,.55,K.c)});
   // 홀 안 기둥(받은 도면에서 읽은 것, S.venue.cols=[{x,z,s}] — 가운데 0, 오른쪽 +x, 객석 뒤 +z)
-  if(Array.isArray(S.venue.cols)){const cm=M(0x8a8d96,{roughness:.9});S.venue.cols.forEach(c=>{const cs=Math.min(3,Math.max(.2,+c.s||.8));if(Math.abs(+c.x)<w/2&&Math.abs(+c.z)<d/2)box(cs,h,cs,cm,+c.x,h/2,+c.z,dyn,true)})}
+  if(Array.isArray(S.venue.cols)){const cm=M(0x8a8d96,{roughness:.9});S.venue.cols.forEach(c=>{const cs=Math.min(3,Math.max(.2,+c.s||.8));if(Math.abs(+c.x)<w/2&&Math.abs(+c.z)<d/2)box(cs,h,cs,cm,+c.x,h/2,+c.z,dyn,true).userData.col=1})}
   // 지붕 (객석·카메라 화면에서만 보임)
   if(TH){}else if(hall||L||PC){const cl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),PC?new THREE.MeshStandardMaterial({map:rpx(PC.t,w/PC.m,d/PC.m),side:THREE.DoubleSide,roughness:1}):L?new THREE.MeshStandardMaterial({color:new THREE.Color(hx(L.ceiling.color)).convertSRGBToLinear(),side:THREE.DoubleSide,roughness:1}):new THREE.MeshStandardMaterial({map:rp(TX.ceil,w/1.2,d/1.2),side:THREE.DoubleSide,roughness:1}));cl.rotation.x=Math.PI/2;cl.position.y=h;roof.add(cl);
     const st=Math.max(2.4,span/12),nxL=Math.floor(w/st),nzL=Math.floor(d/st),dl=new THREE.InstancedMesh(new THREE.CircleGeometry(.14,16),new THREE.MeshBasicMaterial({color:0xfff3d6,toneMapped:false}),Math.max(1,nxL*nzL)),mx=new THREE.Matrix4(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));let k=0;
@@ -1388,6 +1390,7 @@ function build(){
       else if(f.type==='고정 스크린')onWall(f.where==='뒤'?'뒤':'앞',0,Math.min(5,w*.4),Math.min(3,h*.45),h*.55,new THREE.MeshBasicMaterial({color:0xe6e9ef,toneMapped:false}),.04);
       else if(f.type==='고정 스피커')for(const u of[-.75,.75])onWall('앞',u,.45,.7,Math.max(2.2,h-1.2),mat.dark,.4);
       else if(f.type==='조명 바턴')for(let k=0;k<Math.min(4,Math.max(2,n));k++){const z=-d/2+2+k*Math.max(2,(d-4)/4);const b0=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,w*.8,8),mat.dark);b0.rotation.z=Math.PI/2;b0.position.set(0,h-.6,z);roof.add(b0)}})}
+  if(!TH&&window.PHOTO3D)PHOTO3D.box();
   tagTo('stage');
   // 무대
   const sup=null,zBack=-d/2+Math.max(.3,+S.screen.off||1),tq=t=>TH?Object.assign({},t,{h:+t.h+TY*100}):t,a=tier(tq(S.tiers[0]),zBack),b=tier(tq(S.tiers[1]),zBack+a.d);if(TH&&!a.n){a.h=TY;a.w=TH.pros.w}   // 공연장: 고정 무대 위에 얹는다
@@ -1511,7 +1514,7 @@ function build(){
     label(`${RIGS[r.kind].n} ${i+1}${r.kind==='layher'?'':' · '+Ln+'m'} · 높이 ${H}m`,r.x,H+.6,frontZ+r.z,.5)});
   // 조명
   const lightN={};
-  const lightAim=(l,P)=>l.aim==='down'?new THREE.Vector3(P.x,0,P.z+.01):l.aim==='up'?new THREE.Vector3(P.x,h,P.z-.4):l.aim==='aud'?new THREE.Vector3(P.x*.5,1,frontZ+7):l.aim==='led'?new THREE.Vector3(lx+P.x*.7,base0+scrH/2,lz):new THREE.Vector3(P.x*.3,ph+1.1,pz);
+  const lightAim=(l,P)=>l.aim==='pt'&&l.at?new THREE.Vector3(l.at[0],l.at[1],frontZ+l.at[2]):l.aim==='down'?new THREE.Vector3(P.x,0,P.z+.01):l.aim==='up'?new THREE.Vector3(P.x,h,P.z-.4):l.aim==='aud'?new THREE.Vector3(P.x*.5,1,frontZ+7):l.aim==='led'?new THREE.Vector3(lx+P.x*.7,base0+scrH/2,lz):new THREE.Vector3(P.x*.3,ph+1.1,pz);
   S.lights.forEach((l,i)=>{tagTo('light:'+i);const P=lightPos(l),lt=LIGHTS[l.type],col=new THREE.Color(l.color||'#ffffff');lightN[lt.n]=(lightN[lt.n]||0)+1;
     const T=lightAim(l,P);
     const g=new THREE.Group();g.position.set(P.x,P.y,P.z);g.lookAt(T);dyn.add(g);hitBox(g,.5,.5,.5,0,0,0);
@@ -1519,7 +1522,7 @@ function build(){
     else if(l.type==='profile'||l.type==='fresnel'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,l.type==='profile'?.5:.3,16),mat.dark);c.rotation.x=Math.PI/2;c.castShadow=true;g.add(c)}else box(.22,.22,.32,mat.dark,0,0,0,g);
     const lens=new THREE.Mesh(l.type==='bar'?new THREE.PlaneGeometry(.96,.07):l.type==='blinder'?new THREE.PlaneGeometry(.44,.22):new THREE.CircleGeometry(.085,20),new THREE.MeshBasicMaterial({color:col,toneMapped:false}));lens.position.z=l.type==='profile'?.26:.17;g.add(lens);
     if(P.hang)box(.03,.24,.03,mat.dark,P.x,P.y+.22,P.z,dyn,false);else if(P.y>.5&&!(topH>.1&&P.y<topH+.6&&Math.abs(P.x)<stW/2))box(.04,P.y,.04,mat.dark,P.x,P.y/2,P.z,dyn,false)});   // 빛줄기는 showfx.js
-  fxBuild({back:zBack,fz:frontZ,top:topH,sw:G.st?G.st.w/2:Math.min(w/2-1,5),dep:a.d+b.d,mz:stageMidZ,aim:lightAim});fxDevices();
+  drDraw();fxBuild({back:zBack,fz:frontZ,top:topH,sw:G.st?G.st.w/2:Math.min(w/2-1,5),dep:a.d+b.d,mz:stageMidZ,aim:lightAim});fxDevices();
   {const X=(S.leds||[]).filter(o=>+o.w>0&&+o.h>0);if(X.length){const n=X.reduce((q,o)=>{const [cw,ch]=lwCell(o);return q+Math.round(o.w/cw)*Math.round(o.h/ch)},0),T=lwTotal();tl.push(`추가 LED ${X.length}면 캐비닛 <b>${n}장</b>`,`LED 모두 <b>${T.n}면 · ${T.area}㎡</b>`)}const p=S.pa||{};if(+p.n>0)tl.push(`라인어레이 <b>${Math.round(p.n)*2}통</b>`);if(+p.sub>0)tl.push(`서브우퍼 <b>${Math.round(p.sub)*2}대</b>`);Object.entries(FXT).forEach(([k,f])=>{const n=(S.fx||[]).filter(q=>q.type===k).length;if(n)tl.push(`${f.n} <b>${n}대</b>`)})}
   Object.entries(lightN).forEach(([n,k])=>tl.push(`${n} <b>${k}대</b>`));
   if(S.rigs.length){const rn={};S.rigs.forEach(r=>{const k=RIGS[r.kind].n;rn[k]=rn[k]||[0,0];rn[k][0]++;rn[k][1]+=r.kind==='layher'||r.kind==='frame'?0:(+r.len||0)});Object.entries(rn).forEach(([n,v])=>tl.push(`${n} <b>${v[0]}개</b>${v[1]?` (합 ${r1(v[1])}m)`:''}`))}
@@ -1880,8 +1883,8 @@ function walkStep(){if(!WALK)return;const q=Math.min(1,(performance.now()-WALK.t
 {const cv=renderer.domElement;let a=null,last=null;cv.addEventListener('pointerdown',e=>{WALK=null;if(e.button||e.isPrimary===false){a=last=null;return}a={x:e.clientX,y:e.clientY,t:performance.now()}},true);
   cv.addEventListener('pointerup',e=>{const d=a,n=performance.now();a=null;if(!d||n-d.t>350||Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='mouse'?8:12)||armed||SELADD||SELSUB||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey){last=null;return}
     if(last&&n-last.t<420&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<28){last=null;walkTo(e.clientX,e.clientY)}else last={x:e.clientX,y:e.clientY,t:n}})}
-(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(window.NAVTICK)NAVTICK(now||0);if(controls.enabled){controls.update()}walkTick(now||0);underShow();fadeTick();fxTick(now||0);thHouse(fxS.on?.12:1);if(window.PHOTO3D)PHOTO3D.tick();renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
-if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261232','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261228','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
+(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(window.NAVTICK)NAVTICK(now||0);if(controls.enabled){controls.update()}walkTick(now||0);underShow();fadeTick();fxTick(now||0);stageTick(now||0);thHouse(fxS.on||SFX.dim?.12:1);if(window.PHOTO3D)PHOTO3D.tick();renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
+if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261236','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261230','photofit.js?v=20261230','realdock.js?v=20261230','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
 </script>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <style>

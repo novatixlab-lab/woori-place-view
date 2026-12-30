@@ -139,3 +139,7 @@ body.navopen #minimap,body.navopen #mmopen{right:252px}body.navopen #palette.ope
 @media(max-width:800px){#walkmap,body.viewer #walkmap{right:auto;left:8px;padding:3px}#walkmap .wmhd{display:none}body.walking #histbar{bottom:auto}}
 body.memo #walkmap,body.clean #walkmap{display:none!important}
 @media(max-width:800px){body:not(.walking) #warnchip{bottom:56px}#histbar button{padding:7px 8px}#histbar #photobtn{white-space:nowrap}}
+
+.drrow{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:center;margin:0 0 6px;font-size:13px}.drrow button{min-width:62px}.drrow input[type=range]{width:100%;margin:0;accent-color:var(--lime)}
+@media(pointer:coarse){.drrow button{min-height:40px}.drrow input[type=range]{height:36px}}
+.gbrow{margin-top:10px;align-items:end}.gbrow>button{height:38px;padding:0 8px}
