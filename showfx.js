@@ -17,7 +17,7 @@ const FXCALM=(()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matc
 const fxCues=()=>S.show&&Array.isArray(S.show.cues)&&S.show.cues.length?S.show.cues:FXSET.concert[1]();
 const fxHas=()=>!!((S.lights||[]).length||(S.fx||[]).length);
 function fxClean(o){const n=(v,d,a,b)=>{v=+v;return Math.max(a,Math.min(b,isFinite(v)?v:d))};
-  o.fx=(Array.isArray(o.fx)?o.fx:[]).filter(q=>q&&Object.prototype.hasOwnProperty.call(FXT,q.type)).slice(0,80).map(q=>({type:q.type,x:n(q.x,0,-200,200),z:n(q.z,0,-200,200),h:n(q.h,FXT[q.type].h,.2,30)}));
+  o.fx=(Array.isArray(o.fx)?o.fx:[]).filter(q=>q&&Object.prototype.hasOwnProperty.call(FXT,q.type)).slice(0,80).map(q=>(Object.assign({type:q.type,x:n(q.x,0,-200,200),z:n(q.z,0,-200,200),h:n(q.h,FXT[q.type].h,.2,30)},+q.up>0?{up:n(q.up,0,0,30)}:{})));
   const s=o.show&&typeof o.show==='object'?o.show:{};o.show={bpm:n(s.bpm,120,40,200),cues:(Array.isArray(s.cues)?s.cues:[]).filter(q=>q&&typeof q==='object').slice(0,40).map((q,i)=>({name:String(q.name||'장면 '+(i+1)).slice(0,30),look:Object.prototype.hasOwnProperty.call(FXLOOK,q.look)?q.look:'base',pal:Object.prototype.hasOwnProperty.call(FXPAL,q.pal)?q.pal:'orig',dur:n(q.dur,5,.5,120),led:+q.led===0?0:1,fx:(Array.isArray(q.fx)?q.fx:[]).filter((k,j,a)=>Object.prototype.hasOwnProperty.call(FXT,k)&&a.indexOf(k)===j)}))};return o}
 // ── 빛줄기
 const FXG=new THREE.Group(),FXB=[],FXZ=[];let FXI=[],FXR={w:10,d:10,h:5,fz:0,top:0,sw:3,mz:0},fxBase=[],fxLed=[];
@@ -80,7 +80,7 @@ const fxPool=(()=>{const mk=(N,add)=>{const g=new THREE.BufferGeometry(),pos=new
     m.frustumCulled=false;m.renderOrder=5;FXG.add(m);return {N,g,m,pos,col,siz,a:[]}};return {hot:mk(4200,true),air:mk(3200,false)}})();
 const fxRnd=(a,b)=>a+Math.random()*(b-a);
 const fxPut=(p,o)=>{if(p.a.length<p.N)p.a.push(Object.assign({age:0,g:0,dr:0,k:0,r:Math.random()*6.3,s1:0},o))};
-const fxY=f=>{const z=(+f.z||0);return Math.abs(+f.x||0)<=FXR.sw+.05&&z<=.02&&FXR.fz+z>=FXR.back-.05?FXR.top:0};
+const fxY=f=>{const z=(+f.z||0);return Math.max(0,+f.up||0)+(Math.abs(+f.x||0)<=FXR.sw+.05&&z<=.02&&FXR.fz+z>=FXR.back-.05?FXR.top:0)};
 const FXCONF=['#ff4f7b','#ffd23d','#3dd6ff','#7dff6b','#b388ff','#ffffff'].map(c=>new THREE.Color(c));
 // 장비 하나가 dt 동안 뿜는 것
 function fxEmit(e,f,dt){const x=+f.x||0,z=FXR.fz+(+f.z||0),y=fxY(f)+.3,h=Math.max(.3,+f.h||FXT[f.type].h),n=(rate,fn)=>{e.q=(e.q||0)+rate*dt;while(e.q>=1){e.q--;fn()}},H=fxPool.hot,A=fxPool.air,c=Math.sqrt(19.6*h);

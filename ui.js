@@ -59,7 +59,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t&&t.id==='morebtn'){if(m)m.hidden=!m.hidden;return}
   if(t&&t.id==='lblbtn'){uiLab=uiLabels()?'0':'1';try{localStorage.setItem('wplace-labels',uiLab)}catch(e){}uiStat();uiShowLabels();return}
   if(m&&!m.hidden&&!(e.target.closest&&e.target.closest('#morebtn')))m.hidden=true});
-function uiShowLabels(){const on=view!=='3d'||uiLabels();helpers.children.forEach(o=>{if(o.userData.tag)o.visible=on;o.children.forEach(q=>{if(q.userData.fru)q.visible=on})})}
+function uiShowLabels(){const on=view!=='walk'&&(view!=='3d'||uiLabels());helpers.children.forEach(o=>{if(o.userData.tag)o.visible=on;o.children.forEach(q=>{if(q.userData.fru)q.visible=on})})}
 // 장비 요약 (화면 왼쪽 아래)
 function uiStat(){if(VIEW)return;let e=document.querySelector('#stat');if(!e){e=document.createElement('div');e.id='stat';document.querySelector('#main').append(e)}
   const T=lwTotal(),n=(G.bom||[]).filter(r=>/^객석 의자/.test(r[1])).reduce((a,r)=>a+r[3],0);e.innerHTML=`<span>LED <b>${T.n}</b>면 <b>${T.area}</b>㎡</span><span>의자 <b>${n}</b></span><span>카메라 <b>${S.cams.length}</b></span>`;

@@ -47,7 +47,7 @@ function thDraw(t){
     const lb=label(`${l.name||'객석 '+(li+1)+'층'} ${thSeats(l).toLocaleString('en-US')}석`,0,lst[1]+3,zP+(fst[0]+lst[0])/2,.9);if(lb)lb.userData.thl=1});
   {const n=seats.length,cu=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.13,.44),m(c.seat,{roughness:.95}),Math.max(1,n)),bk=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.56,.1),m(c.seat,{roughness:.95}),Math.max(1,n)),sh=new THREE.InstancedMesh(new THREE.BoxGeometry(.48,.5,.05),dark,Math.max(1,n));
     const mx=new THREE.Matrix4(),lo=new THREE.Matrix4(),tl=new THREE.Matrix4().makeRotationX(.16);seats.forEach((s,i)=>{mx.makeRotationY(s[3]);mx.setPosition(s[0],s[1],s[2]);cu.setMatrixAt(i,lo.makeTranslation(0,.43,-.06).premultiply(mx));bk.setMatrixAt(i,lo.makeTranslation(0,.74,.2).multiply(tl).premultiply(mx));sh.setMatrixAt(i,lo.makeTranslation(0,.62,.27).multiply(tl).premultiply(mx))});
-    for(const o of[cu,bk,sh]){o.count=n;o.frustumCulled=false;o.receiveShadow=true;dyn.add(o)}}
+    for(const o of[cu,bk,sh]){o.count=n;o.userData.seats=seats;o.frustumCulled=false;o.receiveShadow=true;dyn.add(o)}}
   UNDER.push(...dyn.children.slice(n0).filter(o=>!o.isSprite));   // 밑에서 올려다볼 때 객석을 통째로 투명하게(underShow)
   // 무대 바닥(앞이 둥근 앞무대까지) · 무대 뒤 벽
   {const q=t.stage,sp=new THREE.Shape(),Z=u=>-(zP+u);sp.moveTo(-W,d/2);sp.lineTo(W,d/2);sp.lineTo(W,Z(0));sp.lineTo(t.splay.x,Z(0));sp.lineTo(q.w/2,Z(q.edge));for(let i=1;i<24;i++){const k=1-i/12;sp.lineTo(k*q.w/2,Z(q.front-(q.front-q.edge)*k*k))}sp.lineTo(-q.w/2,Z(q.edge));sp.lineTo(-t.splay.x,Z(0));sp.lineTo(-W,Z(0));sp.closePath();

@@ -110,9 +110,10 @@
 <script src="vendor/three-0.128.0/OrbitControls.js"></script>
 <script src="vendor/three-0.128.0/RoomEnvironment.js"></script>
 <script src="ledwall.js"></script>
-<script src="theater.js?v=20261229"></script>
+<script src="theater.js?v=20261230"></script>
 <script src="showfx.js"></script>
 <script src="ui.js"></script>
+<script src="walk.js?v=20261230"></script>
 <script>
 // ───────── 설정값 (단위: m, 무대 높이만 cm) ─────────
 const S = {
@@ -196,8 +197,9 @@ const lensR=c=>{const l=LENSES[c.lens]||LENSES.xa20,k=c.ext&&!l.mft?2:1;return [
 const camF=c=>{const [lo,hi]=lensR(c);return Math.max(lo,Math.min(hi,+c.f||lo))};
 const camFov=c=>2*Math.atan(camSW(c)/(2*camF(c)))*180/Math.PI;
 const zoomPos=c=>{const [lo,hi]=lensR(c);if(hi<=lo)return 0;return Math.round(1000*Math.log(camF(c)/lo)/Math.log(hi/lo))};
-const camAim0=c=>{const sh=SHOTS.find(x=>x[0]===c.shot),P=(G.people||[])[+c.who>=0?+c.who:-1]||G.mainP||{x:G.ppx||0,y:G.ph||0,z:G.pz||0,sit:G.sit};return new THREE.Vector3(P.x,P.y+(sh?sh[3]:1.3)-(P.sit?.42:0),P.z)};
-const PMODES=[['stand','서서 · 보면대'],['podw','포디움 · 넓은 것(900)'],['podn','포디움 · 좁은 것(600)'],['table','테이블에 앉음'],['free','서서 · 아무것도 없이']],ROLEC={사회자:'#ff5fa2',발표자:'#D4F53C'};
+const camAim0=c=>{const sh=SHOTS.find(x=>x[0]===c.shot),P=(G.people||[])[+c.who>=0?+c.who:-1]||G.mainP||{x:G.ppx||0,y:G.ph||0,z:G.pz||0,sit:G.sit};return new THREE.Vector3(P.x,P.y+((sh?sh[3]:1.3)-(P.sit?.42:0))*(P.k||1),P.z)};
+const PMODES=[['stand','서서 · 보면대'],['podw','포디움 · 넓은 것(900)'],['podn','포디움 · 좁은 것(600)'],['table','테이블에 앉음'],['free','서서 · 아무것도 없이']],PPOD={podw:90,podn:60},pTall=q=>q&&+q.tall>=100&&+q.tall<=220?+q.tall/175:1,   // 사람 키(cm, 없으면 175) → 배율
+  pPod=q=>{const n=(v,a,b,d)=>+v>=a&&+v<=b?+v/100:d/100;return {W:n(q.podW,30,250,PPOD[q.mode]||60),D:n(q.podD,20,150,45),H:n(q.podH,50,160,q.mode==='stand'?105:110)}},ROLEC={사회자:'#ff5fa2',발표자:'#D4F53C'};
 const pName=(p,i)=>{const same=S.people.filter(q=>q.role===p.role);return p.role+(same.length>1?' '+(same.indexOf(p)+1):'')};
 // 발표자를 향한 기본 방향에서 좌우(pan)·위아래(tilt)로 돌린 조준점
 const camAim=c=>{const t=camAim0(c),pan=+c.pan||0,tilt=+c.tilt||0;if(!pan&&!tilt)return t;const p=camPos(c),v=t.clone().sub(p),L=v.length();
@@ -528,6 +530,12 @@ const $=s=>document.querySelector(s);
 const num=(path,label,step=0.5)=>`<label>${label}<input type="number" step="${step}" data-p="${path}" value="${get(path)??0}"></label>`;
 function get(p){return p.split('.').reduce((o,k)=>o[k],S)}
 function set(p,v){const k=p.split('.');const last=k.pop();k.reduce((o,x)=>o[x],S)[last]=v}
+// 사람 키 · 포디움(보면대) 크기 — 단위 cm, 비어 있으면 예전 크기
+const pplCm=(i,k,n,v,a,b)=>`<label>${n}<input type="number" step="1" min="${a}" max="${b}" data-ppl="${i}:${k}" value="${v}"></label>`;
+function pplSize(q,i){const p=pPod(q),c=v=>Math.round(v*100),T=Math.round(pTall(q)*175),pod=!!PPOD[q.mode];
+  return `<div class="row two">${pplCm(i,'tall','키 cm',T,100,220)}${pod?pplCm(i,'podH','포디움 높이 cm',c(p.H),50,160):q.mode==='stand'?pplCm(i,'podH','보면대 높이 cm',c(p.H),50,160):'<span></span>'}</div>`
+    +(pod?`<div class="row two">${pplCm(i,'podW','포디움 폭 cm',c(p.W),30,250)}${pplCm(i,'podD','포디움 깊이 cm',c(p.D),20,150)}</div><div class="sub pplsee" style="margin:0">포디움 위로 머리끝까지 <b>${T-c(p.H)}cm</b> 보입니다.${T-c(p.H)<30?' <span style="color:#ffb347">얼굴이 가려질 수 있어요 — 발판이나 낮은 포디움을 권합니다.</span>':''}</div>`:'')}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset&&t.dataset.ppl;if(VIEW||!d)return;const [i,k]=d.split(':'),q=S.people[+i],v=Math.round(+t.value);if(!q||!['tall','podH','podW','podD'].includes(k))return;if(!t.value.trim())delete q[k];else if(v>=+t.min&&v<=+t.max)q[k]=v;else say(`${t.min}~${t.max}cm 사이로 적어 주세요.`);panel();build()});
 function panel(){
   valSync();$('#panel').innerHTML=`
   <h1><span style="font-family:Unbounded,sans-serif;letter-spacing:.02em"><span style="color:var(--lime)">W</span> PLACE</span> <button id="evname" data-ptab="event" title="지금 열려 있는 행사 — 누르면 「행사」 칸으로">${esc(sceneName.trim()||'이름 없는 행사')}</button></h1>
@@ -592,7 +600,7 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <div class="row two"><label>역할<select data-p="people.${i}.role" data-str>${['사회자','발표자'].map(r=>`<option ${q.role===r?'selected':''}>${r}</option>`).join('')}</select></label><span></span></div>
   <div class="row two">${num(`people.${i}.x`,'좌우 m (왼쪽 −)',.1)}<label><span class="pzref">${pplRef()[0]}</span> 거리 m<input type="number" step="0.1" data-pz="${i}" value="${pplDist(i)}"></label></div>
   <div class="row two"><label>모습<select data-p="people.${i}.mode" data-str>${PMODES.map(o=>`<option value="${o[0]}" ${q.mode===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
-  ${q.mode==='table'?`<label>테이블 길이<select data-p="people.${i}.tw">${[900,1200,1500,1800,2100].map(v=>`<option value="${v}" ${(+q.tw||1800)===v?'selected':''}>${v} × 750</option>`).join('')}</select></label>`:'<span></span>'}</div></div>`).join('')}
+  ${q.mode==='table'?`<label>테이블 길이<select data-p="people.${i}.tw">${[900,1200,1500,1800,2100].map(v=>`<option value="${v}" ${(+q.tw||1800)===v?'selected':''}>${v} × 750</option>`).join('')}</select></label>`:'<span></span>'}</div>${pplSize(q,i)}</div>`).join('')}
   <div class="row two"><button id="addmc">+ 사회자 (왼쪽)</button><button id="addsp">+ 발표자 (오른쪽)</button></div>
   <h2 data-sec="seats">객석</h2>
   <label>놓는 방식<select data-p="seats.layout" data-str>${[['theater','일자로 (극장식)'],['curve','둥글게 (부채꼴)'],['chevron','비스듬히 (V자)'],['round','원탁 (연회식)'],['class','책상과 함께 (강의식)'],['tier','계단식 (수납 객석)']].map(o=>`<option value="${o[0]}" ${S.seats.layout===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
@@ -685,7 +693,7 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
 }
 function bar(){
   const b=(k,n,tt)=>`<button data-v="${k}" class="${view===k?'on':''}" title="${tt||n}">${n}</button>`;
-  $('#bar').innerHTML=`<div class="seg">${[['3d','입체'],['stage','무대'],['top','위에서'],['seat','객석']].map(v=>b(...v)).join('')}</div><div class="seg">${S.cams.map((c,i)=>b('cam'+i,esc(c.name),c.name+' 화면')).join('')}</div><span class="sp"></span>`
+  $('#bar').innerHTML=`<div class="seg">${[['3d','입체'],['stage','무대'],['top','위에서'],['seat','객석'],['walk','걷기','사람 키 높이로 행사장을 걸어 다니며 보기']].map(v=>b(...v)).join('')}</div><div class="seg">${S.cams.map((c,i)=>b('cam'+i,esc(c.name),c.name+' 화면')).join('')}</div><span class="sp"></span>`
     +(VIEW?'<div class="seg"><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button></div>'
     :`<div class="seg"><button id="palbtn" title="구조물·조명·카메라를 끌어다 놓기">+ 놓기</button>${ME.tenant?'':'<button id="aibtn" title="자료(한글·PPT·PDF·사진)를 올리고 말·글로 도면 만들기">AI 도우미</button>'}<button id="memobtn" title="지금 보는 화면 위에 그리거나 적어 두기">메모</button><button id="morebtn" title="카메라 배치표 · 이미지 저장 · 미디어월">더보기</button></div><button id="topsave" title="지금 행사 저장 (⌘S · Ctrl+S)">저장</button>${EDIT?'<button id="endlink" title="다 고쳤으면 저장하고 이 편집 링크를 닫기">링크 끝내기</button>':''}<button id="share" class="pri">공유하기</button><div id="moremenu" hidden><button id="sheet">카메라 배치표</button><button id="save">이미지 저장</button><a href="media.html" target="_blank" rel="noopener"><button>미디어월 미리보기</button></a><a href="memo.html" target="_blank" rel="noopener"><button>메모 모음 보기</button></a><button id="memopins">메모 표시 숨기기</button></div>`);
 }
@@ -701,7 +709,7 @@ document.addEventListener('input',e=>{
   const p=e.target.dataset.p; if(!p)return;
   const v=e.target.dataset.str!==undefined?e.target.value:parseFloat(e.target.value);
   if(typeof v==='number'&&isNaN(v))return;
-  set(p,v); if(p==='screen.kind'||p==='screen.orient')panel(); if(/^people\.\d+\.(mode|role)$/.test(p))panel(); if(/^rigs\.\d+\.sys$/.test(p)){const r=S.rigs[+p.split('.')[1]],f=FR[r.sys];Object.assign(r,{bay:f.d[0],dep:f.d[1],lift:f.d[2]});panel()}else if(/^rigs\.\d+\.(bays|bay|dep|deps|lifts|lift)$/.test(p)&&e.target.tagName==='SELECT')panel(); if(/^lights\.\d+\.(x|z)$/.test(p)){snapLight(S.lights[+p.split('.')[1]]);panel()} if(/^cams\.\d+\.(lens|ext|body)$/.test(p)){const c=S.cams[+p.split('.')[1]],isM=!!(LENSES[c.lens]||{}).mft;
+  set(p,v); if(p==='screen.kind'||p==='screen.orient')panel(); if(/^people\.\d+\.mode$/.test(p)){const q=S.people[+p.split('.')[1]];delete q.podW;delete q.podH}if(/^people\.\d+\.(mode|role)$/.test(p))panel(); if(/^rigs\.\d+\.sys$/.test(p)){const r=S.rigs[+p.split('.')[1]],f=FR[r.sys];Object.assign(r,{bay:f.d[0],dep:f.d[1],lift:f.d[2]});panel()}else if(/^rigs\.\d+\.(bays|bay|dep|deps|lifts|lift)$/.test(p)&&e.target.tagName==='SELECT')panel(); if(/^lights\.\d+\.(x|z)$/.test(p)){snapLight(S.lights[+p.split('.')[1]]);panel()} if(/^cams\.\d+\.(lens|ext|body)$/.test(p)){const c=S.cams[+p.split('.')[1]],isM=!!(LENSES[c.lens]||{}).mft;
     if(p.endsWith('.lens')){if(isM)c.body='st4k_mft';else if(c.body==='st4k_mft')c.body='st4k'}   // MFT 렌즈는 스튜디오 카메라에만
     if(p.endsWith('.body')){if(c.body==='st4k_mft'&&!isM)c.lens='mft14';else if(c.body!=='st4k_mft'&&isM)c.lens='xa20'}
     c.f=camF(c);if(c.shot)setShot(c,c.shot);panel()} if(p==='seats.layout'){if(v==='round')Object.assign(S.seats,{rows:3,cols:4,perTable:10});else if(v==='class')Object.assign(S.seats,{rows:5,cols:4,perTable:3});else if(v==='tier')Object.assign(S.seats,{rows:9,cols:12});else Object.assign(S.seats,{rows:4,cols:12});panel()} build();
@@ -847,7 +855,7 @@ function showCat(){
 }
 document.addEventListener('click',async e=>{
   const t=e.target;
-  if(t.dataset.v){view=t.dataset.v;camHome();bar();applyView();if(view.startsWith('cam'))selectTag('cam:'+view.slice(3))}
+  if(t.dataset.v){view=t.dataset.v;if(view==='walk')selectTag('');camHome();bar();applyView();if(view.startsWith('cam'))selectTag('cam:'+view.slice(3))}
   if(t.closest&&t.closest('#copysel'))copySel();else if(t.closest&&t.closest('#pastesel'))pasteSel(false);else if(t.closest&&t.closest('#mirrorsel'))mirrorSel();else if(t.closest&&t.closest('#dupsel'))dupSel();else if(t.closest&&t.closest('#delsel'))delSel();else if(t.closest&&t.closest('#addsel')){SELADD=!SELADD;selShow()}else if(t.closest&&t.closest('#subsel')){SELSUB=!SELSUB;selShow()}else if(t.closest&&t.closest('#alignsel')){ALIGN_OPEN=!ALIGN_OPEN;WALL_UNFOLD=false;selShow()}else if(t.closest&&t.closest('#walltog')){WALL_UNFOLD=!WALL_UNFOLD;selShow()}else if(t.dataset.al&&t.closest&&t.closest('#selchip'))alignSel(t.dataset.al);else if(t.dataset.base&&t.closest&&t.closest('#selchip')){ALIGN_EDGE=t.dataset.base!=='center';selShow()}else if(t.dataset.gap&&t.closest&&t.closest('#selchip')){const g=$('#aligngap');alignGap(g?g.value:ALIGN_GAP,t.dataset.gap)}else if(t.closest&&t.closest('#wallsel')){ALIGN_OPEN=!ALIGN_OPEN;selShow()}else if(t.dataset.wall&&t.closest&&t.closest('#selchip')){const g=$('#alignwd');alignWall(g?g.value:ALIGN_WD,t.dataset.wall)}   // 선택 표시의 「복제」「지우기」 단추(t258·t273) — 단축키와 같은 함수
   if(t.dataset.del!==undefined){camGone(+t.dataset.del);S.cams.splice(+t.dataset.del,1);S.cams.forEach((c,i)=>c.name='CAM '+(i+1));if(view.startsWith('cam'))view='3d';panel();build()}
   if(t.dataset.delitem!==undefined){S.items.splice(+t.dataset.delitem,1);panel();build()}
@@ -1049,6 +1057,8 @@ function person(x,y,z,m,par){
   add(new THREE.CylinderGeometry(.2,.16,.58,16),m,0,1.12,0);add(new THREE.SphereGeometry(.2,16,10),m,0,1.4,0).scale.set(1,.45,.75);
   add(new THREE.CylinderGeometry(.045,.05,.1,8),mat.skin,0,1.5,0);add(new THREE.SphereGeometry(.115,16,12),mat.skin,0,1.64,0);
 }
+// 키 배율(1 = 175cm)대로 — 앉은 사람은 의자 높이(45cm)는 그대로 두고 몸만
+function personK(k,sit,x,y,z,m){if(k===1)return sit?personSit(x,y,z,m):person(x,y,z,m);const g=new THREE.Group();g.position.set(x,y+(sit?.45*(1-k):0),z);g.scale.set(k,k,k);dyn.add(g);(sit?personSit:person)(0,0,0,m,g)}
 function personSit(x,y,z,m,par){   // +z(객석) 쪽을 보고 앉음
   const add=(geo,mm,px,py,pz)=>{const o=new THREE.Mesh(geo,mm);o.position.set(x+px,y+py,z+pz);o.castShadow=true;(par||dyn).add(o);return o};
   for(const sx of[-1,1]){add(new THREE.BoxGeometry(.13,.13,.45),mat.dark,sx*.1,.52,.2);add(new THREE.CylinderGeometry(.06,.055,.46,10),mat.dark,sx*.1,.23,.42);add(new THREE.CylinderGeometry(.05,.042,.5,8),m,sx*.25,.78,.05)}
@@ -1109,7 +1119,7 @@ function addNew(spec,hp){const [kind,type]=spec.split(':'),fz=G.frontZ||0,x=r1(h
   else if(kind==='rig'){S.rigs.push({kind:type,x,z,len:6,h:type==='layher'?4:Math.max(2.5,Math.min(5,r1(S.venue.h-1))),rot:0});tag='rig:'+(S.rigs.length-1)}
   else{const l={type,x,z,h:.3,color:'#ffffff',rig:-1,t:0,aim:'up'};snapLight(l);S.lights.push(l);tag='light:'+(S.lights.length-1)}
   panel();build();selectTag(tag)}
-function tagY(t){if(t.startsWith('fx:')){const o=S.fx[+t.slice(3)];return o?fxY(o):0}if(t.startsWith('lw:')){const o=S.leds[+t.slice(3)];return o?(+o.y||0)+(+o.h||0)/2:0}if(t==='led')return G.led?(G.led.bot+G.led.top)/2:0;if(t==='seats')return 0;const i=+t.split(':')[1];if(/^(board|line|lpt|con):/.test(t))return 0;if(t.startsWith('ppl:'))return ((G.people||[])[i]||{}).y||0;if(t.startsWith('rig:')&&S.rigs[i].kind==='tbar')return 0;if(t.startsWith('rig:'))return S.rigs[i].kind==='layher'||S.rigs[i].kind==='frame'?0:+S.rigs[i].h;if(t.startsWith('light:'))return lightPos(S.lights[i]).y;if(t.startsWith('cam:'))return camPos(S.cams[i]).y;return 0}
+function tagY(t){if(t.startsWith('fx:')){const o=S.fx[+t.slice(3)];return o?fxY(o):0}if(t.startsWith('lw:')){const o=S.leds[+t.slice(3)];return o?(+o.y||0)+(+o.h||0)/2:0}if(t==='led')return G.led?(G.led.bot+G.led.top)/2:0;if(t==='seats')return 0;const i=+t.split(':')[1];if(/^(board|line|lpt|con):/.test(t))return 0;if(t.startsWith('ppl:'))return ((G.people||[])[i]||{}).y||0;if(t.startsWith('rig:')&&S.rigs[i].kind==='tbar')return 0;if(t.startsWith('rig:'))return S.rigs[i].kind==='layher'||S.rigs[i].kind==='frame'?0:+S.rigs[i].h;if(t.startsWith('light:'))return lightPos(S.lights[i]).y;if(t.startsWith('cam:'))return camPos(S.cams[i]).y;if(t.startsWith('item:')&&G.fy&&S.items[i]){const p=tagXZ(t);return G.fy(p[0],p[1])+Math.max(0,+S.items[i].up||0)}return 0}
 const MOVABLE=/^(cam|item|light|rig|board|line|lpt|con|ppl|lw|fx):/;
 const soloOk=t=>!VIEW&&(t==='led'?!!(G.led&&G.led.sw):t==='seats'?S.seats.layout!=='tier':false);   // LED·객석은 하나씩만 옮긴다: 먼저 눌러 고른 뒤 끌기(고르기 전에 끌면 화면이 돈다)·방향키. 복제·지우기·줄 맞추기는 없음
 function tagXZ(t){if(t.startsWith('fx:')){const o=S.fx[+t.slice(3)];return o?[+o.x||0,(G.frontZ||0)+(+o.z||0)]:null}if(t.startsWith('lw:')){const o=S.leds[+t.slice(3)];return o?[+o.x||0,(G.frontZ||0)+(+o.z||0)]:null}if(t==='led')return G.led?[G.led.x,G.led.z]:null;if(t==='seats')return [+S.seats.x||0,(G.frontZ||0)+1.8+(+S.seats.z||0)];
@@ -1142,7 +1152,7 @@ function moveTag(t,hp,rd=r1){if(t.startsWith('fx:')){const o=S.fx[+t.slice(3)];i
   if(t.startsWith('lpt:')){S.lines[i].pts[+t.split(':')[2]]=[x,z];return}
   if(t.startsWith('line:')){const l=S.lines[i],n=l.pts.length,cx=l.pts.reduce((a,p)=>a+p[0],0)/n,cz=l.pts.reduce((a,p)=>a+p[1],0)/n;l.pts=l.pts.map(p=>[r1(p[0]+x-cx),r1(p[1]+z-cz)]);return}
   if(t.startsWith('cam:')){const c=S.cams[i],dx=x-c.x,dz=z-c.dist;c.x=x;c.dist=z;S.cams.forEach(g=>{if(camHost(g)===c){g.x=r2(g.x+dx);g.dist=r2(g.dist+dz)}})}else if(t.startsWith('item:')){S.items[i].x=x;S.items[i].z=z}
-  else if(t.startsWith('rig:')){S.rigs[i].x=x;S.rigs[i].z=z;stickFrame(S.rigs[i],rd===r1)}else if(t.startsWith('light:')){const l=S.lights[i];l.x=x;l.z=z;l.rig=-1}}
+  else if(t.startsWith('rig:')){S.rigs[i].x=x;S.rigs[i].z=z;stickFrame(S.rigs[i],rd===r1||!!(window.GRAB&&GRAB.on&&GRAB.magnet))}else if(t.startsWith('light:')){const l=S.lights[i];l.x=x;l.z=z;l.rig=-1}}
 let armed='';
 // ── 화면에서 눌러 고르기: 그릴 때 물체마다 무엇인지(무대·LED·객석·카메라…) 표시해 둔다
 let _ti=[0,0],_tt='',selTag='';const ray=new THREE.Raycaster();
@@ -1158,22 +1168,24 @@ const pplRef=()=>G.led&&G.led.sw?['LED 앞',G.led.z]:['무대 앞에서',G.front
 const pplDist=i=>{const p=(G.people||[])[i];return p?r2(p.z-pplRef()[1]):0};
 const posRef=t=>t.startsWith('ppl:')?pplRef():t==='led'?['뒤 벽에서',-S.venue.d/2]:['무대 앞에서',G.frontZ||0];
 const posTag=()=>{if(VIEW||!selTag||SELS.length>1||/^line:/.test(selTag)||!(soloOk(selTag)||MOVABLE.test(selTag)&&selOk(selTag)))return '';return tagXZ(selTag)?selTag:''};
+const posH=t=>window.GRAB?GRAB.hget(t):null;   // 높이 칸(grab.js) — 높이가 있는 것만
 function posHtml(){const t=posTag();if(!t||ALIGN_OPEN)return '';const p=tagXZ(t),R=posRef(t),c=(k,n,v,a,b)=>'<label>'+n+'<button data-nud="'+k+'-" title="'+a+' 10cm">−</button><input id="pos'+k+'" type="number" step="0.1" value="'+r2(v)+'" title="숫자를 적으면 그 자리로 갑니다"><button data-nud="'+k+'+" title="'+b+' 10cm">＋</button><i>m</i></label>';
-  return '<div class="selpos">'+c('x','좌우',p[0],'왼쪽으로','오른쪽으로')+c('z',R[0],p[1]-R[1],'무대 쪽으로','객석 쪽으로')+'</div>'}
+  return '<div class="selpos">'+c('x','좌우',p[0],'왼쪽으로','오른쪽으로')+c('z',R[0],p[1]-R[1],'무대 쪽으로','객석 쪽으로')+(posH(t)!=null?c('y','높이',posH(t),'아래로','위로'):'')+'</div>'}
 function posSync(){document.querySelectorAll('[data-pz]').forEach(e=>{if(e!==document.activeElement)e.value=pplDist(+e.dataset.pz)});document.querySelectorAll('.pzref').forEach(e=>{e.textContent=pplRef()[0]});
-  const t=posTag(),p=t&&tagXZ(t);if(!p)return;const a=$('#posx'),b=$('#posz');if(a&&a!==document.activeElement)a.value=r2(p[0]);if(b&&b!==document.activeElement)b.value=r2(p[1]-posRef(t)[1])}   // 끄는 동안에도 숫자가 따라온다(build 끝에서 부름)
+  const t=posTag(),p=t&&tagXZ(t);if(!p)return;const a=$('#posx'),b=$('#posz');if(a&&a!==document.activeElement)a.value=r2(p[0]);if(b&&b!==document.activeElement)b.value=r2(p[1]-posRef(t)[1]);const y=$('#posy');if(y&&y!==document.activeElement&&posH(t)!=null)y.value=r2(posH(t))}   // 끄는 동안에도 숫자가 따라온다(build 끝에서 부름)
 function posGo(t,ax,v){v=String(v==null?'':v).trim();const p=t&&tagXZ(t);if(VIEW||!p)return false;if(!v||!isFinite(+v)){posSync();return false}
+  if(ax==='y'){if(!window.GRAB||!GRAB.hset(t,+v))return false;panel();build();return true}
   const X=S.venue.w/2,Z=S.venue.d/2,lim=ax==='x'?X:Z,to0=ax==='x'?+v:+v+posRef(t)[1],to=Math.max(-lim,Math.min(lim,to0)),q=t.startsWith('ppl:')?S.people[+t.slice(4)]:null,z0=q&&q.z;
   moveTag(t,ax==='x'?{x:to,z:p[1]}:{x:p[0],z:to},r3);if(q&&ax==='x'){if(z0==null)delete q.z;else q.z=z0}   // 좌우만 고치면 앞뒤는 손대지 않는다
   if(t.startsWith('light:'))snapLight(S.lights[+t.slice(6)]);panel();build();const e=document.querySelector(`[data-sec="${t}"]`);if(e&&t===selTag){e.classList.add('pick');uiReveal(e)}
   if(Math.abs(to-to0)>.001)say('행사장 밖이라 벽 안쪽까지만 옮겼어요');return true}
 {let busy=false;const go=el=>{if(el.dataset.pz!==undefined)return posGo('ppl:'+el.dataset.pz,'z',el.value);
     if(el.dataset.pzall!==undefined){const v=el.value.trim();if(!v||!isFinite(+v))return;const z=r3(Math.max(-S.venue.d/2,Math.min(S.venue.d/2,+v+pplRef()[1]))-(G.frontZ||0));S.people.forEach(q=>{q.z=z});panel();build();return}
-    const k=el.id.slice(3),ok=posGo(posTag(),k,el.value);if(ok){const p=tagXZ(selTag);el.value=r2(k==='x'?p[0]:p[1]-posRef(selTag)[1])}};
-  const mine=el=>el&&el.tagName==='INPUT'&&(el.id==='posx'||el.id==='posz'||el.dataset.pz!==undefined||el.dataset.pzall!==undefined);
+    const k=el.id.slice(3),ok=posGo(posTag(),k,el.value);if(ok){const p=tagXZ(selTag);el.value=r2(k==='y'?posH(selTag):k==='x'?p[0]:p[1]-posRef(selTag)[1])}};
+  const mine=el=>el&&el.tagName==='INPUT'&&(el.id==='posx'||el.id==='posz'||el.id==='posy'||el.dataset.pz!==undefined||el.dataset.pzall!==undefined);
   addEventListener('change',e=>{if(!busy&&!VIEW&&mine(e.target))go(e.target)});
   addEventListener('keydown',e=>{const el=e.target;if(VIEW||e.key!=='Enter'||e.isComposing||e.keyCode===229||!mine(el))return;e.preventDefault();busy=true;try{el.blur()}finally{busy=false}go(el)});   // 칸에서 커서를 먼저 뗀다 — 바로 ⌘Z 가 배치 되돌리기로 가게
-  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#selchip [data-nud]'),t=b&&posTag();if(!t)return;const k=b.dataset.nud[0],p=tagXZ(t),d=b.dataset.nud[1]==='-'?-.1:.1;posGo(t,k,k==='x'?r3(p[0]+d):r3(p[1]-posRef(t)[1]+d))})}
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#selchip [data-nud]'),t=b&&posTag();if(!t)return;const k=b.dataset.nud[0],p=tagXZ(t),d=b.dataset.nud[1]==='-'?-.1:.1;posGo(t,k,k==='y'?r3(posH(t)+d):k==='x'?r3(p[0]+d):r3(p[1]-posRef(t)[1]+d))})}
 // 줄 맞추기 · 같은 간격(t285): 2개 이상 골랐을 때 선택 표시의 「줄 맞추기」 단추가 여는 메뉴. 기준은 물체 중심, 높이·회전은 안 건드리고 끝에 build() 한 번이라 되돌리기 한 단계
 let ALIGN_OPEN=false;let WALL_UNFOLD=false;   // 휴대폰 폭의 「벽에서 띄우기 ▾」 접는 칸(t348) — 접힌 채 시작, 선택을 새로 하거나 메뉴를 닫으면 다시 접힘
 const ALIGN_BTNS=[[['l','왼쪽','가장 왼쪽 것에 맞춰 한 줄로'],['c','가운데','왼쪽 끝과 오른쪽 끝의 가운데에 한 줄로'],['r','오른쪽','가장 오른쪽 것에 맞춰 한 줄로'],['dx','같은 간격','양 끝은 그대로 두고 사이를 가로로 고르게 (3개 이상)']],
@@ -1200,7 +1212,7 @@ function tagBox(t){const p=tagXZ(t);if(!p)return null;const k=t.split(':')[0],i=
   else if(k==='board'){w=.6;d=.3}
   else if(k==='con'){const c=S.consoles[i],n=Math.max(1,Math.min(4,Math.round(+c.n||1)));w=n*((+c.w||1800)/1000+.05)-.05;d=1.31;oz=.18;a=180-(+c.rot||0)}   // 테이블 + 뒤에 앉은 사람 자리까지
   else if(k==='cam')w=d=.6;
-  else if(k==='ppl'){const q=S.people[i];w=q.mode==='podw'?.9:q.mode==='podn'?.6:q.mode==='table'?(+q.tw||1800)/1000:.5;d=.5}
+  else if(k==='ppl'){const q=S.people[i];w=PPOD[q.mode]?pPod(q).W:q.mode==='table'?(+q.tw||1800)/1000:.5;d=.5}
   const r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),cx=p[0]+oz*sn,cz=p[1]+oz*cs,hx=Math.abs(w/2*cs)+Math.abs(d/2*sn),hz=Math.abs(w/2*sn)+Math.abs(d/2*cs);return [cx-hx,cx+hx,cz-hz,cz+hz]}
 // 간격 칸: 숫자(0~2000cm)일 때만. 빈칸·숫자 아님·범위 밖은 아무 일 없음
 function alignGap(v,gx){v=String(v==null?'':v).trim();const cm=+v;if(!v||!isFinite(cm)||cm<0||cm>2000)return false;ALIGN_GAP=v;ALIGN_GAX=gx==='z'?'z':'x';const ae=document.activeElement;if(ae&&ae.id==='aligngap')ae.blur();   /* 칸에 커서가 있으면 되돌리기 기록이 「이어 친 글자」로 묶이므로 먼저 뗀다 */
@@ -1290,7 +1302,7 @@ const PREEDGE=new THREE.RingGeometry(.455,.705,40),PREEDGEM=new THREE.MeshBasicM
 function boxPre(tags,sub){while(boxMarks.children.length)boxMarks.remove(boxMarks.children[0]);const a=selAll();BOXPRE=VIEW||!tags?[]:tags.filter(t=>sub?a.includes(t):selOk(t)&&!a.includes(t));
   BOXPRE.forEach(t=>{const p=tagXZ(t);if(!p)return;const m=new THREE.Mesh(PRERING,sub?PRESUB:PREADD);m.rotation.x=-Math.PI/2;m.position.set(p[0],.05,p[1]);m.renderOrder=10;const e=new THREE.Mesh(PREEDGE,PREEDGEM);e.renderOrder=9.5;m.add(e);boxMarks.add(m)})}
 function pickAt(cx,cy){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),camera);
-  for(const h of ray.intersectObjects(dyn.children,true)){let o=h.object;if(!o.userData.hit&&(!o.visible||o.type==='LineSegments'||(o.material&&o.material.transparent&&o.material.opacity<.5)))continue;
+  for(const h of ray.intersectObjects(dyn.children,true)){let o=h.object;if(!o.userData.hit&&(!o.visible||o.type==='LineSegments'||(o.material&&o.material.transparent&&o.material.opacity<.5&&!o.userData.fpick)))continue;
     while(o&&o.userData.sel===undefined)o=o.parent;if(o&&o.userData.sel)return o.userData.sel;if(o&&o.userData.sel==='')return ''}return ''}
 function build(){
   lwSync();lwScene();fxLed=[];
@@ -1369,7 +1381,7 @@ function build(){
   const rects=[];if(a.n)rects.push([a.w/2,zBack,zBack+a.d,a.h]);if(b.n)rects.push([b.w/2,zBack+a.d,frontZ,b.h]);
   const floorY=(x,z)=>{for(const r of rects)if(Math.abs(x)<=r[0]&&z>=r[1]&&z<=r[2])return r[3];return TH?thFloor(TH,x,z):0};
   const pZ=q=>q.z==null||q.z===''||!isFinite(+q.z)?pz:frontZ+(+q.z),pY=q=>pZ(q)===pz?ph:floorY(+q.x||0,pZ(q)),mz=mainQ?pZ(mainQ):pz,my=mainQ?pY(mainQ):ph;   // 사람 앞뒤 자리 q.z(무대 앞 끝에서 m, 2026-12-30) — 없으면 예전처럼 무대 가운데 줄
-  G={ty:TY,frontZ,topH,stageMidZ,ph,pz,sit,led:null,st:TH?{w:TH.stage.w,z0:-d/2+.01,z1:frontZ}:a.n||b.n?{w:Math.max(a.n?a.w:0,b.n?b.w:0),z0:zBack,z1:frontZ}:null,people:PP.map(q=>({x:+q.x||0,y:pY(q),z:pZ(q),sit:q.mode==='table'})),aim:new THREE.Vector3(mainQ?+mainQ.x||0:0,my+(sit?.95:1.3),mz)};G.mainP=G.people[PP.indexOf(mainQ)]||null;
+  G={ty:TY,fy:floorY,rects,frontZ,topH,stageMidZ,ph,pz,sit,led:null,st:TH?{w:TH.stage.w,z0:-d/2+.01,z1:frontZ}:a.n||b.n?{w:Math.max(a.n?a.w:0,b.n?b.w:0),z0:zBack,z1:frontZ}:null,people:PP.map(q=>({x:+q.x||0,y:pY(q),z:pZ(q),sit:q.mode==='table',k:pTall(q)})),aim:new THREE.Vector3(mainQ?+mainQ.x||0:0,my+(sit?.95:1.3)*pTall(mainQ),mz)};G.mainP=G.people[PP.indexOf(mainQ)]||null;
   $('#count').innerHTML=`${S.tiers[0].name} <b>${a.n}장</b> (${a.w}m × ${a.d}m)<br>${S.tiers[1].name} <b>${b.n}장</b> (${b.w}m × ${b.d}m)<br>데크 모두 <b>${a.n+b.n}장</b> · 전체 깊이 ${r2(a.d+b.d)}m`;
   const lx=+S.screen.x||0,lz0=zBack+a.d/2,lz=lz0+(+S.screen.z||0),lh=lx||lz!==lz0?floorY(lx,lz):(a.h||0);   // LED 자리 — 무대 밖으로 옮기면 바닥에 선다
   const SK=S.screen.kind||'fold',cab=SK==='c55'||SK==='c510',hor=SK==='c510'&&S.screen.orient==='h',CW=hor?1:.5,UH=SK==='c510'&&!hor?1:.5,cwid=cab?Math.max(CW,Math.round((+S.screen.cw||Math.round(S.screen.n)*LEDW)/CW)*CW):(+S.screen.cw>0?+S.screen.cw:0),UW=cab?CW:cwid?.5:LEDW,lift=Math.max(0,+S.screen.lift||0),base0=lh+lift,
@@ -1402,14 +1414,14 @@ function build(){
   // 발표자·사회자 (포디움 앞 보드에는 행사 타이틀)
   {const title=S.screen.text||'',podM=M(0x2b2420,{roughness:.6}),pn={podw:0,podn:0},tbs=[];
     PP.forEach((q,i)=>{tagTo('ppl:'+i);const pz=G.people[i].z,ph=G.people[i].y,x=+q.x||0,mc=q.role==='사회자',pm=mc?M(0x5b2a45):q.mode==='table'?mat.suit:mat.shirt,col=ROLEC[q.role]||'#ffffff';
-      if(q.mode==='table'){const tw=(+q.tw||1800)/1000;tbs.push(+q.tw||1800);personSit(x,ph,pz,pm);chair(dyn,x,ph,pz-.1,.46,.46,.9,chairMat('접이식'));
+      if(q.mode==='table'){const tw=(+q.tw||1800)/1000;tbs.push(+q.tw||1800);personK(pTall(q),1,x,ph,pz,pm);chair(dyn,x,ph,pz-.1,.46,.46,.9,chairMat('접이식'));
         box(tw,.04,.75,cloth0,x,ph+.74,pz+.62);box(tw,.72,.02,cloth0,x,ph+.37,pz+.99);for(const ax of[-1,1])box(.02,.72,.75,cloth0,x+ax*tw/2,ph+.37,pz+.62);
         box(.3,.1,.02,M(0xffffff),x,ph+.81,pz+.9);box(.02,.25,.02,mat.dark,x+.35,ph+.88,pz+.75)}
-      else{person(x,ph,pz,pm);
-        if(q.mode==='stand'){box(.5,.03,.35,mat.dark,x+.7,ph+1.05,pz);box(.03,1.05,.03,mat.dark,x+.7,ph+.52,pz)}
-        if(q.mode==='podw'||q.mode==='podn'){const W=q.mode==='podw'?.9:.6;pn[q.mode]++;box(W,1.1,.45,podM,x,ph+.55,pz+.5);box(W+.06,.04,.52,podM,x,ph+1.12,pz+.5);box(.015,.22,.015,mat.dark,x,ph+1.25,pz+.42);
-          const bd=new THREE.Mesh(new THREE.PlaneGeometry(W-.08,.55),new THREE.MeshBasicMaterial({map:boardTex(title,(W-.08)/.55),toneMapped:false}));bd.position.set(x,ph+.68,pz+.5+.227);dyn.add(bd)}}
-      hitBox(dyn,1,1.8,1.2,x,ph+.9,pz+.2);label(pName(q,i),x,ph+(q.mode==='table'?1.75:2.15),pz,.45,col)});
+      else{personK(pTall(q),0,x,ph,pz,pm);const {W,D,H}=pPod(q);
+        if(q.mode==='stand'){box(.5,.03,.35,mat.dark,x+.7,ph+H,pz);box(.03,H,.03,mat.dark,x+.7,ph+H/2-.005,pz)}
+        if(q.mode==='podw'||q.mode==='podn'){const zc=pz+.275+D/2,bh=H/2;pn[q.mode]++;box(W,H,D,podM,x,ph+H/2,zc);box(W+.06,.04,D+.07,podM,x,ph+H+.02,zc);box(.015,.22,.015,mat.dark,x,ph+H+.15,zc-.08);   /* 사람 앞 27.5cm 부터 포디움 */
+          const bd=new THREE.Mesh(new THREE.PlaneGeometry(W-.08,bh),new THREE.MeshBasicMaterial({map:boardTex(title,(W-.08)/bh),toneMapped:false}));bd.position.set(x,ph+H*.618,zc+D/2+.002);dyn.add(bd)}}
+      {const hh=Math.max(1.8,1.8*pTall(q));hitBox(dyn,1,hh,1.2,x,ph+hh/2,pz+.2)}label(pName(q,i),x,ph+(q.mode==='table'?1.75:2.15)+Math.max(0,pTall(q)-1)*1.75,pz,.45,col)});
     tagTo('presenter');
     if(pn.podw)tl0.push(`포디움 넓은 것(900) <b>${pn.podw}개</b>`);if(pn.podn)tl0.push(`포디움 좁은 것(600) <b>${pn.podn}개</b>`);if(tbs.length)tl0.push(`발표 테이블 <b>${tbs.length}개</b> — ${tbs.map(v=>v+'×750').join(' · ')}`);
     if(PP.length)tl0.push(`무대 위 사람 <b>${PP.length}명</b> — ${PP.map(pName).join(' · ')}`)}
@@ -1447,14 +1459,14 @@ function build(){
   const tl=[...tl0,`데크 <b>${a.n+b.n}장</b>`,`객석 의자(${sc?sc.name:'기본'}) <b>${seatN}개</b>`];if(TH)tl.push(`공연장 고정석 <b>${thTotal(TH).toLocaleString('en-US')}석</b>`);if(tableN)tl.push(`객석 ${lay==='round'?'원탁':'책상'} <b>${tableN}개</b>`);
   S.items.forEach((it,ii)=>{tagTo('item:'+ii);const c=CAT[it.id];if(!c||!c.ok)return;
     const nx=Math.max(1,Math.round(it.nx)||1),nz=Math.max(1,Math.round(it.nz)||1),gp=it.gap||0,w=c.w/1000,dd=c.d/1000;
-    const g=new THREE.Group();g.position.set(it.x,floorY(it.x,frontZ+it.z),frontZ+it.z);g.rotation.y=-(it.rot||0)*Math.PI/180;dyn.add(g);
+    const g=new THREE.Group();g.position.set(it.x,floorY(it.x,frontZ+it.z)+Math.max(0,Math.min(h,+it.up||0)),frontZ+it.z);g.rotation.y=-(it.rot||0)*Math.PI/180;dyn.add(g);
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)drawItem(g,c,(i-(nx-1)/2)*(w+gp),0,(j-(nz-1)/2)*(dd+gp));
     tl.push(`${c.name} <b>${nx*nz}개</b>${c.sure?'':' <span style="color:#ffb347">(치수 미확인)</span>'}`)});
   {const B=G.bom=[],mm=v=>Math.round(v*1000).toLocaleString('en-US'),K=v=>(+v||0)*1000,ledA=r2(sw*scrH);   // 수량표(「비품 수량표」 단추)에 쓸 줄: [구분, 이름, 규격, 수량, 단위, {sub:분류, w·d·h:mm, area:㎡}]
     [[S.tiers[0],a],[S.tiers[1],b]].forEach(([t,r])=>{if(r.n)B.push(['무대','덧마루',`${UNITS[S.unit][2]} · 높이 ${Math.round((r.h-TY)*1000)}mm`,r.n,'장',{w:K(UNITS[S.unit][0]),d:K(UNITS[S.unit][1]),h:K(r.h-TY)}])});
     if(cab)B.push(['LED','LED 캐비닛',(SK==='c55'?'500×500mm':'500×1000mm')+` · 화면 ${sw}×${scrH}m`,cabN,'장',{w:K(CW),h:K(UH),area:ledA}]);else if(cwid){const lf=typeof ledFaceRow==='function'?ledFaceRow('LED 벽','wall','',sw,scrH):null;if(lf)B.push(lf)}else B.push(['LED','폴딩 LED',`1대 가로 1,280mm · 높이 ${scrH}m`,Math.max(0,Math.round(S.screen.n)),'대',{w:K(LEDW),h:K(scrH),area:ledA}]);
     lwBom(B);
-    S.people.forEach(q=>{if(q.mode==='podw'||q.mode==='podn')B.push(['무대','포디움',q.mode==='podw'?'폭 900mm':'폭 600mm',1,'개',{w:q.mode==='podw'?900:600}]);if(q.mode==='table')B.push(['무대','발표 테이블',`${+q.tw||1800}×750mm`,1,'개',{w:+q.tw||1800,d:750}])});
+    S.people.forEach(q=>{if(PPOD[q.mode]){const p=pPod(q),c=q.podW||q.podD||q.podH,R=v=>Math.round(v*1000);B.push(['무대','포디움',`폭 ${mm(p.W)}mm`+(c?` · 깊이 ${mm(p.D)}mm · 높이 ${mm(p.H)}mm`:''),1,'개',c?{w:R(p.W),d:R(p.D),h:R(p.H)}:{w:R(p.W)}])}if(q.mode==='table')B.push(['무대','발표 테이블',`${+q.tw||1800}×750mm`,1,'개',{w:+q.tw||1800,d:750}])});
     B.push(['객석','객석 의자 · '+(sc?sc.name:'기본'),sc?dims(sc):'',seatN,'개',sc?{sub:sc.cat,w:sc.w,d:sc.d,h:sc.h}:{}]);if(tableN)B.push(['객석',lay==='round'?'객석 원탁':'객석 책상',lay==='round'?`지름 ${mm(+S.seats.tableD||1.8)}mm`:'1,800×450mm',tableN,'개',lay==='round'?{w:K(+S.seats.tableD||1.8),d:K(+S.seats.tableD||1.8)}:{w:1800,d:450}]);
     S.items.forEach(it=>{const c=CAT[it.id];if(c&&c.ok)B.push(['비품',c.name,dims(c)+(c.sure?'':' (치수 미확인)'),Math.max(1,Math.round(it.nx)||1)*Math.max(1,Math.round(it.nz)||1),'개',{sub:c.cat||'',w:c.w,d:c.d,h:c.h}])});
     S.cams.forEach(c=>B.push(['카메라',(BODIES[c.body]||BODIES.g2_4k).n,lensR(c)[2].n+(c.ext?' ×2':''),1,'대']));
@@ -1635,7 +1647,7 @@ let FRAMED=null,CDRAG=false;
 function camHome(){FRAMED=null}
 function poseGet(){const v=camera.view;return {p:camera.position.clone(),t:controls.target.clone(),fov:camera.fov,w:el.clientWidth,h:el.clientHeight,off:v&&v.enabled?[v.offsetX/v.fullWidth,v.offsetY/v.fullHeight]:null}}
 function posePut(o){const W=el.clientWidth,H=el.clientHeight;camera.position.copy(o.p);controls.target.copy(o.t);camera.fov=o.fov;if(o.off)camera.setViewOffset(W,H,o.off[0]*W,o.off[1]*H,W,H);else camera.clearViewOffset();camera.updateProjectionMatrix();camera.lookAt(controls.target);controls.update()}
-function camMoved(){const f=FRAMED;return !!f&&!SNAP&&f.view===view&&view!=='seat'&&!view.startsWith('cam')&&f.tall===(el.clientWidth<el.clientHeight)&&(f.p.distanceTo(camera.position)>.005||f.t.distanceTo(controls.target)>.005)}
+function camMoved(){const f=FRAMED;return !!f&&!SNAP&&f.view===view&&view!=='seat'&&view!=='walk'&&!view.startsWith('cam')&&f.tall===(el.clientWidth<el.clientHeight)&&(f.p.distanceTo(camera.position)>.005||f.t.distanceTo(controls.target)>.005)}
 // 아래에서 올려다보기: 회전 중심(보는 점)과 거리는 그대로 두고 카메라만 바닥 밑으로 내려간다 — 중심을 옮기면 돌리던 축이 바뀌어 보인다(2026-12-29 대표 지적). 바닥 밑에서는 바닥·의자를 투명하게(underShow)
 let UNDER=[];
 function underShow(){const p=camera.position,TH=thGet(),lo=p.y<(TH?thFloor(TH,p.x,p.z)+.05:.02);
@@ -1644,8 +1656,8 @@ function applyView(){
   const kept=camMoved()?poseGet():null;
   // 화면을 돌리거나 밀던 여운(부드럽게 멈춤)을 여기서 끝낸다 — 안 그러면 보기 단추를 누른 뒤에도 남은 여운이 새 화면을 더 돌린다(「위에서」가 비스듬해짐, t356)
   if(!kept&&controls.enableDamping){controls.enableDamping=false;controls.update();controls.enableDamping=true}
-  const {w,d,h}=S.venue,inside=view==='seat'||view.startsWith('cam');
-  roof.visible=inside;helpers.visible=!inside&&view!=='stage';fxLights(0,!fxS.on);fxBar();{const on=view!=='3d'||uiLabels();helpers.children.forEach(o=>{if(o.userData.tag)o.visible=on&&!(o.userData.thl&&view==='3d');o.children.forEach(q=>{if(q.userData.fru)q.visible=on})})}scene.fog=lwShow()&&view!=='top'?LWENV.fog:null;controls.enabled=!inside&&!CDRAG;   // CDRAG = 물건을 끄는 중 — 그동안 다시 그려도 화면 돌리기를 켜지 않는다(물건과 화면이 같이 돌던 것)
+  const {w,d,h}=S.venue,inside=view==='seat'||view==='walk'||view.startsWith('cam');
+  roof.visible=inside;helpers.visible=(!inside||view==='walk')&&view!=='stage';walkBar();fxLights(0,!fxS.on);fxBar();{const on=view!=='walk'&&(view!=='3d'||uiLabels());helpers.children.forEach(o=>{if(o.userData.tag)o.visible=on&&!(o.userData.thl&&view==='3d');o.children.forEach(q=>{if(q.userData.fru)q.visible=on})})}scene.fog=lwShow()&&view!=='top'?LWENV.fog:null;controls.enabled=!inside&&!CDRAG;   // CDRAG = 물건을 끄는 중 — 그동안 다시 그려도 화면 돌리기를 켜지 않는다(물건과 화면이 같이 돌던 것)
  
   const asp=el.clientWidth/el.clientHeight;camera.clearViewOffset();camera.near=.1;camera.far=300;
   const hfov=deg=>camera.fov=2*Math.atan(Math.tan(deg*Math.PI/360)/asp)*180/Math.PI;
@@ -1658,13 +1670,14 @@ function applyView(){
   else if(view==='stage'&&lwShow()){camera.fov=40;const q=Math.max(1,1.5/asp);camera.position.set(-4*q,3.6*q,G.frontZ+14*q);controls.target.set(0,2,G.stageMidZ)}
   else if(view==='stage'){camera.fov=40;camera.position.set(5.5,3.2,G.frontZ+6);controls.target.set(0,1,G.stageMidZ)}
   else if(view==='top')topFit(w,d);
+  else if(view==='walk')walkView(asp);
   else if(view==='seat'){hfov(70);const sz=Math.min(d/2-1,G.frontZ+8);camera.position.set(0,1.5+(TH?thFloor(TH,0,sz):0),sz);controls.target.copy(G.aim)}
   else{const c=S.cams[+view.slice(3)];if(!c){view='3d';return applyView()}const fv=camFov(c);$('#frame').style.borderColor=camCol(c,+view.slice(3));if(asp>16/9)camera.fov=2*Math.atan(Math.tan(fv*Math.PI/360)/(16/9))*180/Math.PI;else hfov(fv);camera.position.copy(camPos(c));controls.target.copy(camAim(c));
     {const D=camPos(c).distanceTo(camAim(c));$('#framecap').textContent=`${c.name} · ${(BODIES[c.body]||BODIES.g2_4k).n} · ${lensR(c)[2].n}${c.ext?' ×2':''} · ${Math.round(camF(c))}mm · 거리 ${r1(D)}m · ${shotName(D*camSH(c)/camF(c))}`}}
   {const fr=$('#frame'),on=view.startsWith('cam'),W=el.clientWidth,H=el.clientHeight,fw=asp>16/9?H*16/9:W,fh=asp>16/9?H:W*9/16;fr.style.display=on?'block':'none';Object.assign(fr.style,{width:fw+'px',height:fh+'px',left:(W-fw)/2+'px',top:(H-fh)/2+'px'})}
-  if(kept)return posePut(kept);
+  if(kept){posePut(kept);fadeTick(true);return}
   camera.updateProjectionMatrix();camera.lookAt(controls.target);controls.update();
-  FRAMED={view,p:camera.position.clone(),t:controls.target.clone(),tall:el.clientWidth<el.clientHeight};
+  FRAMED={view,p:camera.position.clone(),t:controls.target.clone(),tall:el.clientWidth<el.clientHeight};fadeTick(true);
 }
 // 「위에서」 = 평면도(2026-12-10): 멀리서 좁은 화각(14°)으로 내려다봐 높은 무대·LED·트러스가 바깥으로 기울어 보이지 않고,
 // 위쪽 단추 줄·오른쪽 항목 목록(또는 AI 도우미)이 덮는 자리를 뺀 빈 칸 한가운데에 홀 전체가 들어온다. 카메라 자리는 홀 한가운데 그대로 두고 보이는 창만 민다(setViewOffset — 누르기·끌기 셈은 그대로 맞음)
@@ -1738,24 +1751,24 @@ function pickPen(cx,cy){const t=pickAt(cx,cy);if(MOVABLE.test(t)||(t&&t===selTag
 {const cv=renderer.domElement;let dn=null;cv.style.touchAction='none';cv.addEventListener('pointermove',e=>{MOUSE3D={x:e.clientX,y:e.clientY,on:true}});cv.addEventListener('pointerleave',()=>{if(MOUSE3D)MOUSE3D.on=false});
   const sb=document.createElement('div');sb.id='selbox';document.body.appendChild(sb);   // Shift+끌기(태블릿은 「더 고르기」 켠 채 끌기)로 그리는 라임 점선 네모(t298)
   const boxEnd=d=>{sb.style.display='none';boxPre(null);controls.enabled=d.ce};
-  cv.addEventListener('pointercancel',e=>{if(dn&&dn.id!==e.pointerId)return;const d=dn;dn=null;CDRAG=hHold=false;if(d&&d.box)boxEnd(d);if(d&&d.drag)controls.enabled=true});
+  cv.addEventListener('pointercancel',e=>{if(dn&&dn.id!==e.pointerId)return;const d=dn;dn=null;CDRAG=hHold=false;if(d&&d.g){GRAB.end(d);if(d.dragged){panel();build()}}if(d&&d.box)boxEnd(d);if(d&&d.drag)controls.enabled=true});
   cv.addEventListener('pointerdown',e=>{const pen=e.pointerType==='pen';
     if(dn&&dn.id!==e.pointerId){const d=dn;if(d.dragged&&!pen)return;   // 물건을 끄는 중에 닿은 두 번째 손가락은 무시
-      if(d.box)boxEnd(d);if(d.drag){CDRAG=hHold=false;controls.enabled=true;if(d.dragged)build()}
+      if(d.box)boxEnd(d);if(d.drag){CDRAG=hHold=false;controls.enabled=true;if(d.g)GRAB.end(d);if(d.dragged)build()}
       if(!pen){dn=null;return}}   // 두 손가락이면 고르기·끌기를 그만두고 확대로 넘긴다
     dn={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,tol:pen?8:4};hHold=false;if(VIEW)return;if(view.startsWith('cam'))return cv.setPointerCapture(e.pointerId);
     if(view==='seat'||armed||(PENM&&e.pointerType==='touch'))return;const t=(pen?pickPen:pickAt)(e.clientX,e.clientY);if(MOVABLE.test(t)||(t===selTag&&soloOk(t)&&!e.shiftKey&&!e.altKey&&!SELADD)){dn.drag=t;dn.py=tagY(t);const h0=floorHit(e.clientX,e.clientY,dn.py),p0=tagXZ(t);dn.off=h0&&p0?{x:p0[0]-h0.x,z:p0[1]-h0.z}:{x:0,z:0};dn.more=e.shiftKey||e.metaKey||e.ctrlKey||SELADD;if(SELS.length>1&&selAll().includes(selNorm(t))&&h0)dn.grp={h:h0,a:selAll().map(q=>[q,tagXZ(q)])};   // 여러 개 고른 것 중 하나를 끌면 같이 옮긴다(t278)
-      controls.enabled=false;CDRAG=hHold=true;cv.setPointerCapture(e.pointerId)}
+      controls.enabled=false;CDRAG=hHold=true;cv.setPointerCapture(e.pointerId);if(window.GRAB)GRAB.start(dn,e)}
     else if((e.shiftKey||e.altKey||SELADD||SELSUB)&&!e.button){dn.box=true;dn.sub=e.altKey||(SELSUB&&!e.shiftKey);dn.ce=controls.enabled;controls.enabled=false;cv.setPointerCapture(e.pointerId)}});   // 빈 곳(옮길 수 있는 것이 아닌 곳)에서 Shift 또는 「더 고르기」 → 화면 돌리기 대신 네모 고르기
   cv.addEventListener('pointermove',e=>{if(!dn||dn.id!==e.pointerId)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.abs(dx)+Math.abs(dy)>dn.tol)dn.moved=true;
     if(dn.box){if(Math.hypot(dx,dy)>=8)dn.boxed=true;if(dn.boxed){sb.className=dn.sub?'sub':'';boxPre(boxTags(dn.x,dn.y,e.clientX,e.clientY),dn.sub);sb.style.display='block';sb.style.left=Math.min(dn.x,e.clientX)+'px';sb.style.top=Math.min(dn.y,e.clientY)+'px';sb.style.width=Math.abs(dx)+'px';sb.style.height=Math.abs(dy)+'px'}return}
-    if(dn.drag){if(!dn.moved)return;const hp=floorHit(e.clientX,e.clientY,dn.py);if(hp){if(dn.grp)dn.grp.a.forEach(q=>q[1]&&moveTag(q[0],{x:q[1][0]+hp.x-dn.grp.h.x,z:q[1][1]+hp.z-dn.grp.h.z}));else moveTag(dn.drag,{x:hp.x+dn.off.x,z:hp.z+dn.off.z});dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})}return}
+    if(dn.drag){if(!dn.moved)return;if(dn.g&&GRAB.move(dn,e)){dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()});return}const hp=floorHit(e.clientX,e.clientY,dn.py);if(hp){if(dn.grp)dn.grp.a.forEach(q=>q[1]&&moveTag(q[0],{x:q[1][0]+hp.x-dn.grp.h.x,z:q[1][1]+hp.z-dn.grp.h.z}));else moveTag(dn.drag,{x:hp.x+dn.off.x,z:hp.z+dn.off.z});dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})}return}
     if(!dn.moved||VIEW||!view.startsWith('cam'))return;const i=+view.slice(3),c=S.cams[i];if(!c)return;
     const perPx=camFov(c)/$('#frame').clientWidth;c.pan=Math.round(((+c.pan||0)-dx*perPx)*10)/10;c.tilt=Math.round(((+c.tilt||0)+dy*perPx)*10)/10;dn.x=e.clientX;dn.y=e.clientY;dn.turned=true;
     const a=document.querySelector(`[data-p="cams.${i}.pan"]`),b=document.querySelector(`[data-p="cams.${i}.tilt"]`);if(a)a.value=c.pan;if(b)b.value=c.tilt;applyView()});
   cv.addEventListener('pointerup',e=>{if(dn&&dn.id!==e.pointerId)return;const d=dn;dn=null;CDRAG=hHold=false;if(!d)return;if(d.turned)return build();
     if(d.box){boxEnd(d);if(d.boxed&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>=8){(d.sub?selUnbox:selBox)(boxTags(d.x,d.y,e.clientX,e.clientY));return}d.moved=false}   // 8px 미만으로 끈 것은 클릭으로 본다
-    if(d.drag){controls.enabled=true;if(d.dragged){(d.grp?d.grp.a.map(q=>q[0]):[d.drag]).forEach(q=>{if(q.startsWith('light:'))snapLight(S.lights[+q.slice(6)])});panel();build();if(d.grp)return selShow()}return d.more&&!d.dragged?selToggle(d.drag):selectTag(d.drag)}
+    if(d.drag){controls.enabled=true;if(d.g)GRAB.end(d);if(d.dragged){if(!d.g)(d.grp?d.grp.a.map(q=>q[0]):[d.drag]).forEach(q=>{if(q.startsWith('light:'))snapLight(S.lights[+q.slice(6)])});panel();build();if(d.grp)return selShow()}return d.more&&!d.dragged?selToggle(d.drag):selectTag(d.drag)}
     if(armed&&!d.moved){const hp=floorHit(e.clientX,e.clientY);const sp=armed;armed='';document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(hp)addNew(sp,hp);return}
     if(!d.moved&&!view.startsWith('cam')&&view!=='seat'){const t=pickAt(e.clientX,e.clientY);if(t&&!VIEW&&selTag&&(e.shiftKey||e.metaKey||e.ctrlKey||SELADD))return;selectTag(t)}});   // 더 고르는 중에 무대·객석을 눌러도 고른 것은 그대로, 빈 곳은 모두 풀기
   cv.addEventListener('wheel',e=>{if(VIEW||!view.startsWith('cam'))return;e.preventDefault();const i=+view.slice(3),c=S.cams[i];if(!c)return;
@@ -1833,21 +1846,21 @@ addEventListener('keydown',e=>{if(VIEW||e.isComposing||e.keyCode===229)return;co
   document.addEventListener('pointerdown',e=>{const it=e.target.closest&&e.target.closest('.pi');if(!it||!it.dataset.new)return;e.preventDefault();nd={spec:it.dataset.new,el:it,x:e.clientX,y:e.clientY,ghost:null}});
   document.addEventListener('pointermove',e=>{if(!nd)return;if(!nd.ghost&&Math.abs(e.clientX-nd.x)+Math.abs(e.clientY-nd.y)>5){nd.ghost=document.createElement('div');nd.ghost.id='ghost';nd.ghost.textContent=nd.el.textContent+' 놓기';document.body.appendChild(nd.ghost)}
     if(nd.ghost){nd.ghost.style.left=e.clientX+'px';nd.ghost.style.top=e.clientY+'px'}});
-  document.addEventListener('pointerup',e=>{const d=nd;nd=null;if(!d)return;if(d.ghost){d.ghost.remove();const hp=floorHit(e.clientX,e.clientY);if(hp&&!view.startsWith('cam')&&view!=='seat')addNew(d.spec,hp);return}
+  document.addEventListener('pointerup',e=>{const d=nd;nd=null;if(!d)return;if(d.ghost){d.ghost.remove();const hp=floorHit(e.clientX,e.clientY);if(hp&&!view.startsWith('cam')&&view!=='seat'&&view!=='walk')addNew(d.spec,hp);return}
     document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(d.el.dataset.quick!==undefined){if(d.el.contains(e.target))uiQuick(d.spec);return}if(armed===d.spec){armed='';return}armed=d.spec;d.el.classList.add('armed')});}
 // 두 번 누르기(손가락·펜·마우스): 누른 자리가 화면 가운데로 오게 다가간다 — 보는 방향은 그대로, 거리는 한 번에 15%씩 줄어 여러 번 누르면 걸어 들어가듯 볼 수 있다. 공유 화면에서도 된다
 function hitPoint(cx,cy){const r=renderer.domElement.getBoundingClientRect();camera.updateMatrixWorld();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),camera);
   for(const h of ray.intersectObjects(dyn.children,true)){const o=h.object;if(o.isSprite||!o.visible||o.type==='LineSegments'||(o.material&&o.material.transparent&&o.material.opacity<.5))continue;let v=true;o.traverseAncestors(a=>{if(!a.visible)v=false});if(v)return h.point}return null}   // 화면에서 누른 곳에 보이는 물체·바닥의 자리
 let WALK=null;
-function walkTo(cx,cy){if(view==='seat'||view.startsWith('cam'))return;const p=hitPoint(cx,cy)||floorHit(cx,cy);if(!p)return;const {w,d,h}=S.venue,cl=(v,a)=>Math.max(-a,Math.min(a,v)),t=controls.target,D=camera.position.distanceTo(t)||1;
+function walkTo(cx,cy){if(view==='seat'||view==='walk'||view.startsWith('cam'))return;const p=hitPoint(cx,cy)||floorHit(cx,cy);if(!p)return;const {w,d,h}=S.venue,cl=(v,a)=>Math.max(-a,Math.min(a,v)),t=controls.target,D=camera.position.distanceTo(t)||1;
   const to=new THREE.Vector3(cl(p.x,w/2),view==='top'?t.y:Math.max(0,Math.min(h,p.y)),cl(p.z,d/2)),k=Math.max(.85,Math.min(1,2.5/D));
   WALK={t0:performance.now(),k:0,dt:to.clone().sub(t),dz:camera.position.clone().sub(t).multiplyScalar(k-1)}}
 function walkStep(){if(!WALK)return;const q=Math.min(1,(performance.now()-WALK.t0)/380),e=1-Math.pow(1-q,3),g=e-WALK.k;WALK.k=e;controls.target.addScaledVector(WALK.dt,g);camera.position.addScaledVector(WALK.dt,g).addScaledVector(WALK.dz,g);if(q>=1)WALK=null}
 {const cv=renderer.domElement;let a=null,last=null;cv.addEventListener('pointerdown',e=>{WALK=null;if(e.button||e.isPrimary===false){a=last=null;return}a={x:e.clientX,y:e.clientY,t:performance.now()}},true);
   cv.addEventListener('pointerup',e=>{const d=a,n=performance.now();a=null;if(!d||n-d.t>350||Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='mouse'?8:12)||armed||SELADD||SELSUB||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey){last=null;return}
     if(last&&n-last.t<420&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<28){last=null;walkTo(e.clientX,e.clientY)}else last={x:e.clientX,y:e.clientY,t:n}})}
-(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(controls.enabled){controls.update()}underShow();fxTick(now||0);renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
-if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['minimap.js?v=20261230','memodock.js?v=20261229']:['editdock.js?v=20261229','planview.js?v=20261228','aidock.js?v=20261211','minimap.js?v=20261230','venuedock.js?v=20261228','memodock.js?v=20261229']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
+(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(controls.enabled){controls.update()}walkTick(now||0);underShow();fadeTick();fxTick(now||0);renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
+if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261230','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','aidock.js?v=20261211','minimap.js?v=20261230','venuedock.js?v=20261228','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
 </script>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <style>
