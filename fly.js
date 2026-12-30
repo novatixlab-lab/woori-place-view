@@ -9,7 +9,7 @@ function flyStop(){FLY.keys.clear();FLY.pt.clear();FLY.vel.set(0,0,0);FLY.rush.s
 // 지금 보던 자리에서 그대로 떠오른다(위에서 보기만 입체 처음 자리에서)
 function flyGo(){const keep=view!=='top',p=camera.position.clone(),d=controls.target.clone().sub(p).normalize();flyStop();WALK=null;view='3d';if(!FLY.on){FLY.pol=controls.maxPolarAngle;controls.maxPolarAngle=Math.PI}FLY.on=true;camHome();bar();applyView();
   if(keep){camera.position.copy(p);controls.target.copy(p).addScaledVector(d,6)}flyCam();document.body.classList.add('flying');if(window.NAVFLY)NAVFLY(true);
-  say(matchMedia('(pointer:coarse)').matches?'날기 — 한 손가락으로 둘러보고, 두 손가락을 벌리면 앞으로 · 밀면 옆과 위아래로 갑니다':'날기 — W A S D 로 이동, 방향키 ↑↓ 는 높낮이 · ←→ 는 돌기, 끌면 둘러보기, 휠은 앞뒤, Shift 는 빨리')}
+  say(matchMedia('(pointer:coarse)').matches?'날기 — 한 손가락으로 둘러보고, 두 손가락을 벌리면 앞으로 · 밀면 옆과 위아래로 갑니다':'날기 — W A S D 로 이동, 방향키는 좌우·위아래로 고개 돌리기, E·Q 는 높낮이, 끌면 둘러보기, 휠은 앞뒤, Shift 는 빨리')}
 function flyOff(){if(!FLY.on)return;FLY.on=false;flyStop();controls.maxPolarAngle=FLY.pol;document.body.classList.remove('flying');if(window.NAVFLY)NAVFLY(false)}
 // 보는 방향은 늘 카메라에서 읽는다 — 메모·다른 기능이 카메라를 옮겨도 거기서 이어서 난다
 function flyLook(dy,dp){const d=controls.target.clone().sub(camera.position).normalize(),y=Math.atan2(d.x,-d.z)+dy,p=Math.max(-1.5,Math.min(1.5,Math.asin(Math.max(-1,Math.min(1,d.y)))+dp)),c=Math.cos(p);controls.target.copy(camera.position).add(d.set(Math.sin(y)*c,Math.sin(p),-Math.cos(y)*c).multiplyScalar(6))}
@@ -17,14 +17,14 @@ function flyCam(){const f=el.clientWidth<el.clientHeight?70:55,v=camera.view&&ca
 function flyMove(v){const {w,d,h}=S.venue,p=camera.position,q=p.clone().add(v);q.x=Math.max(-w/2-60,Math.min(w/2+60,q.x));q.z=Math.max(-d/2-60,Math.min(d/2+60,q.z));q.y=Math.max(-15,Math.min(h+60,q.y));controls.target.add(q.clone().sub(p));p.copy(q)}
 const flyAx=()=>{camera.updateMatrixWorld();const m=camera.matrixWorld;return {r:new THREE.Vector3().setFromMatrixColumn(m,0),u:new THREE.Vector3().setFromMatrixColumn(m,1),f:new THREE.Vector3().setFromMatrixColumn(m,2).negate()}};
 function flyTick(now){const dt=Math.min(.05,Math.max(0,(now-FLY.t)/1000));FLY.t=now;if(!FLY.on)return;if(view!=='3d')return flyOff();if(flyHush()||(window.MEMO&&MEMO.shown&&!FLY.keys.size&&!(FLY.pad&&(FLY.pad.up||FLY.pad.rot[0]||FLY.pad.rot[1]||FLY.pad.pan[0]||FLY.pad.pan[1]))))return;flyWake();
-  const K=n=>FLY.keys.has(n)?1:0,P=FLY.pad||{rot:[0,0],pan:[0,0],up:0},A=flyAx(),turn=K('right')-K('left')+P.rot[0],look=-P.rot[1],to=new THREE.Vector3();
+  const K=n=>FLY.keys.has(n)?1:0,P=FLY.pad||{rot:[0,0],pan:[0,0],up:0},A=flyAx(),turn=K('right')-K('left')+P.rot[0],look=K('pu')-K('pd')-P.rot[1],to=new THREE.Vector3();
   to.addScaledVector(A.f,K('up')-K('down')-P.pan[1]).addScaledVector(A.r,K('sr')-K('sl')+P.pan[0]);to.y+=K('rise')-K('sink')+P.up;const L=to.length();if(L>1)to.divideScalar(L);
   if(L||turn||look)FLY.go=null;to.multiplyScalar(flyV()*(K('fast')?2.5:1));FLY.vel.lerp(to,1-Math.exp(-dt*9));if(!L&&FLY.vel.length()<.01)FLY.vel.set(0,0,0);   // 스르르 출발하고 스르르 선다
   const mv=FLY.vel.clone().multiplyScalar(dt),e=1-Math.exp(-dt*10);mv.addScaledVector(FLY.rush,e);FLY.rush.multiplyScalar(1-e);
   if(FLY.go){const g=FLY.go.clone().sub(camera.position);if(g.length()<.03)FLY.go=null;else mv.add(g.multiplyScalar(1-Math.exp(-dt*4)))}
   if(turn||look)flyLook(turn*1.3*dt,look*1.1*dt);if(mv.lengthSq())flyMove(mv);flyCam();
   const h=document.querySelector('#navpad .nvhi');if(h){const t='높이 '+camera.position.y.toFixed(1)+'m';if(h.textContent!==t)h.textContent=t}}
-addEventListener('DOMContentLoaded',()=>{const map={KeyW:'up',KeyS:'down',KeyA:'sl',KeyD:'sr',KeyE:'rise',KeyQ:'sink',ShiftLeft:'fast',ShiftRight:'fast'},free={ArrowUp:'rise',ArrowDown:'sink',ArrowLeft:'left',ArrowRight:'right',PageUp:'rise',PageDown:'sink'},off=()=>FLY.keys.clear(),cv=renderer.domElement,main=document.querySelector('#main');
+addEventListener('DOMContentLoaded',()=>{const map={KeyW:'up',KeyS:'down',KeyA:'sl',KeyD:'sr',KeyE:'rise',KeyQ:'sink',ShiftLeft:'fast',ShiftRight:'fast'},free={ArrowUp:'pu',ArrowDown:'pd',ArrowLeft:'left',ArrowRight:'right',PageUp:'rise',PageDown:'sink'},off=()=>FLY.keys.clear(),cv=renderer.domElement,main=document.querySelector('#main');
   addEventListener('keydown',e=>{if(!flyOn()||flyHush())return;if(e.metaKey||e.ctrlKey||e.altKey)return off();const t=e.target,k=map[e.code]||((VIEW||!selTag)&&free[e.code]);   // 물건을 골라 두었으면 방향키는 전처럼 그 물건을 옮긴다
     if(!k||t&&(/INPUT|SELECT|TEXTAREA/.test(t.tagName)||t.isContentEditable))return;if(k!=='fast'){e.preventDefault();e.stopImmediatePropagation()}FLY.keys.add(k)},true);
   addEventListener('keyup',e=>{const k=map[e.code]||free[e.code];if(k)FLY.keys.delete(k)},true);addEventListener('blur',flyStop);document.addEventListener('visibilitychange',off);

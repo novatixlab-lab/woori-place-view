@@ -110,12 +110,12 @@
 <script src="vendor/three-0.128.0/OrbitControls.js"></script>
 <script src="vendor/three-0.128.0/RoomEnvironment.js"></script>
 <script src="ledwall.js"></script>
-<script src="theater.js?v=20261240"></script>
+<script src="theater.js?v=20261243"></script>
 <script src="showfx.js?v=20261230"></script>
-<script src="stagefx.js?v=20261241"></script>
+<script src="stagefx.js?v=20261242"></script>
 <script src="ui.js?v=20261230"></script>
-<script src="walk.js?v=20261234"></script>
-<script src="fly.js?v=20261231"></script>
+<script src="walk.js?v=20261243"></script>
+<script src="fly.js?v=20261243"></script>
 <script src="navpad.js?v=20261232"></script>
 <script>
 // ───────── 설정값 (단위: m, 무대 높이만 cm) ─────────
@@ -1886,7 +1886,7 @@ function walkStep(){if(!WALK)return;const q=Math.min(1,(performance.now()-WALK.t
   cv.addEventListener('pointerup',e=>{const d=a,n=performance.now();a=null;if(!d||n-d.t>350||Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='mouse'?8:12)||armed||SELADD||SELSUB||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey){last=null;return}
     if(last&&n-last.t<420&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<28){last=null;walkTo(e.clientX,e.clientY)}else last={x:e.clientX,y:e.clientY,t:n}})}
 (function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(window.NAVTICK)NAVTICK(now||0);if(controls.enabled){controls.update()}flyTick(now||0);walkTick(now||0);underShow();fadeTick();fxTick(now||0);stageTick(now||0);thHouse(fxS.on||SFX.dim?.12:1);if(window.PHOTO3D)PHOTO3D.tick();renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
-if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261240','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261230','photofit.js?v=20261230','realdock.js?v=20261230','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
+if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261243','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261230','photofit.js?v=20261230','realdock.js?v=20261230','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
 </script>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <style>

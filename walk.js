@@ -9,6 +9,7 @@ const fdMeshes=o=>{const a=[];o.traverse(q=>{if(q.isMesh&&!q.isInstancedMesh&&!q
 function fadeTarget(){const st=G.st,L=G.led,fz=G.frontZ||0,W=st?st.w:L?L.sw:6,y0=st?(G.topH||G.ty||0):0,b=new THREE.Box3(new THREE.Vector3(-W/2,y0+.05,st?Math.max(st.z0,fz-14):fz-2),new THREE.Vector3(W/2,y0+2.4,fz));
   if(L&&L.sw)b.union(new THREE.Box3(new THREE.Vector3((L.x||0)-L.sw/2,L.bot,L.z-.05),new THREE.Vector3((L.x||0)+L.sw/2,L.top,L.z+.05)));return b}
 function fadeScan(){FD.dyn=dyn;FD.obj=[];FD.st=[];const th={};for(const o of dyn.children){const k=o.userData.thg;if(!k)continue;if(!th[k])FD.st.push(th[k]={t:'th',k,ms:[],on:false});th[k].ms.push(o)}
+  for(const e of(typeof DR==='undefined'?[]:DR.ms))FD.st.push({t:'th',k:'dr:'+e.k,ms:e.parts.map(p=>p[0]).concat(e.hem||[]),on:false});   // 막·커튼 — 무대 뒤에서 볼 때만 비친다
   FD.inst=[];FD.n=0;const fz=(G.frontZ||0)+.3,b=new THREE.Box3();dyn.updateMatrixWorld(true);
   const add=(o,t)=>{if(o.isLight||o.isSprite||o.userData.hit)return;if(o.isInstancedMesh)return;b.setFromObject(o);if(b.isEmpty()||b.max.z<fz)return;const ms=fdMeshes(o);if(!ms.length)return;
     const P=[];for(const x of[b.min.x,(b.min.x+b.max.x)/2,b.max.x])for(const y of[(b.min.y+b.max.y)/2,b.max.y])P.push(x,y,(b.min.z+b.max.z)/2);FD.obj.push({o,t,ms,P,on:false})};
@@ -31,7 +32,9 @@ function fadeTick(force){const now=performance.now(),c=camera.position,TH=thGet(
   // 카메라에서 그 점을 지나 더 가면 무대·LED 에 닿는가
   const hides=(x,y,z)=>{const D=[x-C[0],y-C[1],z-C[2]];let a=0,b=1e9;for(let k=0;k<3;k++){if(Math.abs(D[k])<1e-9){if(C[k]<lo[k]||C[k]>hi[k])return false;continue}let p=(lo[k]-C[k])/D[k],q=(hi[k]-C[k])/D[k];if(p>q)[p,q]=[q,p];a=Math.max(a,p);b=Math.min(b,q);if(a>b)return false}return a>1};
   // 건물(발코니·벽·천장)은 무대·LED 의 여러 점까지 선을 그어 걸리는지 본다
-  const gone=new Set();if(FD.st.length){const L=G.led,z=L&&L.sw?L.z+.2:(lo[2]+hi[2])/2,rc=new THREE.Raycaster(),v=new THREE.Vector3(),left=new Set(FD.st);for(const [q,zz] of[[.04,hi[2]-.3],[.3,z],[.6,z],[.96,z]])for(const p of[.03,.27,.5,.73,.97]){v.set(lo[0]+(hi[0]-lo[0])*p,lo[1]+(hi[1]-lo[1])*q,zz).sub(c);rc.far=v.length()-.1;rc.set(c,v.normalize());for(const e of left)if(e.ms.some(m=>!m.isInstancedMesh&&rc.intersectObject(m,false).length)){left.delete(e);gone.add(e.k)}}
+  const gone=new Set();if(FD.st.length){const L=G.led,z=L&&L.sw?L.z+.2:(lo[2]+hi[2])/2,rc=new THREE.Raycaster(),v=new THREE.Vector3(),left=new Set(FD.st),back=TH&&c.z<thZP(TH)-.5,hit=no=>{for(const e of left)if(!no.test(e.k)&&e.ms.some(m=>!m.isInstancedMesh&&(m.visible||m.userData.thx)&&rc.intersectObject(m,false).length)){left.delete(e);gone.add(e.k)}};for(const [q,zz] of[[.04,hi[2]-.3],[.3,z],[.6,z],[.96,z]])for(const p of[.03,.27,.5,.73,.97]){v.set(lo[0]+(hi[0]-lo[0])*p,lo[1]+(hi[1]-lo[1])*q,zz).sub(c);rc.far=v.length()-.1;rc.set(c,v.normalize());hit(back?/^$/:/^dr:/)}
+    // 무대 뒤에서 볼 때: 객석까지 선을 그어 뒷벽·막·무대 틀·옆벽·천장을 비친다(대표 요청) — 의자와 무대 바닥은 그대로
+    if(back){const Q=FD.inst.length?FD.inst[0].seats.filter(s=>!s[4]):[],n=Math.max(1,Math.floor(Q.length/28));for(let i=n>>1;i<Q.length;i+=n){v.set(Q[i][0],Q[i][1]+1,Q[i][2]).sub(c);rc.far=v.length()-.1;rc.set(c,v.normalize());hit(/^(lv|stage)/)}}
     FD.st.forEach(e=>fadeSet(e,gone.has(e.k)))}
   const sel=new Set(selAll());if(selTag)sel.add(selTag);
   for(const e of FD.obj){let h=false;if(!sel.has(e.t)||e.t==='seats')for(let i=0;i<e.P.length&&!h;i+=3)h=hides(e.P[i],e.P[i+1],e.P[i+2]);fadeSet(e,h)}
