@@ -60,13 +60,15 @@ details.more{margin-top:8px}details.more{margin-bottom:8px}details.more>summary{
 @media(max-width:800px){#app{grid-template-columns:1fr}#bar{gap:5px}#bar .seg{padding:2px}#bar .seg button{padding:6px 8px}#bar #aibtn{background:none!important;color:#C5C9E4!important;font-weight:500}#bar #aibtn:hover{background:#20243D!important}#bar .pri{padding:8px 12px}#stat{display:none}#toast{bottom:116px;width:max-content}#showbar{bottom:58px;max-width:calc(100% - 16px)}body.viewer #showbar{bottom:128px}#histbar{bottom:12px;left:auto;right:8px}#histbar button{padding:8px}.wmodal{padding:10px}.wmodal .in{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 걷기(walk.js) */
-#walkbar{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 24px);padding:6px;border-radius:16px;background:rgba(15,17,32,.94)}
+#walkbar{position:absolute;left:50%;width:max-content;bottom:104px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 24px);padding:6px;border-radius:16px;background:rgba(15,17,32,.94)}
 #walkbar .wkrow{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center}#walkbar .seg{background:none;padding:0;align-items:center}#walkbar .seg button{padding:9px 11px;white-space:nowrap;font-size:13px}#walkbar .wktall span{font-size:12.5px;color:var(--dim);padding:0 4px}#walkbar .wktall button{background:var(--in);min-width:34px}#wktall{width:58px;margin:0;text-align:center;padding:8px 2px;font-weight:700;appearance:textfield;-moz-appearance:textfield}#wktall::-webkit-inner-spin-button{display:none}
 .wkinfo{text-align:center;font-size:12.5px;color:var(--dim);padding:5px 8px 2px}.wkinfo b{color:var(--lime);font-variant-numeric:tabular-nums}.wkinfo i{font-style:normal}
 #walkpad{position:absolute;right:18px;bottom:56px;z-index:4;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 #walkpad button{padding:0;display:grid;place-items:center;background:rgba(15,17,32,.9);border-radius:14px;touch-action:none}#walkpad button.on{background:var(--lime);color:#0B0D1E}#walkpad svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #walkpad .wk-up{grid-area:1/2}#walkpad .wk-left{grid-area:2/1}#walkpad .wk-down{grid-area:2/2}#walkpad .wk-right{grid-area:2/3}
 body.walking #stat,body.walking #selchip,body.walking #showbar,body.walking #warnchip,body.walking #vtitle{display:none!important}body.walking #view canvas{cursor:grab}
+@media(min-width:1101px){body.viewer #walkbar{bottom:72px}}@media(min-width:801px) and (max-width:1100px){body.viewer.walking #walkbar{bottom:44px}}
+.wkfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px}.wkfoot button{background:var(--in);color:var(--dim);border:0;border-radius:9px;padding:6px 10px;font-size:12px;white-space:nowrap}.wkfoot button.on{background:var(--lime,#D4F53C);color:#0B0D1E}@media(pointer:coarse){.wkfoot button{min-height:40px}}
 body.memo #walkbar,body.memo #walkpad{display:none}
 @media(max-width:1100px){#walkbar{bottom:12px;top:auto}#walkpad{bottom:128px}body.walking #histbar{bottom:128px}}
 @media(max-width:800px){#walkbar{width:calc(100% - 12px);bottom:6px;padding:4px}#walkbar .seg button{padding:7px 8px;font-size:12px}.wkinfo i{display:none}#walkpad{right:10px;bottom:134px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}body.walking #histbar{bottom:auto;top:calc(var(--barh,32px) + 20px)}body.viewer.walking #walkbar{bottom:34px}body.viewer #walkpad{bottom:160px}}
@@ -101,3 +103,39 @@ body.clean #app{display:block;position:relative}body.clean #main{height:100%}bod
 #grabnote{display:none;position:absolute;z-index:3;transform:translateX(-50%);padding:6px 12px;border-radius:10px;background:var(--lime);color:#0B0D1E;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
 body.memo #grabh{display:none!important}
 #main:has(#dimbtn) #meetchip{bottom:146px}
+/* 카메라 화면 위 띠(camdock.js) — 잡는 사람 · 사이즈 */
+#cambar{position:absolute;left:50%;top:calc(var(--barh,32px) + 22px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 16px);padding:5px;border-radius:14px;background:rgba(15,17,32,.94)}
+#cambar select{width:auto;max-width:150px;margin:0;padding:7px 10px;font-size:13px;font-weight:700;color:var(--lime)}#cambar .seg{background:none;padding:0}#cambar .seg button{padding:8px 11px;font-size:13px;white-space:nowrap}#cambar button:disabled{opacity:.4}.cnew{padding:8px 12px;font-size:13px;color:var(--lime);white-space:nowrap}
+#framecap .camwarn{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:999px;background:#ffb347;color:#0B0D1E}
+body.memo #cambar{display:none!important}
+@media(pointer:coarse){#cambar .seg button,#cambar select,.cnew{min-height:40px}}
+@media(max-width:800px){#cambar{top:calc(var(--barh,32px) + 14px);padding:3px;gap:3px}#cambar select{max-width:92px;padding:6px 4px;font-size:12px}#cambar .seg button,.cnew{padding:7px 6px;font-size:12px}}
+/* 그 카메라 화면을 보는 동안에는 그 카메라의 선택 표시를 숨긴다(숫자는 왼쪽 카드에 있음). 휴대폰은 지도도 */
+body.camself #selchip{display:none!important}@media(max-width:800px){body.camself #minimap,body.camself #mmopen{display:none!important}}
+/* 화면 조작기(navpad.js) — 오른쪽 아래, 반투명(대표 요청). 손을 대면 또렷해진다 */
+#navpad{position:absolute;right:12px;bottom:46px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.62;transition:opacity .16s ease-out}#navpad:hover,#navpad:active,#navpad:focus-within{opacity:1}
+#navpad .nvfold{order:2;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(15,17,32,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#navpad .nvfold svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#navpad .nvin{display:none;padding:10px;border-radius:18px;background:rgba(15,17,32,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#navpad.open .nvin{display:block}
+#navpad .nvst{display:flex;gap:10px;align-items:center;text-align:center;font-size:11px;color:#fff}#navpad .nvst span{display:block;margin-top:3px;text-shadow:0 1px 3px #000}
+#navpad .stick{position:relative;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);cursor:grab;touch-action:none}
+#navpad .stick i{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;background:rgba(255,255,255,.6);pointer-events:none}#navpad .stick.on i{background:var(--lime)}
+#navpad .nvcol{display:grid;grid-template-columns:34px 34px;gap:4px}#navpad .nvcol button{width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px;touch-action:none}#navpad .nvcol button.on{background:var(--lime);color:#0B0D1E}#navpad .nvcol span{margin:0}
+#navpad .nvrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:11px;color:#fff}#navpad .nvrow span{white-space:nowrap}#navpad .nvrow input{flex:1;min-width:0;height:16px;margin:0;padding:0;background:none;touch-action:none}#navpad .nvrow b{width:16px;text-align:right;color:var(--lime)}
+#navdot{position:absolute;z-index:2;width:18px;height:18px;margin:-9px;border-radius:50%;border:2px solid var(--lime);box-shadow:0 0 0 2px #0B0D1E,inset 0 0 0 2px #0B0D1E;pointer-events:none}
+#palette.open ~ #navpad{right:256px}body.memo #navpad,body.clean #navpad{display:none!important}
+body.navopen #minimap,body.navopen #mmopen{right:252px}body.navopen #palette.open ~ #minimap,body.navopen #palette.open ~ #mmopen{right:496px}
+@media(pointer:coarse){body.navopen #minimap,body.navopen #mmopen{right:324px}body.navopen #palette.open ~ #minimap,body.navopen #palette.open ~ #mmopen{right:568px}}
+@media(pointer:coarse){#navpad .nvfold{width:44px;height:44px}#navpad .nvcol{grid-template-columns:44px 44px}#navpad .nvcol button{width:44px;height:44px}#navpad .stick{width:84px;height:84px}}
+@media(max-width:1100px){#navpad{bottom:104px}body.navopen #minimap,body.navopen #mmopen{display:none!important}#palette.open ~ #navpad{display:none!important}}
+@media(max-width:800px){#navpad{right:8px;bottom:112px}body.navopen #selchip,body.navopen #grabh{display:none!important}#navpad:not(.open){right:auto;left:12px}}
+#walkmap .wmspot{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0B0D1E,inset 0 0 0 4px #fff,inset 0 0 0 8px #E5408F;cursor:pointer}@media(pointer:coarse){#walkmap .wmspot{width:22px;height:22px;margin:-11px}}
+/* 걷기 지도(walk.js ③) — PC 는 오른쪽 아래, 화살표는 그 위 / 태블릿·휴대폰은 화살표 위 */
+#walkmap{position:absolute;right:12px;bottom:46px;z-index:4;padding:4px;border-radius:12px;background:rgba(15,17,32,.94);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+#walkmap canvas{display:block;border-radius:8px}#walkmap .wmhd{padding:3px 6px 5px;font-size:12px;color:var(--lime);white-space:nowrap}
+#walkmap svg{position:absolute;width:40px;height:40px;pointer-events:none;overflow:visible}#walkmap path{fill:var(--lime);opacity:.45}#walkmap circle{fill:var(--lime);stroke:#0B0D1E;stroke-width:2}
+#walkmap .wmin{position:relative;overflow:hidden;border-radius:8px}#walkpad{bottom:calc(var(--wmh,200px) + 88px)}
+@media(min-width:1101px){#walkbar{left:calc((100% - 316px)/2);max-width:calc(100% - 340px)}}
+@media(max-width:1100px){#walkpad,body.viewer #walkpad{bottom:calc(var(--wkb,128px) + 10px)}#walkmap,body.viewer #walkmap{right:208px;bottom:calc(var(--wkb,128px) + 10px)}body.walking #histbar{bottom:calc(var(--wkb,128px) + var(--wmh,170px) + 50px)}}
+@media(max-width:800px){#walkmap,body.viewer #walkmap{right:auto;left:8px;padding:3px}#walkmap .wmhd{display:none}body.walking #histbar{bottom:auto}}
+body.memo #walkmap,body.clean #walkmap{display:none!important}
+@media(max-width:800px){body:not(.walking) #warnchip{bottom:56px}#histbar button{padding:7px 8px}#histbar #photobtn{white-space:nowrap}}

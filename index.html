@@ -110,10 +110,11 @@
 <script src="vendor/three-0.128.0/OrbitControls.js"></script>
 <script src="vendor/three-0.128.0/RoomEnvironment.js"></script>
 <script src="ledwall.js"></script>
-<script src="theater.js?v=20261230"></script>
+<script src="theater.js?v=20261233"></script>
 <script src="showfx.js"></script>
 <script src="ui.js"></script>
-<script src="walk.js?v=20261230"></script>
+<script src="walk.js?v=20261233"></script>
+<script src="navpad.js?v=20261231"></script>
 <script>
 // ───────── 설정값 (단위: m, 무대 높이만 cm) ─────────
 const S = {
@@ -197,14 +198,26 @@ const lensR=c=>{const l=LENSES[c.lens]||LENSES.xa20,k=c.ext&&!l.mft?2:1;return [
 const camF=c=>{const [lo,hi]=lensR(c);return Math.max(lo,Math.min(hi,+c.f||lo))};
 const camFov=c=>2*Math.atan(camSW(c)/(2*camF(c)))*180/Math.PI;
 const zoomPos=c=>{const [lo,hi]=lensR(c);if(hi<=lo)return 0;return Math.round(1000*Math.log(camF(c)/lo)/Math.log(hi/lo))};
-const camAim0=c=>{const sh=SHOTS.find(x=>x[0]===c.shot),P=(G.people||[])[+c.who>=0?+c.who:-1]||G.mainP||{x:G.ppx||0,y:G.ph||0,z:G.pz||0,sit:G.sit};return new THREE.Vector3(P.x,P.y+((sh?sh[3]:1.3)-(P.sit?.42:0))*(P.k||1),P.z)};
+// 잡는 사람: c.who = S.people 번호(-1·없음 = 주 발표자). c.fit = 그 사람의 머리 위 여백까지 맞춰 잡는 새 방식(2026-12-30) — 없는 옛 카메라는 예전 자리 그대로
+const camP=c=>(G.people||[])[+c.who>=0?+c.who:-1]||G.mainP||null,camWho=c=>(G.people||[]).indexOf(camP(c)),camK=c=>(camP(c)||{}).k||1,shotH=(c,sh)=>sh[2]*(c.fit?camK(c):1);
+const camAim0=c=>{const sh=SHOTS.find(x=>x[0]===c.shot),P=camP(c)||{x:G.ppx||0,y:G.ph||0,z:G.pz||0,sit:G.sit},k=P.k||1,s=P.sit?.42:0;let y=((sh?sh[3]:1.3)-s)*k;
+  if(c.fit){const D=camPos(c).distanceTo(new THREE.Vector3(P.x,P.y+(1.3-s)*k,P.z)),[lo,hi]=lensR(c),SH=camSH(c),H=sh?Math.max(D*SH/hi,Math.min(D*SH/lo,shotH(c,sh))):D*SH/camF(c);
+    y=Math.max((P.sit?.45+.965*k:1.755*k)+H*.07-H/2,Math.min(H/2-.15,(1.3-s)*k))}   // 머리 끝(앉으면 의자 45cm + 앉은키 — 모형을 재서 맞춘 값) 위 7%를 비우고, 넓게 잡으면 발끝까지
+  return new THREE.Vector3(P.x,P.y+y,P.z)};
 const PMODES=[['stand','서서 · 보면대'],['podw','포디움 · 넓은 것(900)'],['podn','포디움 · 좁은 것(600)'],['table','테이블에 앉음'],['free','서서 · 아무것도 없이']],PPOD={podw:90,podn:60},pTall=q=>q&&+q.tall>=100&&+q.tall<=220?+q.tall/175:1,   // 사람 키(cm, 없으면 175) → 배율
   pPod=q=>{const n=(v,a,b,d)=>+v>=a&&+v<=b?+v/100:d/100;return {W:n(q.podW,30,250,PPOD[q.mode]||60),D:n(q.podD,20,150,45),H:n(q.podH,50,160,q.mode==='stand'?105:110)}},ROLEC={사회자:'#ff5fa2',발표자:'#D4F53C'};
 const pName=(p,i)=>{const same=S.people.filter(q=>q.role===p.role);return p.role+(same.length>1?' '+(same.indexOf(p)+1):'')};
 // 발표자를 향한 기본 방향에서 좌우(pan)·위아래(tilt)로 돌린 조준점
+const camWhoOpts=c=>S.people.map((q,k)=>`<option value="${k}" ${camWho(c)===k?'selected':''}>${esc(pName(q,k))}</option>`).join('');
+// 렌즈·거리 때문에 고른 사이즈가 안 나올 때의 안내 [짧게, 자세히] — 화면 띠·카메라 칸·알림이 같이 쓴다
+function camMsg(c){if(!camP(c))return ['잡을 사람 없음','무대에 사람이 없어 빈자리를 잡고 있어요. 사회자나 발표자를 놓으면 그 사람에 맞춰 잡습니다.'];
+  const sh=SHOTS.find(x=>x[0]===c.shot),[lo,hi,l]=lensR(c),f=camF(c),SH=camSH(c),D=camPos(c).distanceTo(camAim(c)),now=shotName(D*SH/f/camK(c)),mm=v=>Math.round(v*10)/10+'mm';
+  if(sh){const w=D*SH/shotH(c,sh);if(w>hi*1.02)return [`${hi>lo?'최대 줌':'줌 없는 렌즈'} ${mm(hi)}`,`${hi>lo?'최대 줌입니다':'줌이 없는 렌즈입니다'} (${mm(hi)}). 이 거리(${r1(D)}m)에서는 ${sh[1]}보다 넓게 잡혀요. ${!l.mft&&!c.ext&&w<=hi*2?'2배 익스텐더를 쓰거나 ':''}${r1(hi*shotH(c,sh)/SH)}m 안으로 오면 됩니다.`];
+    if(w<lo*.98)return [`최대로 넓힘 ${mm(lo)}`,`가장 넓게 잡은 화면입니다 (${mm(lo)}). 너무 가까워 ${sh[1]}이 다 안 들어와요. ${r1(lo*shotH(c,sh)/SH)}m 밖으로 물러나면 됩니다.`];return null}
+  if(hi<=lo)return null;return f>=hi*.999?[`최대 줌 ${mm(hi)}`,`최대 줌입니다 (${mm(hi)}). 지금 ${now} 크기예요.`]:null}
 const camAim=c=>{const t=camAim0(c),pan=+c.pan||0,tilt=+c.tilt||0;if(!pan&&!tilt)return t;const p=camPos(c),v=t.clone().sub(p),L=v.length();
   v.applyAxisAngle(new THREE.Vector3(0,1,0),-pan*Math.PI/180);const hz=Math.hypot(v.x,v.z);v.y=Math.tan(Math.atan2(v.y,hz)+tilt*Math.PI/180)*hz;return p.add(v.setLength(L))};
-const camTurn=c=>{const pan=+c.pan||0,tilt=+c.tilt||0;return (pan?`${pan>0?'오른쪽':'왼쪽'} ${Math.abs(pan)}°`:'')+(pan&&tilt?' · ':'')+(tilt?`${tilt>0?'위로':'아래로'} ${Math.abs(tilt)}°`:'')};
+const camTurn=c=>{const pan=r1(+c.pan||0),tilt=r1(+c.tilt||0);return (pan?`${pan>0?'오른쪽':'왼쪽'} ${Math.abs(pan)}°`:'')+(pan&&tilt?' · ':'')+(tilt?`${tilt>0?'위로':'아래로'} ${Math.abs(tilt)}°`:'')};
 // 카메라 단 같이 쓰기(2026-12-08): c.on = 같은 단을 쓰는 「주인」 카메라 번호(없거나 -1 이면 자기 단). 주인은 같이 쓰는 카메라가 아니어야 한다
 const camHost=c=>{const k=c&&c.on!=null&&c.on!==''?+c.on:-1,h=k>=0?S.cams[k]:null;return h&&h!==c&&!(h.on!=null&&h.on!==''&&+h.on>=0)?h:null};
 // 카메라 단 방향: rmode front(무대 정면, 기본) · aim(카메라가 보는 쪽 따라 — 예전 방식) · set(직접 각도 rrot°, 정면에서 오른쪽 +)
@@ -676,13 +689,13 @@ ${(L.features||[]).length?`<br><span style="color:var(--dim)">사진에서 읽�
   <div class="row two" style="margin-top:6px"><label>렌즈<select data-p="cams.${i}.lens" data-str>${Object.entries(LENSES).map(([k,l])=>`<option value="${k}" ${c.lens===k?'selected':''}>${l.n}${l.ok?'':' *'}</option>`).join('')}</select></label>
   <label>2배 익스텐더<select data-p="cams.${i}.ext"><option value="0" ${c.ext?'':'selected'}>안 씀</option><option value="1" ${c.ext?'selected':''}>씀</option></select></label></div>
   <div class="row two">${num(`cams.${i}.pan`,'좌우 돌리기 ° (오른쪽 +)',1)}${num(`cams.${i}.tilt`,'위아래 ° (위 +)',1)}</div>
-  <label>잡는 사람<select data-p="cams.${i}.who"><option value="-1">주 발표자</option>${S.people.map((q,k)=>`<option value="${k}" ${+c.who===k?'selected':''}>${pName(q,k)}</option>`).join('')}</select></label>
   ${camHost(c)?`<div class="note" style="margin:6px 0;color:var(--lime)">${esc(camHost(c).name)} 단에 같이 올라가 있어요 (단 높이 ${+camHost(c).riser||0}mm) <button data-camoff="${i}" style="padding:2px 8px;font-size:11px">따로 세우기</button></div>`:`<div class="row two" style="margin-top:6px"><label>단 방향<select data-p="cams.${i}.rmode" data-str>${[['front','무대 정면'],['aim','카메라 보는 쪽'],['set','직접 각도']].map(o=>`<option value="${o[0]}" ${(c.rmode||'front')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>${(c.rmode||'front')==='set'?num(`cams.${i}.rrot`,'단 돌리기 ° (오른쪽 +)',5):`<label>다른 단에 올리기<select data-camon="${i}"><option value="-1">이 카메라 단 따로</option>${S.cams.map((h,k)=>k!==i&&+h.riser&&!camHost(h)?`<option value="${k}">${esc(h.name)} 단에 같이</option>`:'').join('')}</select></label>`}</div>${+c.riser?`<button class="wide" data-camadd="${i}" style="margin:4px 0">이 단에 카메라 하나 더 올리기 (2대)</button>`:''}`}
   ${camHost(c)?'':`<label style="margin-top:6px">카메라 단 형태<select data-p="cams.${i}.rtype" data-str>${[['split','앞뒤 분리 · 1800×900 2장'],['s18','한 판 · 1800×1800'],['s15','한 판 · 1500×1500']].map(o=>`<option value="${o[0]}" ${(c.rtype||'split')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
   <div class="row" style="margin-top:6px"><label>단 높이<select data-p="cams.${i}.riser">${RISERS.map(v=>`<option value="${v}" ${(+c.riser||0)===v?'selected':''}>${v?v+'mm':'없음'}</option>`).join('')}</select></label>
   <label>계단<select data-p="cams.${i}.stairs"><option value="0" ${c.stairs?'':'selected'}>없음</option><option value="1" ${c.stairs?'selected':''}>옆에 붙임</option></select></label>`}${camHost(c)?'<div class="row" style="margin-top:6px">':''}
   <label>오퍼레이터<select data-p="cams.${i}.op">${['없음','의자에 앉음','서서'].map((n,k)=>`<option value="${k}" ${(+c.op||0)===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
   <label>줌 (넓게 ↔ 당겨서)<input type="range" min="0" max="1000" data-zoom="${i}" value="${zoomPos(c)}"></label>
+  <label>누구를 잡을까요<select data-camwho="${i}" ${S.people.length?'':'disabled'}>${S.people.length?camWhoOpts(c):'<option>놓인 사람이 없어요</option>'}</select></label>
   <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${SHOTS.map(x=>`<button data-shot="${i},${x[0]}" class="${c.shot===x[0]?'on':''}" style="padding:5px 8px;font-size:12px">${x[1]}</button>`).join('')}</div>
   <div class="note" id="ci${i}" style="margin:0"></div></div>`).join('')}
   <div class="sub" style="margin-top:6px">* 표시는 가정하거나 계산한 값입니다. 실제 화면과 한 번 맞춰 보면 정확해집니다.</div>
@@ -704,7 +717,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='vq'){vOpen=-1;renderVenues();return}
   if(e.target.id==='venen'||e.target.id==='venalias'){VAL.for=vKey(S.venue.name);VAL.auto=false;VAL[e.target.id==='venen'?'en':'alias']=e.target.value.slice(0,300);valClashShow();return}
   if(e.target.dataset.p==='venue.name')setTimeout(valShow);
-  if(e.target.dataset.zoom!==undefined){const i=+e.target.dataset.zoom,c=S.cams[i],[lo,hi]=lensR(c);c.f=lo*Math.pow(hi/lo,e.target.value/1000);c.shot='';
+  if(e.target.dataset.zoom!==undefined){const i=+e.target.dataset.zoom,c=S.cams[i],[lo,hi]=lensR(c);c.f=lo*Math.pow(hi/lo,e.target.value/1000);camZoomed(c);
     document.querySelectorAll(`[data-shot^="${i},"]`).forEach(b=>b.classList.remove('on'));build();return}
   const p=e.target.dataset.p; if(!p)return;
   const v=e.target.dataset.str!==undefined?e.target.value:parseFloat(e.target.value);
@@ -712,7 +725,7 @@ document.addEventListener('input',e=>{
   set(p,v); if(p==='screen.kind'||p==='screen.orient')panel(); if(/^people\.\d+\.mode$/.test(p)){const q=S.people[+p.split('.')[1]];delete q.podW;delete q.podH}if(/^people\.\d+\.(mode|role)$/.test(p))panel(); if(/^rigs\.\d+\.sys$/.test(p)){const r=S.rigs[+p.split('.')[1]],f=FR[r.sys];Object.assign(r,{bay:f.d[0],dep:f.d[1],lift:f.d[2]});panel()}else if(/^rigs\.\d+\.(bays|bay|dep|deps|lifts|lift)$/.test(p)&&e.target.tagName==='SELECT')panel(); if(/^lights\.\d+\.(x|z)$/.test(p)){snapLight(S.lights[+p.split('.')[1]]);panel()} if(/^cams\.\d+\.(lens|ext|body)$/.test(p)){const c=S.cams[+p.split('.')[1]],isM=!!(LENSES[c.lens]||{}).mft;
     if(p.endsWith('.lens')){if(isM)c.body='st4k_mft';else if(c.body==='st4k_mft')c.body='st4k'}   // MFT 렌즈는 스튜디오 카메라에만
     if(p.endsWith('.body')){if(c.body==='st4k_mft'&&!isM)c.lens='mft14';else if(c.body!=='st4k_mft'&&isM)c.lens='xa20'}
-    c.f=camF(c);if(c.shot)setShot(c,c.shot);panel()} if(p==='seats.layout'){if(v==='round')Object.assign(S.seats,{rows:3,cols:4,perTable:10});else if(v==='class')Object.assign(S.seats,{rows:5,cols:4,perTable:3});else if(v==='tier')Object.assign(S.seats,{rows:9,cols:12});else Object.assign(S.seats,{rows:4,cols:12});panel()} build();
+    c.f=camF(c);camFit(c);panel()} if(p==='seats.layout'){if(v==='round')Object.assign(S.seats,{rows:3,cols:4,perTable:10});else if(v==='class')Object.assign(S.seats,{rows:5,cols:4,perTable:3});else if(v==='tier')Object.assign(S.seats,{rows:9,cols:12});else Object.assign(S.seats,{rows:4,cols:12});panel()} build();
 });
 document.addEventListener('change',async e=>{
   {const m=/^rigs\.(\d+)\.(x|z|rot|dep|deps|bay|bays)$/.exec(e.target.dataset.p||'');if(m&&S.rigs[+m[1]]&&S.rigs[+m[1]].kind==='frame'){stickFrame(S.rigs[+m[1]]);panel();build()}}
@@ -774,7 +787,11 @@ async function showAdmin(){
   ${ten.filter(x=>x.scenes.length).map(x=>`<h2>${esc(x.team)}이 저장한 행사 ${x.scenes.length}건</h2>`+x.scenes.map(sc=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;font-size:13px"><span style="flex:1">${esc(sc.name)}<span style="color:var(--dim)"> · ${esc(sc.venue||'행사장 미입력')} · ${esc(sc.date||sc.saved_at)}</span></span><button data-tsc="${x.id}|${esc(sc.name)}" style="padding:3px 9px;font-size:12px">불러와 보기</button></div>`).join('')).join('')}
   <div class="note" style="margin-top:12px;border-color:#ffb347">지금 이 주소는 회사 네트워크 안에서만 열립니다. 밖에 있는 팀이 쓰게 하려면 서버를 인터넷에 여는 작업이 따로 필요합니다.</div></div></div>`);
 }
-function setShot(c,k){const sh=SHOTS.find(x=>x[0]===k);if(!sh)return;c.shot=k;const D=camPos(c).distanceTo(camAim(c));c.f=D*camSH(c)/sh[2];c.f=camF(c)}
+// 사이즈: 손으로 돌려 둔 각도를 풀고 잡는 사람에게 맞춘다. 자리·키·렌즈가 바뀌면 build()가 camFit 으로 다시 맞춘다
+function camFit(c){const sh=SHOTS.find(x=>x[0]===c.shot);if(!sh)return;const D=camPos(c).distanceTo(camAim(c));c.f=D*camSH(c)/shotH(c,sh);c.f=camF(c)}
+function setShot(c,k){if(!SHOTS.some(x=>x[0]===k))return;c.shot=k;c.fit=1;c.pan=c.tilt=0;camFit(c)}
+function setWho(i,k){const c=S.cams[i];if(!c)return;c.who=k;c.fit=1;c.pan=c.tilt=0;camFit(c);if(view!=='cam'+i){view='cam'+i;bar()}panel();build();camSay(c)}
+const camSay=c=>{const m=camMsg(c),q=S.people[camWho(c)];say(`${c.name}: `+(m?m[1]:`${q?pName(q):''} · ${shotName(camPos(c).distanceTo(camAim(c))*camSH(c)/camF(c)/camK(c))} (${Math.round(camF(c))}mm)`))},camZoomed=c=>{c.shot='';if(!+c.pan&&!+c.tilt)c.fit=1};   // 줌만 움직여도 그 사람을 놓치지 않게(손으로 돌려 둔 카메라는 그대로)
 // 사진 분석 답의 design(의자·놓는 방식)을 배치에 넣는다 — build 는 부르는 쪽이 한 번 (⌘Z 한 단계). 돌려주는 글은 안내 끝에 붙임
 function lookDesign(L){const g=L&&L.design;if(!g)return '';const out=[];
   const ch=g.chair&&CHAIRS.find(c=>c.name===g.chair);if(ch&&S.seats.chair!==ch.id){S.seats.chair=ch.id;out.push(`의자 「${ch.name}」`)}
@@ -898,7 +915,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.dellight!==undefined){S.lights.splice(+t.dataset.dellight,1);selectTag('');panel();build()}
   if(t.dataset.lcol){const [i,k]=t.dataset.lcol.split(',');S.lights[+i].color=k;panel();build()}
   if(t.dataset.col){const [i,k]=t.dataset.col.split(',');S.cams[+i].color=k;panel();build()}
-  if(t.dataset.shot){const [i,k]=t.dataset.shot.split(',');setShot(S.cams[+i],k);view='cam'+i;panel();build()}
+  if(t.dataset.shot){const [i,k]=t.dataset.shot.split(',');setShot(S.cams[+i],k);view='cam'+i;panel();build();camSay(S.cams[+i])}
   if(t.id==='lookbtn')$('#lookfile').click();
   if(t.id==='texbtn')$('#texfile').click();
   if(t.id==='texclear'){delete S.venue.tex;panel();build()}
@@ -1313,7 +1330,7 @@ function build(){
   hemi.intensity=hall?.2:.42;sun.intensity=hall?.2:.5;if(show){hemi.intensity=.85;sun.intensity=.5}
   const L=show?null:S.venue.look;
   if(L){const m={bright:[.46,.42],warm:[.27,.24],dim:[.13,.12]}[L.mood]||[.3,.28];hemi.intensity=m[0];sun.intensity=m[1]}
-  if(TH){hemi.intensity=show?.16:.4;sun.intensity=show?.05:.1}
+  if(TH){hemi.intensity=show?.12:.24;sun.intensity=show?.05:.1}
   hemi.color.set(TH&&!show?0xffdcb4:show?0x9fb2ff:L&&L.mood==='warm'?0xffdcae:0xfff6ea);
   const PF=texPhoto('floor'),PW=texPhoto('wall'),PC=texPhoto('ceil');   // 현장 사진 질감(있으면 AI 느낌·기본 무늬보다 먼저)
   const floorM=L?M(0xffffff,{map:rp(ttex(L.floor.material,L.floor.color),w/(FREP[L.floor.material]||3),d/(FREP[L.floor.material]||3)),roughness:L.floor.material==='carpet'?1:.55}):null;
@@ -1592,7 +1609,7 @@ function build(){
     const nb=notes.filter(n=>n[0]==='stop').length,nw=notes.filter(n=>n[0]==='warn').length,ch=$('#warnchip');if(ch){ch.style.display=nb||nw?'block':'none';ch.textContent=(nb?`✕ 꼭 고칠 것 ${nb}`:'')+(nb&&nw?' · ':'')+(nw?`! 확인할 것 ${nw}`:'');ch.style.background=nb?'#ff6b6b':'#ffb347'}}
   $('#tally').innerHTML=tl.join('<br>');if(!VIEW)bomHeadShow();
   // 카메라
-  S.cams.forEach((c,i)=>{tagTo('cam:'+i);
+  S.cams.forEach((c,i)=>{tagTo('cam:'+i);if(c.fit&&c.shot){camFit(c);const z=document.querySelector(`[data-zoom="${i}"]`);if(z)z.value=zoomPos(c)}   // 사람·카메라를 옮겨도 고른 사이즈 그대로
     const pos=camPos(c),aim=camAim(c),g=new THREE.Group();g.position.copy(pos);g.lookAt(aim);helpers.add(g);
     {const bx=c.lens==='xa55',st=(c.body||'').startsWith('st4k'),cm=M(0x17181c,{roughness:.5,metalness:.3}),gl=new THREE.MeshBasicMaterial({color:new THREE.Color(camCol(c,i)),toneMapped:false});
       if(st){box(.42,.28,.1,cm,0,.02,-.02,g);box(.4,.25,.01,gl,0,.02,-.075,g,false)}else{box(.16,.2,.36,cm,0,0,-.05,g);box(.05,.06,.26,cm,0,.14,-.03,g,false);box(.12,.09,.05,cm,-.02,.15,-.2,g,false)}   // 스튜디오(큰 화면) / 숄더형 본체·손잡이·뷰파인더
@@ -1611,7 +1628,7 @@ function build(){
       if(+c.op===2)person(0,RH,RH?-.75:-.7,mat.dark,rg)}
     const D=pos.distanceTo(aim),dist=D+1,hw=Math.tan(camFov(c)*Math.PI/360)*dist,hh=hw*9/16;
     {const [lo,hi,l]=lensR(c),SH=camSH(c),SW=camSW(c),bd=BODIES[c.body]||BODIES.g2_4k,f=camF(c),H=D*SH/f,fb=D*SH/.7,el=$('#ci'+i);
-      if(el)el.innerHTML=(camTurn(c)?`<span style="color:#9fd0ff">발표자 방향에서 ${camTurn(c)} 돌림</span><br>`:'')+(base?`<span style="color:var(--lime)">객석 단 위 (바닥에서 +${r1(base)}m)</span><br>`:'')+`발표자까지 <b>${r1(D)}m</b> · 지금 <b>${Math.round(f)}mm</b><br>화면에 세로 ${r1(H)}m가 담김 → <b>${shotName(H)}</b><br>가장 넓게(${r1(lo)}mm): 가로 ${r1(D*SW/lo)}m가 담김<br>가장 당기면(${Math.round(hi)}mm): ${shotName(D*SH/hi)}<br>`+
+      if(el)el.innerHTML=((m=>m?`<b style="color:#ffb347">${m[1]}</b><br>`:'')(camMsg(c)))+(camTurn(c)?`<span style="color:#9fd0ff">잡는 사람에서 ${camTurn(c)} 돌림</span><br>`:'')+(base?`<span style="color:var(--lime)">객석 단 위 (바닥에서 +${r1(base)}m)</span><br>`:'')+`${camWho(c)>=0?esc(pName(S.people[camWho(c)])):'무대'}까지 <b>${r1(D)}m</b> · 지금 <b>${Math.round(f)}mm</b><br>화면에 세로 ${r1(H)}m가 담김 → <b>${shotName(H/camK(c))}</b><br>가장 넓게(${r1(lo)}mm): 가로 ${r1(D*SW/lo)}m가 담김<br>가장 당기면(${Math.round(hi)}mm): ${shotName(D*SH/hi)}<br>`+
         (fb<=hi?(fb>=lo?`바스트 샷은 <b>${Math.round(fb)}mm</b>에서 가능`:`바스트 샷보다 넓게는 못 잡음 (너무 가까움)`):`<span style="color:#ff6b6b">바스트 샷 불가</span> — 이 렌즈는 <b>${r1(hi*.7/SH)}m</b> 안에서만 바스트`)+
         `<br><span style="color:${l.ok?'var(--dim)':'#ffb347'}">${l.m}</span><br><span style="color:${bd.ok?'var(--dim)':'#ffb347'}">${bd.m}</span>`;}
     const P=[[0,0,0],[-hw,-hh,dist],[hw,-hh,dist],[hw,hh,dist],[-hw,hh,dist]].map(p=>new THREE.Vector3(...p));
@@ -1673,8 +1690,9 @@ function applyView(){
   else if(view==='walk')walkView(asp);
   else if(view==='seat'){hfov(70);const sz=Math.min(d/2-1,G.frontZ+8);camera.position.set(0,1.5+(TH?thFloor(TH,0,sz):0),sz);controls.target.copy(G.aim)}
   else{const c=S.cams[+view.slice(3)];if(!c){view='3d';return applyView()}const fv=camFov(c);$('#frame').style.borderColor=camCol(c,+view.slice(3));if(asp>16/9)camera.fov=2*Math.atan(Math.tan(fv*Math.PI/360)/(16/9))*180/Math.PI;else hfov(fv);camera.position.copy(camPos(c));controls.target.copy(camAim(c));
-    {const D=camPos(c).distanceTo(camAim(c));$('#framecap').textContent=`${c.name} · ${(BODIES[c.body]||BODIES.g2_4k).n} · ${lensR(c)[2].n}${c.ext?' ×2':''} · ${Math.round(camF(c))}mm · 거리 ${r1(D)}m · ${shotName(D*camSH(c)/camF(c))}`}}
+    {const D=camPos(c).distanceTo(camAim(c));{const m=camMsg(c),q=camWho(c);$('#framecap').innerHTML=(m?`<b class="camwarn">${m[0]}</b> `:'')+esc(`${c.name}${q>=0?' → '+pName(S.people[q],q):''} · ${(BODIES[c.body]||BODIES.g2_4k).n} · ${lensR(c)[2].n}${c.ext?' ×2':''} · ${Math.round(camF(c))}mm · 거리 ${r1(D)}m · ${shotName(D*camSH(c)/camF(c)/camK(c))}`)}}}
   {const fr=$('#frame'),on=view.startsWith('cam'),W=el.clientWidth,H=el.clientHeight,fw=asp>16/9?H*16/9:W,fh=asp>16/9?H:W*9/16;fr.style.display=on?'block':'none';Object.assign(fr.style,{width:fw+'px',height:fh+'px',left:(W-fw)/2+'px',top:(H-fh)/2+'px'})}
+  if(window.CAMBAR)CAMBAR();
   if(kept){posePut(kept);fadeTick(true);return}
   camera.updateProjectionMatrix();camera.lookAt(controls.target);controls.update();
   FRAMED={view,p:camera.position.clone(),t:controls.target.clone(),tall:el.clientWidth<el.clientHeight};fadeTick(true);
@@ -1756,7 +1774,7 @@ function pickPen(cx,cy){const t=pickAt(cx,cy);if(MOVABLE.test(t)||(t&&t===selTag
     if(dn&&dn.id!==e.pointerId){const d=dn;if(d.dragged&&!pen)return;   // 물건을 끄는 중에 닿은 두 번째 손가락은 무시
       if(d.box)boxEnd(d);if(d.drag){CDRAG=hHold=false;controls.enabled=true;if(d.g)GRAB.end(d);if(d.dragged)build()}
       if(!pen){dn=null;return}}   // 두 손가락이면 고르기·끌기를 그만두고 확대로 넘긴다
-    dn={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,tol:pen?8:4};hHold=false;if(VIEW)return;if(view.startsWith('cam'))return cv.setPointerCapture(e.pointerId);
+    dn={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,tol:pen?8:4};hHold=false;if(VIEW)return;if(view.startsWith('cam')){if(!pen&&e.pointerType!=='touch')dn.tol=1;return cv.setPointerCapture(e.pointerId)}
     if(view==='seat'||armed||(PENM&&e.pointerType==='touch'))return;const t=(pen?pickPen:pickAt)(e.clientX,e.clientY);if(MOVABLE.test(t)||(t===selTag&&soloOk(t)&&!e.shiftKey&&!e.altKey&&!SELADD)){dn.drag=t;dn.py=tagY(t);const h0=floorHit(e.clientX,e.clientY,dn.py),p0=tagXZ(t);dn.off=h0&&p0?{x:p0[0]-h0.x,z:p0[1]-h0.z}:{x:0,z:0};dn.more=e.shiftKey||e.metaKey||e.ctrlKey||SELADD;if(SELS.length>1&&selAll().includes(selNorm(t))&&h0)dn.grp={h:h0,a:selAll().map(q=>[q,tagXZ(q)])};   // 여러 개 고른 것 중 하나를 끌면 같이 옮긴다(t278)
       controls.enabled=false;CDRAG=hHold=true;cv.setPointerCapture(e.pointerId);if(window.GRAB)GRAB.start(dn,e)}
     else if((e.shiftKey||e.altKey||SELADD||SELSUB)&&!e.button){dn.box=true;dn.sub=e.altKey||(SELSUB&&!e.shiftKey);dn.ce=controls.enabled;controls.enabled=false;cv.setPointerCapture(e.pointerId)}});   // 빈 곳(옮길 수 있는 것이 아닌 곳)에서 Shift 또는 「더 고르기」 → 화면 돌리기 대신 네모 고르기
@@ -1764,15 +1782,18 @@ function pickPen(cx,cy){const t=pickAt(cx,cy);if(MOVABLE.test(t)||(t&&t===selTag
     if(dn.box){if(Math.hypot(dx,dy)>=8)dn.boxed=true;if(dn.boxed){sb.className=dn.sub?'sub':'';boxPre(boxTags(dn.x,dn.y,e.clientX,e.clientY),dn.sub);sb.style.display='block';sb.style.left=Math.min(dn.x,e.clientX)+'px';sb.style.top=Math.min(dn.y,e.clientY)+'px';sb.style.width=Math.abs(dx)+'px';sb.style.height=Math.abs(dy)+'px'}return}
     if(dn.drag){if(!dn.moved)return;if(dn.g&&GRAB.move(dn,e)){dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()});return}const hp=floorHit(e.clientX,e.clientY,dn.py);if(hp){if(dn.grp)dn.grp.a.forEach(q=>q[1]&&moveTag(q[0],{x:q[1][0]+hp.x-dn.grp.h.x,z:q[1][1]+hp.z-dn.grp.h.z}));else moveTag(dn.drag,{x:hp.x+dn.off.x,z:hp.z+dn.off.z});dn.dragged=true;if(!cv._raf)cv._raf=requestAnimationFrame(()=>{cv._raf=0;build()})}return}
     if(!dn.moved||VIEW||!view.startsWith('cam'))return;const i=+view.slice(3),c=S.cams[i];if(!c)return;
-    const perPx=camFov(c)/$('#frame').clientWidth;c.pan=Math.round(((+c.pan||0)-dx*perPx)*10)/10;c.tilt=Math.round(((+c.tilt||0)+dy*perPx)*10)/10;dn.x=e.clientX;dn.y=e.clientY;dn.turned=true;
-    const a=document.querySelector(`[data-p="cams.${i}.pan"]`),b=document.querySelector(`[data-p="cams.${i}.tilt"]`);if(a)a.value=c.pan;if(b)b.value=c.tilt;applyView()});
+    const perPx=camFov(c)/$('#frame').clientWidth;// 누른 자리에서부터 잰다 — 움직일 때마다 0.1°로 반올림하던 때는 망원에서 한 번 움직임이 0이 되어 안 끌렸다(2026-12-30)
+    if(!dn.cam0)dn.cam0=[+c.pan||0,+c.tilt||0];const an=(v0,d)=>{const v=v0+d*perPx;return Math.abs(v)<perPx*9&&Math.abs(v0)>=perPx*9?0:Math.round(v*1e4)/1e4};   // 벗어나 있다가 한가운데 근처로 오면 딱 맞는다
+    c.pan=an(dn.cam0[0],-dx);c.tilt=an(dn.cam0[1],dy);dn.turned=true;
+    const a=document.querySelector(`[data-p="cams.${i}.pan"]`),b=document.querySelector(`[data-p="cams.${i}.tilt"]`);if(a)a.value=r2(c.pan);if(b)b.value=r2(c.tilt);applyView()});
   cv.addEventListener('pointerup',e=>{if(dn&&dn.id!==e.pointerId)return;const d=dn;dn=null;CDRAG=hHold=false;if(!d)return;if(d.turned)return build();
     if(d.box){boxEnd(d);if(d.boxed&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>=8){(d.sub?selUnbox:selBox)(boxTags(d.x,d.y,e.clientX,e.clientY));return}d.moved=false}   // 8px 미만으로 끈 것은 클릭으로 본다
     if(d.drag){controls.enabled=true;if(d.g)GRAB.end(d);if(d.dragged){if(!d.g)(d.grp?d.grp.a.map(q=>q[0]):[d.drag]).forEach(q=>{if(q.startsWith('light:'))snapLight(S.lights[+q.slice(6)])});panel();build();if(d.grp)return selShow()}return d.more&&!d.dragged?selToggle(d.drag):selectTag(d.drag)}
     if(armed&&!d.moved){const hp=floorHit(e.clientX,e.clientY);const sp=armed;armed='';document.querySelectorAll('.pi.armed').forEach(x=>x.classList.remove('armed'));if(hp)addNew(sp,hp);return}
+    if(!d.moved&&!VIEW&&view.startsWith('cam')){const t=pickAt(e.clientX,e.clientY);if(t&&t.startsWith('ppl:'))setWho(+view.slice(3),+t.slice(4));return}   // 카메라 화면에서 사람을 누르면 그 사람을 잡는다
     if(!d.moved&&!view.startsWith('cam')&&view!=='seat'){const t=pickAt(e.clientX,e.clientY);if(t&&!VIEW&&selTag&&(e.shiftKey||e.metaKey||e.ctrlKey||SELADD))return;selectTag(t)}});   // 더 고르는 중에 무대·객석을 눌러도 고른 것은 그대로, 빈 곳은 모두 풀기
   cv.addEventListener('wheel',e=>{if(VIEW||!view.startsWith('cam'))return;e.preventDefault();const i=+view.slice(3),c=S.cams[i];if(!c)return;
-    c.f=camF(c)*Math.exp(-e.deltaY*.0015);c.f=camF(c);c.shot='';const z=document.querySelector(`[data-zoom="${i}"]`);if(z)z.value=zoomPos(c);
+    c.f=camF(c)*Math.exp(-e.deltaY*.0015*(window.NAVSPD?NAVSPD()*1.2:1));c.f=camF(c);camZoomed(c);const z=document.querySelector(`[data-zoom="${i}"]`);if(z)z.value=zoomPos(c);
     document.querySelectorAll(`[data-shot^="${i},"]`).forEach(b=>b.classList.remove('on'));applyView();clearTimeout(cv._wt);cv._wt=setTimeout(build,250)},{passive:false});}
 (async()=>{
   if(VIEW){document.body.classList.add('viewer');scenes=null;
@@ -1859,8 +1880,8 @@ function walkStep(){if(!WALK)return;const q=Math.min(1,(performance.now()-WALK.t
 {const cv=renderer.domElement;let a=null,last=null;cv.addEventListener('pointerdown',e=>{WALK=null;if(e.button||e.isPrimary===false){a=last=null;return}a={x:e.clientX,y:e.clientY,t:performance.now()}},true);
   cv.addEventListener('pointerup',e=>{const d=a,n=performance.now();a=null;if(!d||n-d.t>350||Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='mouse'?8:12)||armed||SELADD||SELSUB||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey){last=null;return}
     if(last&&n-last.t<420&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<28){last=null;walkTo(e.clientX,e.clientY)}else last={x:e.clientX,y:e.clientY,t:n}})}
-(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(controls.enabled){controls.update()}walkTick(now||0);underShow();fadeTick();fxTick(now||0);renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
-if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261230','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','aidock.js?v=20261211','minimap.js?v=20261230','venuedock.js?v=20261228','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
+(function loop(now){requestAnimationFrame(loop);if(controls.enabled)walkStep();else WALK=null;if(window.NAVTICK)NAVTICK(now||0);if(controls.enabled){controls.update()}walkTick(now||0);underShow();fadeTick();fxTick(now||0);thHouse(fxS.on?.12:1);if(window.PHOTO3D)PHOTO3D.tick();renderer.render(scene,camera);if(window.MINIDRAW)MINIDRAW();if(window.OUTDRAW)OUTDRAW();if(window.GRAB)GRAB.tick();if(window.MEMODRAW)MEMODRAW();if(MVS.length)mvPlace()})();
+if(!VIEW&&!window.PLACE_PUBLIC){for(const f of EDIT?['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','minimap.js?v=20261231','memodock.js?v=20261230']:['padbar.js?v=20261230','meet.js?v=20261231','camdock.js?v=20261231','grab.js?v=20261231','editdock.js?v=20261229','planview.js?v=20261228','photo3d.js?v=20261232','aidock.js?v=20261211','minimap.js?v=20261231','venuedock.js?v=20261228','memodock.js?v=20261230']){const sc=document.createElement('script');sc.src=f;document.body.append(sc)}}   // AI 도우미(그룹웨어 연결·자료 읽기·말로 고치기) — 편집 화면에서만
 </script>
 <div id="brand"><b><i>W</i> PLACE</b><span>W플레이스는 우리미디어의 전용 플랫폼입니다.</span></div>
 <style>
